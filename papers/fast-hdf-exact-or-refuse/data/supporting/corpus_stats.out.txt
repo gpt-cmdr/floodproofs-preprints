@@ -1,0 +1,10 @@
+manifest version 1.0.1 entries 147 distinct sha256 147
+total bytes 594636142
+extensions {'.hdf': 138, '.tif': 6, '.vrt': 2, '.h5': 1}
+mode {'full': 132, 'excerpt': 15}
+profile membership {'legacy': 60, 'extended': 10, 'smoke': 23, 'core': 77} profile sizes {'smoke': {'files': 23, 'bytes': 34941674}, 'core': {'files': 77, 'bytes': 199089202}, 'extended': {'files': 10, 'bytes': 313094817}, 'legacy': {'files': 60, 'bytes': 82452123}}
+kinds {'plan-results': 63, 'geometry': 46, 'stored-map-results': 1, 'results-fragment': 2, 'land-cover': 5, 'land-cover-legacy': 2, 'soils': 4, 'infiltration': 9, 'sediment-material': 2, 'terrain': 5, 'companion-tif': 6, 'companion-vrt': 2}
+not_published 14
+oracle files 139 cases 1088 error-cases 17
+case groups {'detection': 139, 'metadata': 366, 'tables': 280, 'timeseries': 60, 'geometry': 243}
+generator x139: {"h5py": "3.16.0", "numpy": "2.5.4", "pandas": "3.1.0", "ras_commander": "0.108.1", "ras_commander_fast_hdf": "0.2.1"}

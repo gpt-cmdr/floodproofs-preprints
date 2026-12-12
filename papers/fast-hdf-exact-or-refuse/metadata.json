@@ -1,0 +1,197 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "fast-hdf-exact-or-refuse",
+  "type": "preprint",
+  "title": "Exact or Refuse: A Memory-Safe Rust Engine and a DOI-Archived Conformance Corpus for HEC-RAS HDF5 Results, Mesh Topology and Compound Flood-Mechanism Attribution",
+  "abstract": "Python post-processing of HEC-RAS 2D unsteady HDF5 outputs is slow on large meshes, and version-dependent HDF5 layouts create a risk of silent misreads when optimizing I/O. We describe ras-commander-fast-hdf (main commit 3ec9ea42752c5d8ee57e211621318532622bc41f; latest published release v0.5.2 at 5fbe074a7d0964aa6e7be33bc681cca0aa669843; repository and PyPI metadata MIT, crate aggregate MIT AND ISC including embedded freestiler-core; 90 Rust source files in src/, 518 static first-party #[test] attributes, 529 python+arrow and 414 pure-engine executed tests passing, crate-level #![forbid(unsafe_code)] with zero first-party unsafe code), a read-only Rust engine and Python extension built around an Exact-or-Refuse design policy. Capability assessment reports typed statuses (supported, unavailable, unsupported with encoding/schema/identity_layout/resource_limit/not_implemented codes, corrupt, or delegated), whereas ordinary I/O, file-not-found, internal, and caller invalid-request errors propagate as errors and ras-commander's default auto mode falls back to h5py on failed native dataset reads. We document unreleased December 2026 exact-geometry hardening on main (PR #96, HDF-T1/HDF-T2: replacing raw f64 cross-product tests in the fluvial polygonizer with Shewchuk adaptive orient2d predicates and naive shoelace sums with error-free transformations plus Neumaier compensated binary64 summation; synthetic fixtures reproduce both defects and zero failures on real models were observed), an i128 vector-tile ring validity test and overlay repair (restored on main in PR #94; project-recorded 430 of 3,116,007 tile features self-intersecting without repair and 0 with repair), 21 canonical Arrow C-stream layers, and a deterministic CSR peak-timing heuristic classifier. The companion ras-hdf-test-corpus v1.0.1 (Zenodo DOI 10.5281/zenodo.23641996; contributor additions CC0-1.0 while upstream sources retain their own status) pins 147 files by SHA-256 and ships 1,088 oracle cases across 139 HDF files, though the historical backend of the 949 routed non-detection cases is unknown and no CI workflow yet runs the corpus against the native engine. Pre-hardening October 2026 single-workstation observations record 690–711x upgrade ratios against pre-engine ras-commander 0.106.1 (which returned different output on that call) alongside a 7.4x h5py/auto ratio in S1 (0.112.0, 2026-10-30) and a 7.7x 'Native vs h5py' figure in S2 (0.110.1, 2026-10-26, without an explicit denominator-mode receipt), while an unsourced 8,400–10,288x figure is excluded.",
+  "plain_summary": "Reading large 2D HEC-RAS flood-model HDF5 outputs in Python is slow, and layout changes across HEC-RAS versions can cause fast readers to misinterpret data silently. We describe ras-commander-fast-hdf (main commit 3ec9ea4; latest published release v0.5.2 at 5fbe074), a read-only Rust engine and Python extension that enforces typed capability qualification and pre-read refusal policies on covered dataset reads (while ordinary I/O or caller errors propagate and ras-commander's default auto mode falls back to h5py), alongside ras-hdf-test-corpus v1.0.1 (Zenodo DOI 10.5281/zenodo.23641996), a 147-file checksummed test corpus whose 949 routed oracle digests have an unconfirmed historical backend and are not yet run against the native engine in CI. All speedups reported here are recorded October 2026 single-workstation observations taken prior to the unreleased December 2026 exact-geometry hardening, and fresh pinned benchmark and conformance reruns remain scheduled in data/BENCHMARK_REPRO_PLAN.md.",
+  "does_not_show": "No benchmark or 8,113-tile archive was re-run for this working preprint: all speedups are pre-hardening October 2026 single-workstation records ([R]) without a committed method-level harness (BT-01, BT-02, BT-04, BT-05, BT-07 open), ras-commander 0.106.1 returned different output on polygon and fluvial-pluvial calls, S2 ('Native vs h5py', 7.7x / 29.0x) lacks an explicit mode-labelled denominator receipt, p07 derives no upgrade multiple from 1,800 s process timeouts, and the unsourced 8,400–10,288x pure-kernel figure is rejected. Conformance of the native engine to ras-hdf-test-corpus v1.0.1 is not run in CI (BT-03 open), the historical backend of the 949 routed oracle cases is unknown (ras-commander 0.108.1 defaulted to auto with fast-hdf 0.2.1 installed; BT-06 open), only the 23-file smoke profile was downloaded here, and the corpus contains no HEC-RAS 7.0.2 or 2025 (ras8) files. Hardened fluvial geometry (PR #96, 5d548fd) and restored tile repair (PR #94, 28ad6ed) are on main (3ec9ea4) only and absent from published v0.5.2 (5fbe074; BT-08 open), synthetic fixtures reproduce HDF-T1/HDF-T2 with zero real-model failures observed, compensated binary64 area summation is not infinite-precision exact, the i128 segment-contact check is a bounded 6x6 Python-port test rather than a proof over Z^2, collapsed MVT features become a one-pixel square with no universal displacement bound, first-party #![forbid(unsafe_code)] does not cover unsafe in dependencies (hdf5-reader, arrow-rs), decode-budget concurrency has no formal liveness/deadlock proof, peak-timing classification is an unvalidated hydraulic heuristic, and companion Lean 4 calendar proofs (domains/calendar_hinnant_l1code) remain HYPOTHESIS over civil-date helpers only. Licensing is three-layered: metadata.json licenses (CC-BY-4.0 text / MIT code) apply strictly to this FloodProofs submission folder; external ras-commander-fast-hdf is MIT (repository and PyPI) and MIT AND ISC (crate aggregate with embedded freestiler-core); external ras-hdf-test-corpus v1.0.1 (DOI 10.5281/zenodo.23641996) applies CC0-1.0 to contributor additions only while upstream sources keep their own status. Original MIT-licensed Python extension kernels were authored by code contributor Mallory Rodrigue (@MalRodrigue, ras-commander#549 / #627; acknowledged as contributor, not co-author). Independent open-source project not affiliated with, endorsed by, or supported by USACE, HEC, or FEMA, and not a P.E. seal.",
+  "credit": "named",
+  "credit_name": null,
+  "authors": [
+    {
+      "name": "William M. Katzenmeyer, P.E., C.F.M.",
+      "orcid": "https://orcid.org/0009-0009-3288-8204",
+      "affiliation": "CLB Engineering Corporation",
+      "github": "gpt-cmdr",
+      "roles": [
+        "Conceptualization",
+        "Methodology",
+        "Software",
+        "Formal analysis",
+        "Investigation",
+        "Data curation",
+        "Validation",
+        "Writing – review & editing",
+        "Supervision",
+        "Project administration",
+        "Funding acquisition"
+      ],
+      "consent": "Confirmed by sole author William M. Katzenmeyer (@gpt-cmdr) on 2026-12-12, approving named sole authorship, explicit code-contributor acknowledgment of Mallory Rodrigue (@MalRodrigue) for original MIT-licensed extension kernels (ras-commander#549 / #627), and submission to FloodProofs (undergoing screening)."
+    }
+  ],
+  "conflicts": "William M. Katzenmeyer is President and Principal Engineer of CLB Engineering Corporation, which develops and maintains ras-commander, ras-commander-fast-hdf, ras-hdf-test-corpus, and FloodProofs and provides commercial hydraulic and hydrological engineering services. Neither the author nor CLB Engineering Corporation is affiliated with, endorsed by, or supported by USACE or HEC.",
+  "topics": [
+    "HEC-RAS",
+    "HDF5",
+    "Rust",
+    "exact geometric predicates",
+    "adaptive-precision arithmetic",
+    "Apache Arrow",
+    "Mapbox Vector Tile",
+    "conformance corpus",
+    "compound flooding",
+    "reproducibility"
+  ],
+  "engines": [
+    {
+      "name": "ras-commander-fast-hdf",
+      "version": "main post-PR #94/#96/#97 (manifest 0.5.2 pending v0.5.3+; latest published registry release v0.5.2 at 5fbe074a7d0964aa6e7be33bc681cca0aa669843)",
+      "commit": "3ec9ea42752c5d8ee57e211621318532622bc41f",
+      "maintainer_contact": "https://github.com/gpt-cmdr/ras-commander-fast-hdf"
+    },
+    {
+      "name": "ras-hdf-test-corpus",
+      "version": "1.0.1 (Zenodo DOI 10.5281/zenodo.23641996)",
+      "commit": "6be647713da1abc9af72a56fc42c630a6a54f1e2",
+      "maintainer_contact": "https://github.com/gpt-cmdr/ras-hdf-test-corpus"
+    },
+    {
+      "name": "HEC-RAS",
+      "version": "5.0.5 through 7.0.1 (corpus writer stamps and recorded benchmark fixtures)",
+      "commit": null,
+      "maintainer_contact": "https://www.hec.usace.army.mil/software/hec-ras/"
+    }
+  ],
+  "lean": {
+    "answer": "does-not-fit",
+    "reason": "No Lean 4 proof is attached to or relied upon by this working preprint: core HDF5 storage qualification, decode-budget concurrency, Shewchuk orient2d and Neumaier compensated-area hardening, i128 vector-tile ring repair, CSR peak-timing classification, and corpus conformance are empirical compiled-code results. A companion Charon/Aeneas L1-code domain pack on gpt-cmdr/floodproofs (https://github.com/gpt-cmdr/floodproofs/tree/af71888522035fd8aa7c2fc92176dd674a2df720/domains/calendar_hinnant_l1code) covers extracted Hinnant civil-date integer helpers from src/hdf/time.rs (at commit 7e9428b) only and is retained at HYPOTHESIS status pending its Tier A CI and cross-family audit gates.",
+    "suggested_first_theorem": "Prove over Z^2 that the bounding-box plus i128 sign-test predicate tile_repair::intersects over i32 grid points is overflow-free (|orient| < 2^65) and equivalent to closed line-segment intersection including collinear and zero-length segments."
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "quote": "The engine assesses each family of reads and reports a status (`supported | unavailable | unsupported(encoding | schema | identity_layout | resource_limit | not_implemented) | corrupt | delegated`) [V, CM-05]. Read outcomes are a separate matter: I/O, internal, file-not-found and ordinary invalid-request errors propagate as errors, and in the `ras-commander` adapter's default `auto` mode a failed native dataset read falls back to `h5py` [V, CM-04, CM-05].",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/src/capability.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/src/api.rs",
+        "https://github.com/gpt-cmdr/ras-commander/blob/v0.108.1/ras_commander/fast_hdf.py",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Universal agreement with h5py across all HEC-RAS files (parity is a recorded result on checked cases only), or automatic h5py fallback in native mode or direct Rust API calls where native errors propagate directly; ras-commander 0.112.0 requires extension API_VERSION 11 whereas main exposes API_VERSION 12 (accepted in ras-commander v0.119.0–v0.125.1)."
+    },
+    {
+      "id": "C02",
+      "quote": "The reader wrapper (`src/hdf/reader.rs`) applies two qualification policies on top of `hdf5-reader` 0.13.0 [V, CM-06]: (i) before the reader touches the chunk index or decodes a chunk of a covered dataset, a filter pipeline in which an intermediate stage has no encoded-size bound (LZ4, SZIP, or an unknown filter) is refused with `Unsupported(encoding)`, and a dataset with SZIP in any pipeline position is refused because no SZIP read has been compared with `h5py`; (ii) a file whose superblock is not at offset 0 (a user block) is refused at open, even though the upstream reader can decode it.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/src/hdf/reader.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/Cargo.lock",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Refusal coverage for metadata reads, zero-element dataset selections, datasets with no allocated chunk index, or filtered fractal heaps (including SZIP in dense link or attribute storage), which are documented exceptions outside dataset chunk decoding."
+    },
+    {
+      "id": "C03",
+      "quote": "The property that matters for nested parallelism is that a read started on a Rayon worker thread **never waits for budget admission**: it is admitted if there is room and refused otherwise. This avoids the hold-and-wait pattern in which a blocked worker, made to run another read during a nested join, sits above the read that holds the budget on the same stack [V, CM-07].",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/src/hdf/decode_budget.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/src/hdf/reader.rs",
+        "data/supporting/cargo_test_summary.txt",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "A formal or model-checked proof of general deadlock freedom or freedom from lost wake-ups (non-worker threads wait under Mutex + Condvar up to 30 s, and verification is bounded to concurrent unit and stress tests)."
+    },
+    {
+      "id": "C04",
+      "quote": "We report the December 2026 hardening of the exact-geometry paths, merged but unreleased: raw `f64` cross-product tests in the fluvial polygonizer were replaced by the adaptive-precision (Shewchuk `orient2d`) predicate already used for mesh validation, and uncompensated area accumulation by error-free transformations with Neumaier summation; synthetic fixtures reproduce both defects, and **no failure on a real model was observed** [V, CM-09, CM-10, CM-12].",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/commit/5d548fdc97ae397f5fe81043acfa0bc16973cf28",
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/src/python/fluvial_geometry.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/src/predicates.rs",
+        "data/supporting/cargo_test_summary.txt",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Availability in published v0.5.2 packages on PyPI or crates.io (which predate PR #96), infinite-precision area exactness (compensated binary64 drops non-finite split corrections and rounds residual cross terms), any field failure on a real HEC-RAS model, or post-hardening performance numbers (BT-01 open)."
+    },
+    {
+      "id": "C05",
+      "quote": "We tested a **Python port** of the Rust ring-contact predicate (`intersects` and `orient`) exhaustively against an independent exact rational-arithmetic oracle on every quadruple of points in {0,…,5}² (1,679,616 quadruples, 560,724 intersecting, 92,016 with a zero-length segment): 0 mismatches (`data/supporting/exhaustive_intersects_check.py`) [V, CM-15].",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/src/python/tile_repair.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/commit/28ad6ed596dfb0b33f55adfd4bc2e77ebf583d85",
+        "data/supporting/exhaustive_intersects_check.py",
+        "data/supporting/exhaustive_intersects_check.out.txt",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Direct execution of the compiled Rust predicate, a mathematical proof over all Z^2, a universal geometric displacement bound when collapsed features become a one-pixel square, inclusion in published v0.5.2 (restored on main by PR #94), or fresh regeneration of the recorded 430 / 3,116,007 MVT feature count (BT-04 open)."
+    },
+    {
+      "id": "C06",
+      "quote": "In October 2026 observations on one workstation, before the hardening, the fluvial–pluvial boundary call was 690–711× faster than with the last pre-engine ras-commander release, which returns different output for that call; on the same call, `h5py` mode took 7.4× as long as `auto` mode in the 0.112.0 S1 run (October 30, 2026), while an earlier 0.110.1 S2 README table (October 26, 2026) reports 7.7× labeled \"Native vs h5py\" without an explicit mode-labelled denominator receipt [R, CM-20].",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/docs/performance.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/README.md",
+        "data/BENCHMARK_REPRO_PLAN.md",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Re-executed or post-hardening timings, identical output against ras-commander 0.106.1 on polygon/fluvial calls, pure-kernel isolation (the unsourced 8,400–10,288x figure is excluded), a committed method-level benchmark harness (BT-01/BT-02 open), Linux/cold-cache scaling (BT-07 open), or physical validation of the peak-timing flood-mechanism heuristic."
+    },
+    {
+      "id": "C07",
+      "quote": "The companion `ras-hdf-test-corpus` (Zenodo DOI `10.5281/zenodo.23641996`; CC0-1.0 covers the contributor's additions only, and upstream sources keep their own status) pins 147 files by SHA-256 and publishes 1,088 expected-value cases for 139 of them [V, CM-22, CM-23, CM-25].",
+      "evidence": [
+        "https://doi.org/10.5281/zenodo.23641996",
+        "https://github.com/gpt-cmdr/ras-hdf-test-corpus/releases/tag/v1.0.1",
+        "https://github.com/gpt-cmdr/ras-hdf-test-corpus/blob/v1.0.1/manifest.json",
+        "data/supporting/corpus_stats.out.txt",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Independent oracle provenance or automated CI conformance: the 949 non-detection routed oracle cases have an unknown historical backend (generate_expected.py set no backend while ras-commander 0.108.1 defaulted to auto with fast-hdf 0.2.1 installed; BT-06 open), no CI workflow runs the native engine over the 139 oracle files (BT-03 open), only the 23-file smoke profile was downloaded here, and no HEC-RAS 7.0.2 or 2025 (ras8) files are included."
+    },
+    {
+      "id": "C08",
+      "quote": "A search of all Rust files in the repository finds the word `unsafe` only twice, both in comments (`src/lib.rs:43`, `src/python/arrow_stream.rs:9`) [V, CM-30]. **This is a statement about this repository's own code.** The dependencies it relies on do use `unsafe`: the `hdf5-reader` crate for read-only memory mapping of the input and bounds-checked copies, and arrow-rs for the C data interface export (both stated in the repository's own comments) [V, CM-30].",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/src/lib.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/Cargo.toml",
+        "https://github.com/gpt-cmdr/ras-commander-fast-hdf/blob/3ec9ea42752c5d8ee57e211621318532622bc41f/.github/workflows/ci.yml",
+        "data/supporting/cargo_test_summary.txt",
+        "data/supporting/count_rust_inventory.out.txt",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Whole-dependency-tree absence of unsafe code or a cargo-geiger dependency audit: hdf5-reader, arrow-rs, and PyO3 contain unsafe blocks outside the first-party #![forbid(unsafe_code)] crate boundary."
+    }
+  ],
+  "rerun": "git clone https://github.com/gpt-cmdr/ras-commander-fast-hdf.git && cd ras-commander-fast-hdf && git checkout 3ec9ea42752c5d8ee57e211621318532622bc41f && cargo test --locked --no-default-features --features catalog,hdf,mesh,results --no-fail-fast && cargo test --locked --features python,arrow --no-fail-fast",
+  "self_check": {
+    "checked": [
+      "All 8 claim quotes in metadata.json appear verbatim in manuscript.md and map to commit-pinned GitHub links (3ec9ea42752c5d8ee57e211621318532622bc41f and v1.0.1 / 6be647713da1abc9af72a56fc42c630a6a54f1e2), Zenodo DOI 10.5281/zenodo.23641996, or verified files in this submission folder.",
+      "All 32 rows (CM-01 through CM-32) in CLAIM_MAP.md are line-anchored directly to manuscript.md and pass check_claim_map.py with 0 errors.",
+      "All 32 BibTeX entries in references.bib are cited in manuscript.md (0 unused) and pass verify_citations.py --live with 0 [FAIL] (20 Crossref/DataCite DOIs verified, 12 public primary-source URLs).",
+      "Audit 66 R1–R5 cross-family pre-submission QA (OpenAI GPT-6.2 Sol referee on Anthropic Claude Sonnet 5.5 manuscript draft/revisions) closed at Round 5 on 2026-12-12 with 0 BLOCKER, 0 MAJOR, and 0 MINOR technical findings.",
+      "On 2026-12-12, Principal Investigator William M. Katzenmeyer, P.E., C.F.M. (@gpt-cmdr) confirmed sole manuscript authorship, explicitly acknowledged Mallory Rodrigue (@MalRodrigue) as a code contributor (not a co-author) for authoring the original MIT-licensed Python extension kernels in ras-commander#549 (moved via ras-commander#627 and recorded in docs/reference/provenance.md), and released the B1 attribution hold; this working preprint was approved by the author for submission to FloodProofs on 2026-12-12 (undergoing screening).",
+      "Licensing is separated cleanly into three layers: (1) metadata.json licenses (CC-BY-4.0 text / MIT code) apply strictly to this FloodProofs submission folder; (2) external ras-commander-fast-hdf carries MIT in repository and PyPI metadata and MIT AND ISC for the Rust crate aggregate including embedded freestiler-core (with hdf5-reader under MIT OR Apache-2.0); and (3) external ras-hdf-test-corpus v1.0.1 (Zenodo DOI 10.5281/zenodo.23641996) applies CC0-1.0 to contributor additions only while upstream sources retain their own status."
+    ],
+    "unsure": [
+      "All speedup and MVT repair counts in manuscript.md are project-recorded figures ([R]) from repository documentation taken prior to the December 2026 HDF-T1/HDF-T2 hardening; no benchmark or 8,113-tile archive was re-executed for this working preprint (open gates BT-01, BT-02, BT-04, BT-05, BT-07 in data/BENCHMARK_REPRO_PLAN.md), and the unsourced 8,400–10,288x figure is excluded.",
+      "In ras-hdf-test-corpus v1.0.1, the 949 non-detection routed oracle cases have an unknown historical backend because generate_expected.py set no explicit backend while ras-commander 0.108.1 defaulted to auto with ras-commander-fast-hdf 0.2.1 installed, and no CI workflow currently runs the native engine against the 139 oracle files (open gates BT-03 and BT-06).",
+      "Hardened fluvial-geometry (PR #96, 5d548fd) and restored vector-tile ring repair (PR #94, 28ad6ed) are merged on main (3ec9ea4) but not yet published to PyPI or crates.io (latest published release is v0.5.2 at 5fbe074) and no Zenodo software DOI has been minted yet for the engine (open gate BT-08); companion Lean 4 calendar proofs in domains/calendar_hinnant_l1code remain at HYPOTHESIS status."
+    ],
+    "read_by_author": true
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": true,
+    "statement": "Anthropic Claude models assisted with ras-commander-fast-hdf and ras-hdf-test-corpus development (126 Claude Opus 5.5 and 1 Claude Fable 5.1 Co-Authored-By commit trailers in the 183-commit engine history, plus 2 Claude Opus 5.5 trailers in the corpus repository), and Anthropic Claude Sonnet 5.5 drafted and revised this manuscript package against the public repositories and registries. OpenAI GPT-6.2 Sol served strictly as the read-only cross-family pre-submission QA referee across five rounds (Audit 66 R1–R5, closing on 2026-12-12 with 0 BLOCKER / 0 MAJOR / 0 MINOR technical findings). Google Gemini 4 Carbon packaged this FloodProofs working-preprint submission folder (metadata.json, SHA256SUMS.txt, data/ paths, and CLAIM_MAP.md line-anchor verification). Principal Investigator William M. Katzenmeyer, P.E., C.F.M. directed scope, confirmed sole authorship with code-contributor acknowledgment of Mallory Rodrigue (@MalRodrigue), and approved submission to FloodProofs on 2026-12-12 (undergoing screening). See AI_DISCLOSURE.md.",
+    "builder_families": [
+      "Anthropic Claude",
+      "Google Gemini"
+    ]
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}

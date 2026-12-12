@@ -1,0 +1,336 @@
+% references.bib -- ras-commander-fast-hdf + ras-hdf-test-corpus manuscript (Wave 20 Track C2)
+%
+% Verification tags (recorded in the `note` field and in CLAIM_MAP.md section 9):
+%   [F] = DOI resolved live through Crossref or DataCite; title, first author and year matched the entry.
+%   [S] = URL-only primary source (no DOI exists); HTTP 200 confirmed live on 2026-12-11. Existence only.
+%   [U] = unverified. NONE in this file.
+% A resolved reference says nothing about whether it supports the sentence that cites it.
+
+% ---------------------------------------------------------------- exact / robust arithmetic
+@article{shewchuk1997,
+  author    = {Shewchuk, Jonathan Richard},
+  title     = {Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates},
+  journal   = {Discrete \& Computational Geometry},
+  year      = {1997},
+  volume    = {18},
+  number    = {3},
+  pages     = {305--363},
+  doi       = {10.1007/PL00009321},
+  note      = {[F]}
+}
+
+@article{neumaier1974,
+  author    = {Neumaier, A.},
+  title     = {Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen},
+  journal   = {Zeitschrift f{\"u}r Angewandte Mathematik und Mechanik},
+  year      = {1974},
+  volume    = {54},
+  number    = {1},
+  pages     = {39--51},
+  doi       = {10.1002/zamm.19740540106},
+  note      = {[F]}
+}
+
+@article{kahan1965,
+  author    = {Kahan, William},
+  title     = {Pracniques: Further Remarks on Reducing Truncation Errors},
+  journal   = {Communications of the ACM},
+  year      = {1965},
+  volume    = {8},
+  number    = {1},
+  pages     = {40},
+  doi       = {10.1145/363707.363723},
+  note      = {[F]}
+}
+
+@article{dekker1971,
+  author    = {Dekker, T. J.},
+  title     = {A Floating-Point Technique for Extending the Available Precision},
+  journal   = {Numerische Mathematik},
+  year      = {1971},
+  volume    = {18},
+  number    = {3},
+  pages     = {224--242},
+  doi       = {10.1007/BF01397083},
+  note      = {[F]}
+}
+
+@article{higham1993,
+  author    = {Higham, Nicholas J.},
+  title     = {The Accuracy of Floating Point Summation},
+  journal   = {SIAM Journal on Scientific Computing},
+  year      = {1993},
+  volume    = {14},
+  number    = {4},
+  pages     = {783--799},
+  doi       = {10.1137/0914050},
+  note      = {[F]}
+}
+
+@article{goldberg1991,
+  author    = {Goldberg, David},
+  title     = {What Every Computer Scientist Should Know About Floating-Point Arithmetic},
+  journal   = {ACM Computing Surveys},
+  year      = {1991},
+  volume    = {23},
+  number    = {1},
+  pages     = {5--48},
+  doi       = {10.1145/103162.103163},
+  note      = {[F]}
+}
+
+@misc{ieee754_2019,
+  author       = {{IEEE}},
+  title        = {{IEEE} Standard for Floating-Point Arithmetic},
+  howpublished = {IEEE Std 754-2019 (Revision of IEEE Std 754-2008)},
+  year         = {2019},
+  doi          = {10.1109/IEEESTD.2019.8766229},
+  note         = {[F]}
+}
+
+% ---------------------------------------------------------------- data formats, systems, interoperability
+@inproceedings{folk2011,
+  author    = {Folk, Mike and Heber, Gerd and Koziol, Quincey and Pourmal, Elena and Robinson, Dana},
+  title     = {An Overview of the {HDF5} Technology Suite and Its Applications},
+  booktitle = {Proceedings of the EDBT/ICDT 2011 Workshop on Array Databases},
+  year      = {2011},
+  pages     = {36--47},
+  doi       = {10.1145/1966895.1966900},
+  note      = {[F]}
+}
+
+@article{jung2018rustbelt,
+  author    = {Jung, Ralf and Jourdan, Jacques-Henri and Krebbers, Robbert and Dreyer, Derek},
+  title     = {{RustBelt}: Securing the Foundations of the {Rust} Programming Language},
+  journal   = {Proceedings of the ACM on Programming Languages},
+  year      = {2018},
+  volume    = {2},
+  number    = {POPL},
+  pages     = {1--34},
+  doi       = {10.1145/3158154},
+  note      = {[F]}
+}
+
+@article{harris2020,
+  author    = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\'e}fan J. and others},
+  title     = {Array Programming with {NumPy}},
+  journal   = {Nature},
+  year      = {2020},
+  volume    = {585},
+  number    = {7825},
+  pages     = {357--362},
+  doi       = {10.1038/s41586-020-2649-2},
+  note      = {[F]}
+}
+
+@inproceedings{mckinney2010,
+  author    = {McKinney, Wes},
+  title     = {Data Structures for Statistical Computing in {Python}},
+  booktitle = {Proceedings of the 9th Python in Science Conference},
+  year      = {2010},
+  pages     = {56--61},
+  doi       = {10.25080/Majora-92bf1922-00a},
+  note      = {[F]}
+}
+
+% ---------------------------------------------------------------- verification, validation, benchmarking, reproducibility
+@book{oberkampf2010,
+  author    = {Oberkampf, William L. and Roy, Christopher J.},
+  title     = {Verification and Validation in Scientific Computing},
+  publisher = {Cambridge University Press},
+  year      = {2010},
+  doi       = {10.1017/CBO9780511760396},
+  note      = {[F]}
+}
+
+@article{hatton1997,
+  author    = {Hatton, Les},
+  title     = {The {T} Experiments: Errors in Scientific Software},
+  journal   = {IEEE Computational Science and Engineering},
+  year      = {1997},
+  volume    = {4},
+  number    = {2},
+  pages     = {27--38},
+  doi       = {10.1109/99.609829},
+  note      = {[F]}
+}
+
+@inproceedings{mytkowicz2009,
+  author    = {Mytkowicz, Todd and Diwan, Amer and Hauswirth, Matthias and Sweeney, Peter F.},
+  title     = {Producing Wrong Data Without Doing Anything Obviously Wrong!},
+  booktitle = {Proceedings of the 14th International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS XIV)},
+  year      = {2009},
+  pages     = {265--276},
+  doi       = {10.1145/1508244.1508275},
+  note      = {[F]}
+}
+
+@inproceedings{kalibera2013,
+  author    = {Kalibera, Tomas and Jones, Richard},
+  title     = {Rigorous Benchmarking in Reasonable Time},
+  booktitle = {Proceedings of the 2013 International Symposium on Memory Management (ISMM '13)},
+  year      = {2013},
+  pages     = {63--74},
+  doi       = {10.1145/2464157.2464160},
+  note      = {[F]}
+}
+
+@inproceedings{hoefler2015,
+  author    = {Hoefler, Torsten and Belli, Roberto},
+  title     = {Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results},
+  booktitle = {Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC '15)},
+  year      = {2015},
+  pages     = {1--12},
+  doi       = {10.1145/2807591.2807644},
+  note      = {[F]}
+}
+
+@article{sandve2013,
+  author    = {Sandve, Geir Kjetil and Nekrutenko, Anton and Taylor, James and Hovig, Eivind},
+  title     = {Ten Simple Rules for Reproducible Computational Research},
+  journal   = {PLoS Computational Biology},
+  year      = {2013},
+  volume    = {9},
+  number    = {10},
+  pages     = {e1003285},
+  doi       = {10.1371/journal.pcbi.1003285},
+  note      = {[F]}
+}
+
+@article{wilkinson2016,
+  author    = {Wilkinson, Mark D. and Dumontier, Michel and Aalbersberg, IJsbrand Jan and others},
+  title     = {The {FAIR} Guiding Principles for Scientific Data Management and Stewardship},
+  journal   = {Scientific Data},
+  year      = {2016},
+  volume    = {3},
+  pages     = {160018},
+  doi       = {10.1038/sdata.2016.18},
+  note      = {[F]}
+}
+
+% ---------------------------------------------------------------- this work's own archived artifacts
+@dataset{katzenmeyer2026corpus,
+  author    = {Katzenmeyer, William},
+  title     = {{HEC-RAS} {HDF} Test Corpus},
+  year      = {2026},
+  version   = {1.0.1},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.23641996},
+  url       = {https://doi.org/10.5281/zenodo.23641996},
+  note      = {[F] Version DOI of v1.0.1 (CC0-1.0). DataCite state=findable; IsVersionOf 10.5281/zenodo.23641995}
+}
+
+@dataset{katzenmeyer2026corpusconcept,
+  author    = {Katzenmeyer, William},
+  title     = {{HEC-RAS} {HDF} Test Corpus},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.23641995},
+  url       = {https://doi.org/10.5281/zenodo.23641995},
+  note      = {[F] Concept DOI; always resolves to the latest corpus version. DataCite state=findable}
+}
+
+% ---------------------------------------------------------------- URL-only primary sources ([S]: no DOI exists)
+@misc{fasthdf_repo,
+  author       = {Katzenmeyer, William M. and {CLB Engineering Corporation}},
+  title        = {ras-commander-fast-hdf: native {Rust} {HEC-RAS} {HDF5} engine and {Python} extension},
+  howpublished = {GitHub repository, \texttt{main} at 3ec9ea42752c5d8ee57e211621318532622bc41f},
+  year         = {2026},
+  url          = {https://github.com/gpt-cmdr/ras-commander-fast-hdf},
+  note         = {[S] Published releases 0.5.2 on PyPI and crates.io (2026-12-08); no software DOI minted yet}
+}
+
+@misc{rascommander_repo,
+  author       = {Katzenmeyer, William M. and {contributors}},
+  title        = {ras-commander: {Python} library for automating {HEC-RAS}},
+  howpublished = {GitHub repository},
+  year         = {2026},
+  url          = {https://github.com/gpt-cmdr/ras-commander},
+  note         = {[S]}
+}
+
+@misc{rodrigue2026pr549,
+  author       = {Rodrigue, Mallory},
+  title        = {Add optional {Rust} {HDF} reads, mesh polygons and {PMTiles} export (pull request \#549)},
+  howpublished = {GitHub pull request, gpt-cmdr/ras-commander},
+  year         = {2026},
+  url          = {https://github.com/gpt-cmdr/ras-commander/pull/549},
+  note         = {[S] Original authorship of the extension kernels per docs/reference/provenance.md}
+}
+
+@misc{floodproofs2026,
+  author       = {Katzenmeyer, William M.},
+  title        = {{FloodProofs} v2.2: portable open-science verification framework},
+  howpublished = {GitHub repository and project site},
+  year         = {2026},
+  url          = {https://github.com/gpt-cmdr/floodproofs},
+  note         = {[S] Portal: https://floodproofs.com}
+}
+
+@misc{hecras_software,
+  author       = {{U.S. Army Corps of Engineers, Hydrologic Engineering Center}},
+  title        = {{HEC-RAS} River Analysis System},
+  howpublished = {Software and documentation, project page},
+  year         = {2026},
+  url          = {https://www.hec.usace.army.mil/software/hec-ras/},
+  note         = {[S] HEC-RAS is developed by USACE-HEC. This work is independent and not affiliated with or endorsed by HEC or USACE.}
+}
+
+@misc{hecras_techref,
+  author       = {{U.S. Army Corps of Engineers, Hydrologic Engineering Center}},
+  title        = {{HEC-RAS} Hydraulic Reference Manual},
+  howpublished = {Online documentation},
+  year         = {2026},
+  url          = {https://www.hec.usace.army.mil/confluence/rasdocs/ras1dtechref/latest},
+  note         = {[S]}
+}
+
+@misc{arrow_cstream,
+  author       = {{Apache Arrow contributors}},
+  title        = {The {Arrow} {C} stream interface},
+  howpublished = {Apache Arrow columnar format specification},
+  year         = {2026},
+  url          = {https://arrow.apache.org/docs/format/CStreamInterface.html},
+  note         = {[S]}
+}
+
+@misc{arrow_pycapsule,
+  author       = {{Apache Arrow contributors}},
+  title        = {The {Arrow} {PyCapsule} interface},
+  howpublished = {Apache Arrow columnar format specification},
+  year         = {2026},
+  url          = {https://arrow.apache.org/docs/format/CDataInterface/PyCapsuleInterface.html},
+  note         = {[S]}
+}
+
+@misc{hinnant_date,
+  author       = {Hinnant, Howard},
+  title        = {chrono-Compatible Low-Level Date Algorithms},
+  howpublished = {Web document},
+  url          = {https://howardhinnant.github.io/date_algorithms.html},
+  note         = {[S] Source of the proleptic-Gregorian days-from-civil / civil-from-days algorithms}
+}
+
+@misc{mvt21,
+  author       = {{Mapbox}},
+  title        = {Mapbox Vector Tile Specification, version 2.1},
+  howpublished = {GitHub specification repository},
+  url          = {https://github.com/mapbox/vector-tile-spec/tree/master/2.1},
+  note         = {[S] Section 4.3.4.4 (polygon rings)}
+}
+
+@misc{hdf5reader_repo,
+  author       = {Norden, Ian},
+  title        = {hdf5-reader and netcdf-reader ({Rust}): pure-{Rust} {HDF5} and {NetCDF} readers},
+  howpublished = {GitHub repository, roteiro-gis/netcdf-rust, tag v0.13.0},
+  url          = {https://github.com/roteiro-gis/netcdf-rust},
+  note         = {[S] MIT OR Apache-2.0}
+}
+
+@misc{freestiler_repo,
+  author       = {Walker, Kyle},
+  title        = {freestiler: vector tile generation},
+  howpublished = {GitHub repository, walkerke/freestiler},
+  url          = {https://github.com/walkerke/freestiler},
+  note         = {[S] Source of the embedded freestiler-core (MIT AND ISC)}
+}
