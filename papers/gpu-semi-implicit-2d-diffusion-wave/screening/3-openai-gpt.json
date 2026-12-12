@@ -1,0 +1,78 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "3c041c0daaafab2c1403b0427e98d22e6bb0dbcb",
+  "model_family": "openai-gpt",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The pinned engine implements host-assembled CPU and GPU aggregation AMG and a separate full-VRAM prototype. The public CPU qualification record documents the Chippewa SWE-ELM failure and route refusal.",
+      "evidence": "manuscript.md:239, manuscript.md:382, ras-commander-fast-unsteady@3e2dee1/equivalence/cpu-amg.json:319",
+      "supported": "yes"
+    },
+    {
+      "claim": "The paper describes the two GPU concurrency fixes and reports 27 clean sanitizer invocations. The sanitizer outcomes and the HDF repeat-run figures use privately archived evidence.",
+      "evidence": "manuscript.md:330, manuscript.md:333, manuscript.md:335, manuscript.md:376",
+      "supported": "partly"
+    },
+    {
+      "claim": "Recorded host-assembled results cover six active DW cases, one observational SWE-ELM case, and two zero-solve controls. The maximum reported stage difference across the six active DW cases is 4.94e-3 ft.",
+      "evidence": "manuscript.md:352, manuscript.md:362, manuscript.md:376",
+      "supported": "partly"
+    },
+    {
+      "claim": "The revised abstract and claim C03 correctly identify the base 1e-10 row at 91.521 ms/step as the Table 10B reference and the 1e-6 row at 57.933 ms/step as the source of the 4.647e-12 ft difference. The public GPU harness uses 1e-6 and 1e-9 for its 500k run. The CPU step and high-contrast matrix comparisons involve different workloads.",
+      "evidence": "manuscript.md:15, metadata.json:87, manuscript.md:403, manuscript.md:497, manuscript.md:500, ras-commander-fast-unsteady@ab9d56c8/crates/fast-unsteady-gpu-dw-cuda/cuda/test_dw_vram.cpp:1150",
+      "supported": "partly"
+    },
+    {
+      "claim": "The revision attributes the post-fix Table 8 and 9 AGMG timings to an unpublished sweep driver calling the public C ABI. The pinned test_c_abi has no K-top2 1e-10 dw_500k.bin case and cannot reproduce the reported sweep.",
+      "evidence": "manuscript.md:418, manuscript.md:420, manuscript.md:435, ras-commander-fast-unsteady@ab9d56c8/crates/fast-unsteady-gpu-dw-cuda/cuda/test_c_abi.cpp:570",
+      "supported": "partly"
+    },
+    {
+      "claim": "Table 10C now distinguishes 201 timed steps from the 200 steps classified as rebuild or Galerkin. Its reported base totals produce 111.57 and 244.65 ms/step and a 2.19 slowdown ratio. The revision presents adaptive triggering as a hypothesis.",
+      "evidence": "manuscript.md:470, manuscript.md:507, manuscript.md:511, manuscript.md:512",
+      "supported": "partly"
+    },
+    {
+      "claim": "The printed T8 argument supports positive-definiteness and sign preservation under diagonal equilibration and possible loss of weak diagonal dominance. The printed argument also gives a lower bound on the approximation constant from spread and mass. Lean replay is privately reported.",
+      "evidence": "manuscript.md:228, manuscript.md:233, manuscript.md:235",
+      "supported": "partly"
+    },
+    {
+      "claim": "The separator bounds apply under the stated graph conditions, with tight orders specified for regular square grids. The abstract and body attribute measured scaling slopes to faer AMD and nested dissection on synthetic structured systems.",
+      "evidence": "manuscript.md:11, manuscript.md:176, manuscript.md:386, references.bib:158",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "benchmark-source-anchor",
+      "file": "manuscript.md",
+      "line": 418,
+      "problem": "The shared test_c_abi.cpp:570-578 range omits the two actual perturbed Galerkin call sites at 579-580 in ab9d56c8. The harness also has separate all-dry and memory-budget checks beyond the listed benchmark cases.",
+      "fix": "Cite the KT-0B blocks at 6fff80f7:568-578 and ab9d56c8:570-580 separately. Limit the list to the benchmark modes relevant to Tables 8 and 9."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "recorded-test-scope",
+      "file": "manuscript.md",
+      "line": 5,
+      "problem": "The opening disclosure still calls these 200-step runs. Table 10C, the abstract, and metadata use 201 total steps, including cold step 0 and 200 classified steps.",
+      "fix": "Use 201 total steps in the opening disclosure and retain the explanation of the 200 classified steps."
+    }
+  ],
+  "lean_in_words": [
+    "The printed T1 argument says that with fixed Boolean membership, a diagonal fine-grid update changes only the coarse diagonal. Nonempty aggregates and a positive definite fine matrix yield a positive definite coarse matrix.",
+    "The printed T8 argument uses the positive scaling vector, whose scaled energy is total nodal mass. The smallest squared projection error is the within-aggregate spread plus the contribution of unaggregated cells. Their quotient bounds the approximation constant.",
+    "The paper describes an exact-arithmetic volume-defect bound involving all residuals, energy decay with fully implicit frozen conductance and suitable forcing, convergence of exact Newton under stated starting and operator hypotheses, and a safeguarded inexact update under valid-lift assumptions."
+  ],
+  "does_not_show": "The evidence concerns the named host-assembled runs and synthetic GPU experiments. Matched-workload CPU-to-GPU acceleration, full-VRAM real-plan qualification, physical validation, and compiled floating-point verification remain unestablished.",
+  "not_checked": [
+    "Independent hydraulic and GPU reruns, private idle-GPU logs and HDF outputs, private matrix bytes and driver sources, and independent replay of the archived Lean corpus.",
+    "Independent verification of externally archived SHA-256 hashes. The pinned submission has no local checksum manifest for those artifacts.",
+    "Independent live verification of every unchanged bibliography endpoint. All 67 in-text citation keys and all eight metadata quotes were checked against the pinned submission."
+  ]
+}
