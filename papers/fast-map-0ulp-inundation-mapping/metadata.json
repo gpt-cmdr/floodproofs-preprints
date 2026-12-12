@@ -1,0 +1,177 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "fast-map-0ulp-inundation-mapping",
+  "type": "preprint",
+  "title": "Bit-exact first, then fast: open-source rasterization of 2D flood-model results on CPU and portable GPU, and what reproduction revealed about sloping water-surface interpolation",
+  "abstract": "Two-dimensional flood solvers compute on unstructured meshes, but their users consume rasters. We describe ras-commander-fast-map (v0.25.0, commit 1c5763a), an open-source Rust engine that maps computed HEC-RAS 2D results to terrain resolution and is evaluated against stored RAS Mapper outputs under a strict 0 mask / 0 binary32-bit acceptance rule. All timing and parity figures reported here are project-recorded from repository documentation (docs/benchmarks.md, CHANGELOG.md, README.md), and no standalone public rerun package exists yet (open gate T1). On the public BaldEagleCrkMulti2D example (plan p05, 433 output times), derived maxima of depth times velocity, depth times velocity squared, and Froude number took a median 367.4 s end to end in HEC-RAS 7.0.1 (launched under memory_policy=\"warn\" because its 22.9 GiB preflight estimate exceeded 5.2–7.6 GiB commit headroom) and 17.7 s with engine v0.25.0 on the same workstation (20.8x; separate sessions, n = 2 timed runs of 19.369 s and 15.933 s for v0.25.0). An opt-in wgpu Vulkan path reduced engine-only time from 9.4 s on CPU to 6.5 s (1.45x) after blocking floating-point contraction via a runtime-zero uniform XOR barrier and refining square roots (64-bit integer midpoints) and Froude numbers (96-bit integer midpoints matching the CPU's binary64 sqrt/division evaluation). In the reimplemented least-squares corner plane-fit rule, two public unit-test vertex neighbourhoods (reproduced via cargo test --locked --lib sloping::bounded_corner_tests) demonstrate fitted corners 46.00 ft above (2060.03 ft from inputs 1994.41–2014.03 ft) and 266.10 ft below (1486.16 ft from inputs 1752.26–1759.68 ft) their connected inputs; separately, the author records an independently unverified observation from one non-public rain-on-grid model in which nine stored RAS Mapper 6.6 maps matched that plane-fit arithmetic bit for bit with delivered values up to 49.75 ft above every same-minute input. We state an elementary Lebesgue-constant bound and provide an opt-in clamped method (rasmapper-plain-sloping-bounded-corners/1) that leaves default output unchanged.",
+  "plain_summary": "Turning a 2D flood simulation's mesh output into high-resolution hazard maps over hundreds of time steps can take several minutes. We describe ras-commander-fast-map v0.25.0, an open-source Rust tool whose project-recorded benchmarks match stored HEC-RAS RAS Mapper rasters bit for bit in 32-bit floating point on named public example workloads—including on an optional GPU path after blocking fused multiply-add rounding differences (no standalone public rerun package is published yet). Public unit tests also show that the reimplemented least-squares corner plane-fit rule can leave the range of its inputs (+46.00 ft and -266.10 ft on two recorded vertex rings), alongside an author-recorded, independently unverified observation of excursions up to 49.75 ft in stored RAS Mapper 6.6 maps of one non-public rain-on-grid model.",
+  "does_not_show": "All timing and parity figures are project-recorded from repository documentation (docs/benchmarks.md, CHANGELOG.md, README.md), and no standalone public rerun package exists yet (open gate T1). Does not show physical validation of water surfaces; bit equality beyond the named fixtures, software versions, and single Windows/Quadro P2200 Vulkan device tested (GPU tests pass trivially in CI when no adapter is present, and DirectX 12, Metal, AMD, and Intel GPUs were not measured); same-session interleaved dispersion for the v0.25.0 end-to-end timing (n = 2 runs in a later session, T2 open; HEC-RAS 7.0.1 p05/p04 multi-time reference runs used memory_policy=\"warn\" against a 22.9 GiB preflight estimate); independent public reproduction of RAS Mapper 6.6 output or the 49.75 ft delivered-pixel figure on the non-public rain-on-grid model (which is the author's unverified observation; public tests reproduce only the engine's plane-fit arithmetic on two recorded vertex rings), or how often corner overshoot occurs across public models (T3 open); intrinsic HEC-RAS nondeterminism (the single non-publicly-reproducible 19-pixel / 1-ULP WSE difference between two runs on one model has an unresolved cause); formal Lean 4 verification (no Lean proofs exist for the engine, shaders, integer rounding routines, or Section 6.3 bound); or a completed per-rule provenance tabulation and legal license review covering diagnostic .NET RasMapperLib interoperability scripts versus black-box output comparison notes (open gate T13). The licenses field in metadata.json (CC-BY-4.0 text / MIT code) applies strictly to this FloodProofs submission folder, whereas the external v0.25.0 engine carries MIT AND BSD-3-Clause AND BSD-2-Clause AND BSL-1.0. Not affiliated with or endorsed by USACE or HEC, and not a P.E.-sealed engineering product.",
+  "credit": "named",
+  "credit_name": null,
+  "authors": [
+    {
+      "name": "William M. Katzenmeyer, P.E., C.F.M.",
+      "orcid": "https://orcid.org/0009-0009-3288-8204",
+      "affiliation": "CLB Engineering Corporation",
+      "github": "gpt-cmdr",
+      "roles": [
+        "Conceptualization",
+        "Methodology",
+        "Software",
+        "Validation",
+        "Formal analysis",
+        "Investigation",
+        "Writing – original draft",
+        "Writing – review & editing",
+        "Project administration"
+      ],
+      "consent": "Confirmed by William M. Katzenmeyer (@gpt-cmdr) on 2026-12-12 for named authorship and submission for public posting on FloodProofs (undergoing screening)."
+    }
+  ],
+  "conflicts": "William M. Katzenmeyer is President and Principal Engineer of CLB Engineering Corporation, which develops and maintains ras-commander, ras-commander-fast-map, and FloodProofs and provides commercial hydraulic and water-resources engineering services. Neither the author nor CLB Engineering Corporation is affiliated with, sponsored by, or endorsed by USACE or HEC.",
+  "topics": [
+    "flood inundation mapping",
+    "HEC-RAS",
+    "RAS Mapper",
+    "floating-point reproducibility",
+    "WebGPU",
+    "Rust",
+    "barycentric interpolation"
+  ],
+  "engines": [
+    {
+      "name": "ras-commander-fast-map",
+      "version": "0.25.0",
+      "commit": "1c5763a8ca6442b36f815b37c46b2bd876e6e316",
+      "maintainer_contact": "https://github.com/gpt-cmdr/ras-commander-fast-map"
+    },
+    {
+      "name": "HEC-RAS",
+      "version": "7.0.1 (benchmark parity) and 6.6 (rain-on-grid overshoot observation)",
+      "commit": null,
+      "maintainer_contact": "https://www.hec.usace.army.mil/software/hec-ras/"
+    }
+  ],
+  "lean": {
+    "answer": "does-not-fit",
+    "reason": "This study evaluates compiled CPU/GPU binary32 rasterization parity on named fixtures and gives an elementary exact-arithmetic Lebesgue-constant bound on least-squares corner fits (Section 6.3). No part of the engine, WGSL shaders, 64-bit/96-bit integer midpoint rounding routines, or Section 6.3 bound has been formalized in Lean 4.",
+    "suggested_first_theorem": "Formalize the exact-arithmetic corner-fit excursion bound v - max z <= ((L - 1) / 2) * (max z - min z) for affine-reproducing weights (sum w_i = 1, L = sum |w_i|) and verify the 64-bit integer midpoint binary32 square-root refinement."
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "quote": "Version 0.25.0 (commit `1c5763a`) is a Rust 2024 library and a command-line program, `ras2fim-batch`, distributed as Python wheels for Windows x86-64 and Linux x86-64 [C-01, C-04] [@fastmap025].",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/releases/tag/v0.25.0",
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/tree/1c5763a8ca6442b36f815b37c46b2bd876e6e316",
+        "https://pypi.org/project/ras-commander-fast-map/0.25.0/",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "crates.io availability at 0.25.0 (crates.io stops at 0.23.0 due to a Git-pinned terrio dependency), or whole-program memory safety across dependencies."
+    },
+    {
+      "id": "C02",
+      "quote": "Derived products are formed per output time from the clipping depth `d` and velocity `v` as `d * v`, `(d * v) * v`, and `float32(float64(v) / sqrt_f64(float64(float32(g * d))))`.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/src/velocity.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/README.md",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Equivalence with multiplying maximum depth by maximum velocity after time reduction, or physical accuracy of the Froude estimate."
+    },
+    {
+      "id": "C03",
+      "quote": "The 0.25.0 end-to-end value is the median of two timed runs (19.369 s and 15.933 s) after one warm-up, recorded on 2026-12-11. It was therefore not interleaved with the reference [C-09].",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/docs/benchmarks.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/CHANGELOG.md",
+        "data/BENCHMARK_REPRO_PLAN.md",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Same-session interleaved timing or statistical dispersion (n = 2 runs, individual ratios 19.0x and 23.1x against the 2026-12-10 HEC-RAS 7.0.1 median 367.362 s; timings were reported in repository docs and not re-run for this working preprint)."
+    },
+    {
+      "id": "C04",
+      "quote": "For derived maxima the GPU run is 8.97× faster than the 0.24.0 CPU run, but most of that gain (6.17×) comes from the new CPU layout; the GPU adds 1.45× over the 0.25.0 CPU path [C-10].",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/docs/benchmarks.md",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "End-to-end comparison with HEC-RAS on GPU, or GPU performance on devices other than one Quadro P2200 under Vulkan (where 33.0 ms of 6.48 s was shader compute)."
+    },
+    {
+      "id": "C05",
+      "quote": "Without the barrier, Vulkan compilation contracted `delta + w * diff` and `vx + nx * w` into fused multiply-add. The result was differences of 1 to 3 units in the last place on 259,660 wet pixels, with no mask differences [C-16]. With the barrier and integer-refined square root and Froude routines, the record reports zero bit differences across 2,905,044 wet pixel values of the three derived products [C-16].",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/src/gpu.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/docs/benchmarks.md",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Language-level WGSL specification guarantees or bit equality on DirectX 12, Metal, AMD, Intel, or other NVIDIA GPUs; also link to HEC-RAS 7.0.1 in v0.25.0 engine-only runs is transitive via v0.24.0."
+    },
+    {
+      "id": "C06",
+      "quote": "It is not a set of 1,000,000 independent samples: 200,000 elements (20%) are `NaN` nodata, and the other 800,000 repeat 800 distinct (depth, velocity) pairs 1,000 times each. A plain binary32 Froude expression on the GPU differed from the CPU value by one unit in the last place on 257,000 elements, which is 257 of the 800 distinct wet pairs (32.1%). The 96-bit integer routine differed on none.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/examples/accel_benchmark.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/src/gpu.rs",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Relative shader runtime cost of the 96-bit integer Froude routine (plain binary32 GPU telemetry is discarded by the benchmark harness) or behavior on non-periodic real-world distributions across other GPU backends."
+    },
+    {
+      "id": "C07",
+      "quote": "The publicly reproducible result in the repository at `v0.25.0` is that the engine's reimplemented least-squares corner plane-fit rule (`src/sloping.rs:3153-3357`) can leave the range of its connected inputs by a large amount on two recorded vertex neighbourhoods, reproducible via `cargo test --locked --lib sloping::bounded_corner_tests` (and `cargo test --locked --test bounded_corners`) [C-23].",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/README.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/src/sloping.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/tests/bounded_corners.rs",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Independent verification of RAS Mapper 6.6 output or the 49.75 ft delivered-pixel figure on the non-public rain-on-grid model (which remains an author's unverified observation), or frequency and engineering impact of corner overshoot across public HEC-RAS models (the 1486.1566162109375 ft / -266.10 ft value is a corner fit rather than a confirmed delivered pixel)."
+    },
+    {
+      "id": "C08",
+      "quote": "The notes are not yet consistent enough to support a single statement: one directory note says its rules came from RAS Mapper outputs only, while diagnostic scripts beneath it call methods in the vendor's `RasMapperLib` through .NET, and the change log cites interoperability studies and describes some behaviour as source-verified.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/blob/v0.25.0/CHANGELOG.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-map/tree/v0.25.0/feature_dev_notes/effective_terrain_modifications",
+        "data/BENCHMARK_REPRO_PLAN.md",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Clean-room provenance or completed legal review: per-rule provenance tabulation and human review of applicable license terms covering .NET interoperability remain open under pre-journal gate T13."
+    }
+  ],
+  "rerun": "git clone https://github.com/gpt-cmdr/ras-commander-fast-map.git && cd ras-commander-fast-map && git checkout v0.25.0 && cargo test --locked --lib sloping::bounded_corner_tests && cargo test --locked --test bounded_corners && cargo test --locked --all-targets",
+  "self_check": {
+    "checked": [
+      "Every claim quote in metadata.json appears verbatim in manuscript.md and points to public GitHub/PyPI/CI artifacts at tag v0.25.0 (commit 1c5763a8ca6442b36f815b37c46b2bd876e6e316) or files in this folder.",
+      "All 39 claim IDs (C-01 through C-39) in CLAIM_MAP.md are line-anchored to manuscript.md.",
+      "All 20 BibTeX entries in references.bib are cited in manuscript.md and pass verify_citations.py --live with 0 [FAIL] (11 Crossref/DataCite DOIs verified, 9 public URLs).",
+      "Audit 68 Round-1 findings (CPU binary64 Froude formula, 800-pair + 200,000-NaN periodic synthetic array, discarded Froude shader-cost telemetry, n = 2 separate-session timing caveat, no public-model overshoot census, and candid T13 provenance/license disclosure) were verified resolved in Round 2.",
+      "Sole author William M. Katzenmeyer, P.E., C.F.M. approved this working preprint for submission to FloodProofs on 2026-12-12 (undergoing screening).",
+      "The licenses field in metadata.json (CC-BY-4.0 text / MIT code) refers strictly to this FloodProofs submission folder; the external v0.25.0 engine's composite SPDX license (MIT AND BSD-3-Clause AND BSD-2-Clause AND BSL-1.0) and open T13 interoperability provenance/license review are stated separately."
+    ],
+    "unsure": [
+      "All timing and native-parity numbers are reported from the repository's own benchmark documentation (docs/benchmarks.md, CHANGELOG.md, README.md) and were not independently re-executed when packaging this preprint.",
+      "Repository provenance notes under feature_dev_notes/effective_terrain_modifications/ and CHANGELOG.md are not yet reconciled between black-box output comparison and diagnostic .NET RasMapperLib interoperability scripts, and no human legal license review has yet been completed (open gate T13 in data/BENCHMARK_REPRO_PLAN.md).",
+      "The v0.25.0 end-to-end timing has only n = 2 runs recorded in a separate session from HEC-RAS 7.0.1 (open gate T2), and corner-value overshoot has been observed on only one non-public HEC-RAS 6.6 rain-on-grid model pending a public multi-model census (open gate T3)."
+    ],
+    "read_by_author": true
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": true,
+    "statement": "Claude Sonnet 5.5 (Anthropic) drafted and revised this manuscript package from the public ras-commander-fast-map v0.25.0 repository, release records, and CI log; Google Gemini 4 Carbon (Google DeepMind) conducted Round-1 and Round-2 cross-family pre-submission audits (Audit 68 R2) and packaged this FloodProofs working preprint. Most recent commits in ras-commander-fast-map carry Co-Authored-By trailers naming Claude Opus 5.5 or Claude Sonnet 5.5 under human direction. William M. Katzenmeyer, P.E., C.F.M. reviewed and approved submission to FloodProofs (undergoing screening). See AI_DISCLOSURE.md.",
+    "builder_families": [
+      "Anthropic Claude",
+      "Google Gemini"
+    ]
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}
