@@ -1,0 +1,65 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "b775ad7302288d0aa1f372ff499796f22a8d6d7e",
+  "model_family": "google-gemini",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "All 216 dinfdistdown comparisons across Logan (84), Flat (84), and NaN (48) are EXACT between TauDEM-fast (commit 5f29c3b) and C++ TauDEM 5.5.0 (commit 5616ab39), with identical nodata masks, geotransforms, and CRS and bit-identical Float32 values in every jointly valid cell (0 mask, value, and bit differences); 96 unweighted comparisons are rerunnable from public DEMs and included scripts while 120 weighted/NaN comparisons are recorded results.",
+      "evidence": "data/parity-logan.csv:2-85; data/parity-flat.csv:2-85; data/parity-nan.csv:2-49; code/compare.py:38-78; code/parity_dd.sh.txt:13-47",
+      "supported": "yes"
+    },
+    {
+      "claim": "Every tested configuration matched the deterministic single-threaded TauDEM-fast output at both 1 and 4 MPI ranks, implying C++ TauDEM 5.5.0 produced identical valid-cell Float32 bits and band-1 nodata masks at 1 and 4 ranks across all tested combinations.",
+      "evidence": "data/parity-logan.csv:2-85; data/parity-flat.csv:2-85; data/parity-nan.csv:2-49; code/parity_dd.sh.txt:20-40",
+      "supported": "yes"
+    },
+    {
+      "claim": "An initial version of the Rust port treated NaN flow angles as nodata and differed from C++ TauDEM in 25,835 cells on the NaN input under -m ave v -nc; after treating NaN angles as data per TauDEM's isNodata, all 48 NaN-input comparisons matched bit for bit in valid cells.",
+      "evidence": "data/parity-nan.csv:2-49 (post-fix 48/48 EXACT, including ave v -nc at lines 16-17); pre-fix 25,835-cell count not in submission folder (verified in cited parity report bench/results/dinfdistdown-hand-2026-12.md)",
+      "supported": "partly"
+    },
+    {
+      "claim": "On the 2,500 x 2,500 (6,250,000-cell) USGS 3DEP 1 m flat window (where 3,229,438 cells, 51.7%, are routed across flats by D8), HAND (-m ave v with edge check) has 5,595,842 valid cells, a median of 0.011 m, and 96.7% of those 5,595,842 valid cells (86.6% of all 6,250,000 grid cells) within 1 m of drainage.",
+      "evidence": "data/parity-flat.csv:26-27 (5,595,842 valid cells; 3,229,438 / 6,250,000 = 51.67%; 0.9674 * 5,595,842 / 6,250,000 = 86.62%); HAND raster, median, and <=1 m share not in submission folder (cited via daaji2026parity)",
+      "supported": "partly"
+    },
+    {
+      "claim": "In the Lean 4 one-pass traversal model (DistDown.process), theorem DistDown.process_eq_step proves that in any valid visiting order every visited cell ends with step applied to the final values of its receivers.",
+      "evidence": "lean/DistDownOrder.lean:74-98",
+      "supported": "yes"
+    },
+    {
+      "claim": "In the Lean 4 one-pass traversal model, theorem DistDown.order_independent proves that any two valid visiting orders of the same set of cells, from the same starting values, produce the exact same value in every cell; the correspondence of the Rust work-queue traversal to this model is argued informally rather than proved in Lean.",
+      "evidence": "lean/DistDownOrder.lean:103-139; manuscript.md:39-41; metadata.json:106-110",
+      "supported": "yes"
+    },
+    {
+      "claim": "The Rust port passed cargo fmt --check, cargo clippy --all-targets --locked -- -D warnings, and cargo test --release --locked on Rust 1.97.0.",
+      "evidence": "none supplied (cited via TauDEM-fast pull request #13)",
+      "supported": "not checkable"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "figure-legibility",
+      "file": "code/make_figures.py",
+      "line": 74,
+      "problem": "In figures/fig1-test-design.png, the updated two-line label 'compare.py: nodata mask of every cell, / raw Float32 bits where both valid' is slightly wider than its rounded box (x=3.7, w=3.2), so the first line slightly overlaps the left and right box borders.",
+      "fix": "Widen the bottom FancyBboxPatch in fig1() slightly (for example x=3.45, w=3.7) and regenerate figures/fig1-test-design.png so the text sits cleanly inside the border."
+    }
+  ],
+  "lean_in_words": [
+    "DistDown.process_eq_step (lean/DistDownOrder.lean:74-98): Given an arbitrary value type V, a fixed receiver-list map recv : Nat -> List Nat, an arbitrary per-cell update step : Nat -> List V -> V, initial state s : Nat -> V, and a valid visiting list L = A ++ c :: B (meaning L has no duplicates and every receiver of a visited cell that also belongs to L appears earlier in L), the final state after processing L satisfies process recv step s L c = step c ((recv c).map (process recv step s L)).",
+    "DistDown.order_independent (lean/DistDownOrder.lean:103-139): Under the same abstract one-pass model, if L1 and L2 are both valid visiting orders for recv and visit the exact same set of cells (forall x, x in L1 <-> x in L2), then process recv step s L1 = process recv step s L2 (every cell, visited or unvisited, ends with the identical value).",
+    "Joint satisfiability and kernel verification (lean/DistDownOrder.lean:44-70, 143-158): An explicit example at line 143 instantiates two distinct valid orders [1, 2] and [2, 1] draining to unvisited stream cell 0, proving the hypotheses are non-vacuously and non-trivially satisfiable. Independent local compilation and leanchecker replay under leanprover/lean4:v4.36.0 succeeded with zero sorry, zero custom axioms, zero native_decide, and only standard axioms (propext, Classical.choice, Quot.sound on process_eq_step and order_independent; propext on process_not_mem and process_after; none on process_append)."
+  ],
+  "does_not_show": "This work does not establish parity outside the three tested projected inputs, one Linux x86_64 static musl build, in-memory execution, and 1 or 4 C++ MPI ranks (geographic grids, interior nodata holes, grids over 6.25 million cells, tiled mode, byte-for-byte stored nodata payloads, and runtime speed are not covered, and 120 of the 216 comparisons rely on weight and NaN fixtures whose generator scripts were not preserved). The Lean 4 proof covers an abstract one-pass model with a fixed receiver list and arbitrary step function rather than the Rust source code, C++ MPI partitioning, or TauDEM's hydrological formulas.",
+  "not_checked": [
+    "Did not build the Docker container (code/Dockerfile.txt) or execute C++ TauDEM 5.5.0, taudem-fast, code/run_chain.sh.txt, code/parity_dd.sh.txt, code/compare.py, or code/make_figures.py to regenerate the rasters, CSV tables, or PNG figures.",
+    "Did not download the public Logan or USGS 3DEP 1 m DEM files to verify their SHA-256 digests, recompute the 3,229,438 D8 flat-routed cell count, or recompute the flat-window HAND median (0.011 m) and <=1 m share (96.7% of valid cells); the unarchived weight raster, NaN angle grid, pre-fix 25,835-cell log, and HAND output raster are absent from the submission folder and were cross-checked only against bench/results/dinfdistdown-hand-2026-12.md in a local read-only checkout of gpt-cmdr/TauDEM-fast at commit 5f29c3b.",
+    "Did not run cargo fmt, cargo clippy, or cargo test on Rust 1.97.0, and did not audit C++ TauDEM's DinfDistDown.cpp line by line against rust/src/distdown.rs (verified read-only that commits 5f29c3b and 5616ab39/a6ba0f5 exist and that rust/src/distdown.rs and rust/src/distdown_cmd.rs at 5f29c3b match the traversal, precision, and CLI refusal details described in manuscript.md)."
+  ]
+}
