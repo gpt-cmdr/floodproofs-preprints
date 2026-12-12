@@ -754,7 +754,7 @@ def lean_notes(lean_files: list[str], texts: dict, rep: Report) -> None:
     theorems = 0
     for rel in lean_files:
         code = strip_lean(texts[rel])
-        theorems += len(re.findall(r"(?m)^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec)\s+)*(?:theorem|lemma)\s", code))
+        theorems += len(re.findall(r"(?m)^[^\S\n]*(?:@\[[^\]]*\][^\S\n]+)*(?:(?:private|protected|public|noncomputable|nonrec)[^\S\n]+)*(?:theorem|lemma)[^\S\n]+", code))
         for word, why in (("sorry", "an unfinished proof"), ("admit", "an unfinished proof"), ("axiom", "an added assumption"),
                           ("native_decide", "a proof that trusts compiled code")):
             m = re.search(r"(?<![\w.])%s(?!\w)" % word, code)
