@@ -1,0 +1,76 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "0f63aebe83e83a5991e54399d482c4acd794670e",
+  "model_family": "openai-gpt",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The read-only HEC-RAS engine distinguishes typed capability assessment from read errors. The cited ras-commander adapter falls back to h5py after a failed native dataset read in auto mode.",
+      "evidence": "manuscript.md:48,60; CLAIM_MAP.md:22-23; ras-commander-fast-hdf@3ec9ea4 src/capability.rs:3,81; ras-commander@v0.108.1 ras_commander/fast_hdf.py:201,674.",
+      "supported": "yes"
+    },
+    {
+      "claim": "Covered chunk decodes refuse unbounded intermediate filters and SZIP before decoding. Files with a user block are refused at open, and the text identifies paths that bypass dataset chunk decoding.",
+      "evidence": "manuscript.md:52; CLAIM_MAP.md:24; ras-commander-fast-hdf@3ec9ea4 src/hdf/reader.rs:10-62,91-108,147-154,294-311.",
+      "supported": "yes"
+    },
+    {
+      "claim": "Rayon worker reads use admission without a budget wait. The concurrency evidence is limited to the stated admission path and bounded tests.",
+      "evidence": "manuscript.md:56; CLAIM_MAP.md:25; ras-commander-fast-hdf@3ec9ea4 src/hdf/reader.rs:475-486 and src/hdf/decode_budget.rs:195-262; data/supporting/cargo_test_summary.txt:9-10,73-74.",
+      "supported": "yes"
+    },
+    {
+      "claim": "The unreleased polygonizer changes use adaptive orientation and compensated binary64 area accumulation. Synthetic fixtures demonstrate the old arithmetic failures. The manuscript scopes the CSR classifier to a peak-timing heuristic.",
+      "evidence": "manuscript.md:70-80,102-108; CLAIM_MAP.md:27-30,35-37; ras-commander-fast-hdf PR #96, merge 5d548fd; ras-commander-fast-hdf@3ec9ea4 src/python/fluvial_geometry.rs:107-209,705-923, src/python/fluvial.rs:175-249, and src/arrow_layers.rs:77-142; data/supporting/cargo_test_summary.txt:29-31.",
+      "supported": "yes"
+    },
+    {
+      "claim": "The Python port of the integer tile segment predicate matched its rational-arithmetic comparison on all 1,679,616 ordered quadruples from the 6 by 6 grid. The separate feature-repair totals are attributed to named upstream runs.",
+      "evidence": "manuscript.md:92-94; CLAIM_MAP.md:33-34; ras-commander-fast-hdf@3ec9ea4 src/python/tile_repair.rs:16-67 and docs/reference/extension-contract.md:194-208; data/supporting/exhaustive_intersects_check.py and exhaustive_intersects_check.out.txt:1. Re-executed the Python check and reproduced all counts and zero mismatches.",
+      "supported": "yes"
+    },
+    {
+      "claim": "The 690x and 711x figures are historical end-to-end upgrade ratios for the same call with differing old output. The 7.4x S1 ratio is h5py time divided by auto time, and the 7.7x S2 figure is reported with its denominator caveat.",
+      "evidence": "manuscript.md:112-128; CLAIM_MAP.md:38-39; ras-commander-fast-hdf@3ec9ea4 docs/performance.md:28-72 and README.md:84-90; data/BENCHMARK_REPRO_PLAN.md:12-21,100-130. Recomputed ratios where both timings are given.",
+      "supported": "yes"
+    },
+    {
+      "claim": "The DOI-archived corpus v1.0.1 pins 147 files and supplies 1,088 oracle cases across 139 HDF fixtures. The manuscript discloses the unknown historical backend of the 949 routed cases and the lack of a native corpus CI run.",
+      "evidence": "manuscript.md:136-144; CLAIM_MAP.md:40-45; ras-hdf-test-corpus@6be64771 manifest.json, NOTICE:6-16, docs/release-notes/v1.0.1.md:28 and scripts/generate_expected.py:217-278; Zenodo record 23641996. Independently verified the release sums, smoke profile and expected archive, and recounted the oracles.",
+      "supported": "yes"
+    },
+    {
+      "claim": "The pinned first-party Rust code forbids unsafe code. The reported source counts and feature-specific test totals are scoped to the crate and its stated test configurations.",
+      "evidence": "manuscript.md:152-156; CLAIM_MAP.md:46-48; ras-commander-fast-hdf@3ec9ea4 src/lib.rs:43-45 and src/python/arrow_stream.rs:9; data/supporting/count_rust_inventory.out.txt and cargo_test_summary.txt:9-71,73-135. Recomputed the inventory and summed both sets of per-target receipts.",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "reproducibility",
+      "file": "manuscript.md",
+      "line": 215,
+      "problem": "The citation verifier computes paths relative to its default repository root. On Windows it raises ValueError when the bibliography and verifier checkout are on different drives. The verifier also leaves URL-only entries to a separate reachability check, as CLAIM_MAP.md:155 notes. All 20 DOI checks and all 12 separate URL checks passed in this screening.",
+      "fix": "In the command run from the paper directory, add --root . and give --cache-dir an explicit writable path. In AI_DISCLOSURE.md:45, name the separate URL reachability check alongside the DOI verifier."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "citation-scope",
+      "file": "manuscript.md",
+      "line": 156,
+      "problem": "The short characterization of RustBelt as covering the safe fragment omits the paper's extension conditions for libraries that encapsulate unsafe code. The submission correctly places its dependencies outside the evidence supplied here.",
+      "fix": "Describe RustBelt as proving safety for a modeled subset of Rust with verification conditions for extensions that encapsulate unsafe code. Keep the statement that the cited result supplies no verification of hdf5-reader or arrow-rs for this submission."
+    }
+  ],
+  "lean_in_words": [
+    "The submission relies on no Lean result. The separately cited calendar_hinnant_l1code pack at FloodProofs af718885 is labelled HYPOTHESIS and states proofs about extracted civil-date integer helpers, such as calendar conversion and round trips on the stated valid input domain."
+  ],
+  "does_not_show": "The evidence covers scoped reader behavior, bounded geometry checks and historical benchmark records. General HDF5 parity, independent native corpus conformance, post-hardening speed, hydraulic validity of the attribution heuristic and regulatory suitability remain unestablished.",
+  "not_checked": [
+    "Historical benchmark raw timings and the full MVT archive were not rerun. The review checked the pinned public records and recomputed ratios with published inputs.",
+    "The two full Cargo suites, full native oracle conformance run, remaining corpus profile files, dependency-tree unsafe audit and companion Lean replay were not independently executed during screening.",
+    "The internal pre-submission QA record and author consent were assessed from the submission's disclosure. Private review material was outside the screening evidence."
+  ]
+}
