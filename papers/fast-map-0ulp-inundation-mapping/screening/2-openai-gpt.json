@@ -1,0 +1,66 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "12de739adceb0a5a9217984dbbe7f59dc641c055",
+  "model_family": "openai-gpt",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Version 0.25.0 provides a Rust library and CLI with an optional wgpu path. Its manifest carries a composite MIT, BSD and Boost expression, and licensing for the submission folder is stated separately.",
+      "evidence": "manuscript.md:57, manuscript.md:213, ras-commander-fast-map@1c5763a/Cargo.toml:5",
+      "supported": "yes"
+    },
+    {
+      "claim": "The recorded Bald Eagle p05 end-to-end derived-maximum medians were 367.362 s for HEC-RAS 7.0.1 and 17.651 s for Fast-Map v0.25.0, yielding 20.81. The two v0.25.0 samples ran in a later session.",
+      "evidence": "manuscript.md:101, manuscript.md:117, ras-commander-fast-map@1c5763a/docs/benchmarks.md:75",
+      "supported": "yes"
+    },
+    {
+      "claim": "The one-device Vulkan engine-only derived-maximum time was 6.477 s versus 9.413 s on v0.25.0 CPU, a ratio of 1.45 after rounding.",
+      "evidence": "manuscript.md:132, ras-commander-fast-map@1c5763a/docs/benchmarks.md:93",
+      "supported": "yes"
+    },
+    {
+      "claim": "Named campaigns compare raster masks and binary32 values. Agreement between v0.25.0 GPU engine-only output and HEC-RAS 7.0.1 is transitive through the v0.24.0 CPU reference on those outputs.",
+      "evidence": "manuscript.md:109, ras-commander-fast-map@1c5763a/docs/benchmarks.md:93",
+      "supported": "yes"
+    },
+    {
+      "claim": "The project record reports zero bit differences on the named Vulkan output after addressing contraction and rounding. The separate periodic Froude test records 257 differing pairs among 800 distinct wet pairs for plain binary32 and zero for integer refinement.",
+      "evidence": "manuscript.md:140, manuscript.md:142, ras-commander-fast-map@1c5763a/docs/benchmarks.md:97",
+      "supported": "yes"
+    },
+    {
+      "claim": "Two public vertex rings exercise out-of-range corner fits, including +46.00 ft and -266.10 ft. A separate author observation of up to 49.75 ft in delivered maps remains independently unverified.",
+      "evidence": "manuscript.md:150, manuscript.md:152, ras-commander-fast-map@1c5763a/src/sloping.rs:3294, ras-commander-fast-map@1c5763a/src/sloping.rs:3341",
+      "supported": "partly"
+    },
+    {
+      "claim": "For the nonsingular least-squares fit with intercept, the negative weights have total magnitude (L−1)/2, which bounds excursion by that factor times the input range in exact arithmetic.",
+      "evidence": "manuscript.md:162",
+      "supported": "yes"
+    },
+    {
+      "claim": "The bounded-corner variant is opt-in and the golden regression covers the default on its fixtures. The paper discloses open per-rule provenance reconciliation and review of the library-interoperability terms.",
+      "evidence": "manuscript.md:170, manuscript.md:184, data/BENCHMARK_REPRO_PLAN.md:79, ras-commander-fast-map@1c5763a/tests/bounded_corners.rs:654",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "claim-map-anchors",
+      "file": "CLAIM_MAP.md",
+      "line": 33,
+      "problem": "C-12 points only to the Table 2 caption at manuscript.md:124. Its whole-simulation values are in the table rows, and C-24's current anchor likewise stops at the introduction to the worked example.",
+      "fix": "Extend the C-12 anchor through the Table 2 rows at manuscript.md:129–130 and C-24 through the worked example at manuscript.md:158."
+    }
+  ],
+  "lean_in_words": [],
+  "does_not_show": "The evidence covers named raster comparisons and timing on one workstation, including one Vulkan GPU. Physical accuracy, cross-backend and general model parity, and the frequency and practical effect of corner excursions remain open.",
+  "not_checked": [
+    "Independent timing and HEC-RAS parity runs, private rain-on-grid rasters, and adapter presence in the recorded CI job.",
+    "Per-rule interoperability provenance and legal conclusions. Reviewed the package manifest and public upstream notices.",
+    "Independent live checks of every unchanged bibliography endpoint. Verified all 20 citation-key matches and checked selected primary sources."
+  ]
+}
