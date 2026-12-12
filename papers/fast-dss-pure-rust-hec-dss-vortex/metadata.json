@@ -1,0 +1,191 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "fast-dss-pure-rust-hec-dss-vortex",
+  "type": "preprint",
+  "title": "Zero-JVM, Zero-C Bidirectional HEC-DSS (v6/v7) Storage and Hydrometeorological Grid Processing in Rust: Crash-Ordered Transactions, #![forbid(unsafe_code)] Core Crates, and Defect-Refusing Verification",
+  "abstract": "Hydrological workflows on HEC-DSS and HEC-Vortex traditionally require a JVM, JNI, C/Fortran heclib, GDAL, PROJ, and NetCDF-Java stack. We present ras-commander-fast-dss, a Rust storage and grid engine (79,067 workspace src/ SLOC; 1,266 Rust and 700 Python tests at main commit 8de80827) without JVM or C dependencies. Core crates dss-core and dss-vortex forbid unsafe code in first-party source (while linking 2 unsafe lines in dss-py and 55 + 4 non-comment unsafe lines in patched vendored HDF5/NetCDF readers), pairing an independent DSS6/DSS7 format layer with documented ports from AMD AOCL-LibM, ARM optimized-routines, Unidata NetCDF-Java, HEC-Vortex, PROJ, and GDAL. Crash-ordered 10-step DSS7 and 9-step DSS6 transactions reconcile process-death interruptions on the next native write; main (8de80827, PR #6, pending v0.2.1 after published v0.2.0 at b0615c40) hardens public arithmetic boundaries (DSS-T1..T3). Strict defaults guard 18 representative HEC-Vortex 1.1.0 hazards (14 reproduced by execution, 4 identified from source inspection; HEC-Vortex 1.1.1 untested). CI-reproducible differential suites across DSS, warp, and xarray/zarr-python Zarr v2 oracles are separated from author-reported README surveys and unexecuted benchmark protocols, alongside cp310-abi3 wheels, a wasm32 reader, and HYPOTHESIS-scoped Lean 4 L1-code calendar proofs.",
+  "plain_summary": "Hydrologic and hydraulic models store time series and weather grids in HEC-DSS files, which normally require Java and compiled C/Fortran libraries to read, write, and reproject. We built ras-commander-fast-dss in Rust so Python, container, and WebAssembly workflows can read and write DSS version 6 and 7 files and import weather rasters (GRIB1/2, NetCDF, GeoTIFF, PRISM, SNODAS, and Zarr v2) with no Java or C runtime, crash-recoverable record writes, and strict checks against silent missing-data errors. No speed numbers are claimed in this working preprint until the planned public benchmark suite is run.",
+  "does_not_show": "No power-loss durability (process-death OS write retention only; multi-block DSS6 merges are per-block only, and interrupted writes leave intermediate HEC checker warnings until the next native write reconciles the marker); published PyPI/crates.io v0.2.0 (b0615c40) predates PR #6 (8de80827) and lacks DSS-T1..T3 until v0.2.1 is released; #![forbid(unsafe_code)] covers dss-core, dss-wasm::reader, and first-party dss-vortex only (not the 2 unsafe lines in dss-py or the 55 + 4 unsafe lines and remaining infallible allocations in vendored HDF5/NetCDF readers); native DSS6 writes always rewrite compressed time-series blocks uncompressed; HEC-Vortex 1.1.1 is untested; the 11,045-comparison Monolith and 4,727-record pydsstools surveys are author-reported prose without public logs, and zero quantitative benchmark speedups are claimed here; companion Lean 4 calendar proofs (domains/calendar_hinnant_l1code) remain HYPOTHESIS on pre-PR-#6 b0615c40 and cover integer calendar functions only; independent project not affiliated with or endorsed by USACE or HEC, and not a P.E. seal.",
+  "credit": "named",
+  "credit_name": null,
+  "authors": [
+    {
+      "name": "William M. Katzenmeyer, P.E., C.F.M.",
+      "orcid": "https://orcid.org/0009-0009-3288-8204",
+      "affiliation": "CLB Engineering Corporation",
+      "github": "gpt-cmdr",
+      "roles": [
+        "Conceptualization",
+        "Methodology",
+        "Software",
+        "Formal analysis",
+        "Investigation",
+        "Data curation",
+        "Validation",
+        "Writing – original draft",
+        "Writing – review & editing",
+        "Project administration"
+      ],
+      "consent": "Confirmed by William M. Katzenmeyer (@gpt-cmdr) on 2026-12-12 for named authorship and public posting on FloodProofs."
+    }
+  ],
+  "conflicts": "William M. Katzenmeyer is President and Principal Engineer of CLB Engineering Corporation, which develops and maintains ras-commander, hms-commander, ras-commander-fast-dss, and FloodProofs and provides commercial hydraulic and hydrological engineering services. Neither the author nor CLB Engineering Corporation is affiliated with, endorsed by, or sponsored by USACE or HEC.",
+  "topics": [
+    "HEC-DSS",
+    "HEC-Vortex",
+    "hydrometeorological forcing",
+    "gridded precipitation",
+    "Rust",
+    "crash consistency",
+    "WebAssembly",
+    "formal verification"
+  ],
+  "engines": [
+    {
+      "name": "ras-commander-fast-dss",
+      "version": "main post-PR #6 (manifest 0.2.0 pending v0.2.1; published registry release v0.2.0 at b0615c40)",
+      "commit": "8de80827af096a08eade1d0704f9763e62d266f6",
+      "maintainer_contact": "https://github.com/gpt-cmdr/ras-commander-fast-dss"
+    },
+    {
+      "name": "HEC-DSS",
+      "version": "7-IU-15",
+      "commit": "283185bd",
+      "maintainer_contact": "https://github.com/HydrologicEngineeringCenter/hec-dss"
+    },
+    {
+      "name": "HEC-Vortex",
+      "version": "1.1.0",
+      "commit": null,
+      "maintainer_contact": "https://github.com/HydrologicEngineeringCenter/Vortex"
+    }
+  ],
+  "lean": {
+    "answer": "does-not-fit",
+    "reason": "The primary storage, crash-recovery, format-interoperability, and multi-format grid-processing claims of this preprint are compiled-engine empirical properties (L2), and no Lean files are attached in this submission folder. A companion Charon/Aeneas L1-code proof pack on gpt-cmdr/floodproofs (https://github.com/gpt-cmdr/floodproofs/tree/af71888522035fd8aa7c2fc92176dd674a2df720/domains/calendar_hinnant_l1code) proves 23 frozen theorems over extracted civil-calendar functions (FloodLeanCalendarHinnant), but is retained at HYPOTHESIS status here because spec/extract.lock pins pre-PR-#6 v0.2.0 commit b0615c40 (i64 arithmetic) rather than post-PR-#6 main commit 8de80827 (i128-widened saturating arithmetic).",
+    "suggested_first_theorem": null
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "quote": "Because PyPI and crates.io `0.2.0` packages were published from `b0615c40` seven days earlier, users installing `0.2.0` from public registries do **not** yet receive `DSS-T1..T3` until `v0.2.1` is released.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/commit/8de80827af096a08eade1d0704f9763e62d266f6",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/tree/v0.2.0",
+        "https://pypi.org/project/ras-commander-fast-dss/0.2.0/",
+        "https://crates.io/crates/ras-commander-fast-dss-core",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "PyPI and crates.io 0.2.0 distributions do not include PR #6 (DSS-T1..T3) until v0.2.1 is cut and published."
+    },
+    {
+      "id": "C02",
+      "quote": "We present `ras-commander-fast-dss`, a Rust storage and grid engine (79,067 workspace `src/` SLOC; 1,266 Rust and 700 Python tests) without JVM or C dependencies.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/tree/8de80827af096a08eade1d0704f9763e62d266f6",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/crates/dss-vortex/tests/build_graph.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/.github/workflows/ci.yml",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "The 651 internal #[test] functions inside path-vendored vendor/hdf5-reader and vendor/netcdf-reader sit outside Cargo workspace members and are not executed by workspace CI."
+    },
+    {
+      "id": "C03",
+      "quote": "Consequently, compile-time `#![forbid(unsafe_code)]` guarantees apply strictly to `dss-core`, `dss-wasm::reader` (inside `crates/dss-wasm/src/reader.rs`), and first-party `dss-vortex` code, not to the linked vendored HDF5/NetCDF reader crates or third-party dependencies such as PyO3.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/crates/dss-core/src/lib.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/crates/dss-vortex/src/lib.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/crates/dss-py/src/ident.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/vendor/PATCHES.md",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Whole-binary memory-safety certification: dss-py contains 2 unsafe lines on Windows and vendor/{hdf5,netcdf}-reader contain 55 + 4 non-comment unsafe lines plus remaining infallible internal allocations."
+    },
+    {
+      "id": "C04",
+      "quote": "Because `dss-vortex` incorporates `BSD-3-Clause` ports from AMD AOCL-LibM and Unidata NetCDF-Java, `dss-core` and the workspace root carry license `MIT`, whereas `dss-vortex`, `dss-py`, and the `ras-commander-fast-dss` Python distribution carry the SPDX expression `MIT AND BSD-3-Clause` (`NOTICE:12-13`).",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/NOTICE",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/THIRD_PARTY_NOTICES.md",
+        "https://crates.io/crates/ras-commander-fast-dss-vortex",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Clean-room independence of dss-vortex math, projection, warp, or GRIB/NetCDF conventions: those modules are documented permissive ports listed in Table 1 and NOTICE."
+    },
+    {
+      "id": "C05",
+      "quote": "Under a **process-death** threat model (where the operating system kernel retains completed `write` syscalls, with no power-loss claim), `dss-core` orders single-block writes data-first and pointer-last so that pre-existing committed records remain readable and any interrupted write on a previously consistent file is reconciled in place by the **next native write**:",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/docs/format/dss7.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/docs/format/dss6.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/crates/dss-core/tests/p64_kill.rs",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Durability across power loss, kernel panic, or storage-cache loss; multi-block DSS6 merges are crash-ordered per block only, and interrupted files can exhibit intermediate HEC checker warnings prior to the next native write."
+    },
+    {
+      "id": "C06",
+      "quote": "Table 5 synthesizes **18 representative hazards** grouped from the upstream module documentation—**14 empirically reproduced by executing HEC-Vortex** `1.1.0` **and** `0.13.3`, and **4 identified by static inspection of HEC-Vortex** `1.1.0` **/ OGR** `3.2.1` **source code** (upstream module headers document additional edge-case behavioral differences without defining a single fixed count; note also that USACE has subsequently released HEC-Vortex `1.1.1`, which was not tested in this study).",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/crates/dss-vortex/src/temporal.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/crates/dss-vortex/src/zonal.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/crates/dss-vortex/src/source/snodas.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/crates/dss-vortex/src/grid_tools/mod.rs",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Behavior of HEC-Vortex 1.1.1 (untested), or empirical runtime reproduction of the 4 source-inspected hazards (rows 8, 9, 11, and 13)."
+    },
+    {
+      "id": "C07",
+      "quote": "No quantitative wall-clock or memory benchmark numbers are reported in this working preprint, so none are presented as newly measured.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/README.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-dss/blob/8de80827af096a08eade1d0704f9763e62d266f6/benchmarks/bench_public.py",
+        "data/BENCHMARK_REPRO_PLAN.md",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Measured speedup ratios or peak-RSS figures; Section 7.2 reports both favorable and unfavorable qualitative regimes from README.md and defers quantitative claims to data/BENCHMARK_REPRO_PLAN.md."
+    },
+    {
+      "id": "C08",
+      "quote": "We retain `HYPOTHESIS` here for two specific synchronization reasons: (1) `spec/extract.lock` extracts `fast-dss` `crates/dss-core/src/time.rs` from published `v0.2.0` commit `b0615c40` (`i64` arithmetic) and has not yet been re-extracted against post-PR-`#6` commit `8de80827` (`i128`-widened saturating arithmetic), and (2) the upstream `domains/calendar_hinnant_l1code/README.md` status banner on `gpt-cmdr/floodproofs` commit `af718885` has not yet been updated following those CI runs.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/floodproofs/tree/af71888522035fd8aa7c2fc92176dd674a2df720/domains/calendar_hinnant_l1code",
+        "https://github.com/gpt-cmdr/floodproofs/actions/runs/48863406757",
+        "https://github.com/gpt-cmdr/floodproofs/actions/runs/48863406730",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Verification of post-PR-#6 i128 calendar widening (8de80827), compiled Rust/LLVM binaries, DSS6/DSS7 binary file parsing, crash transactions, or dss-vortex decoders and projections."
+    }
+  ],
+  "rerun": "git clone https://github.com/gpt-cmdr/ras-commander-fast-dss.git && cd ras-commander-fast-dss && git checkout 8de80827af096a08eade1d0704f9763e62d266f6 && cargo test --locked --workspace --exclude ras-commander-fast-dss-py && cargo check --locked -p ras-commander-fast-dss-wasm --target wasm32-unknown-unknown",
+  "self_check": {
+    "checked": [
+      "Every claim quote in metadata.json appears verbatim in manuscript.md and maps to verifiable public GitHub/PyPI/crates.io links or files in this folder.",
+      "All 32 rows in CLAIM_MAP.md are line-anchored directly to manuscript.md at gpt-cmdr/ras-commander-fast-dss commit 8de80827af096a08eade1d0704f9763e62d266f6 (post-PR #6), explicitly distinguishing published v0.2.0 (b0615c40).",
+      "All 40 references in references.bib are cited in manuscript.md (0 unused) and pass verify_citations.py --live with 0 [FAIL] (25 Crossref/DataCite DOIs verified, 15 public software/spec URLs).",
+      "Audit 67 Round-1 and Round-2 cross-family pre-submission checks (Anthropic Claude Sonnet 5.5 referee on Google Gemini 4 Carbon draft) closed with 0 BLOCKER and 0 MAJOR findings on 2026-12-12.",
+      "Sole author William M. Katzenmeyer, P.E., C.F.M. confirmed named authorship and public posting of this working preprint on FloodProofs on 2026-12-12."
+    ],
+    "unsure": [
+      "The 11,045-comparison HEC Monolith read survey, 4,727-record pydsstools read survey, and external post-kill HEC checker runs in Table 7 are author-reported from repository documentation without committed raw logs.",
+      "Quantitative wall-clock and peak-RSS benchmarks (DSS-E1 through DSS-E4 in data/BENCHMARK_REPRO_PLAN.md), the v0.2.1 registry release, Zenodo archival DOIs, and re-extraction of domains/calendar_hinnant_l1code against 8de80827 remain open pre-journal gates."
+    ],
+    "read_by_author": true
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": true,
+    "statement": "Anthropic Claude Opus 5.5 assisted in implementing ras-commander-fast-dss (10 Co-Authored-By commit trailers through v0.2.0) and authored the companion FloodLeanCalendarHinnant Lean 4 proof pack (audited by Google Gemini 4 Neon). Google Gemini 4 Carbon audited PR #6 (d87a1f32), drafted and revised this manuscript package, and packaged this FloodProofs working preprint; Anthropic Claude Sonnet 5.5 conducted Round-1 and Round-2 cross-family pre-submission audits (Audit 67 R2: 0 BLOCKER / 0 MAJOR). William M. Katzenmeyer, P.E., C.F.M. directed scope, verified claims, and approved public posting. See AI_DISCLOSURE.md.",
+    "builder_families": [
+      "Google Gemini",
+      "Anthropic Claude"
+    ]
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}
