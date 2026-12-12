@@ -23,7 +23,7 @@ The public repository (`gpt-cmdr/ras-commander-fast-map` at `v0.25.0`) ships age
 
 ## 4. Human author responsibility and open pre-journal gates
 
-No AI system is listed as an author. **William M. Katzenmeyer, P.E., C.F.M.** reviewed and approved this working preprint on 2026-12-12 for named authorship and public posting on FloodProofs and accepts full responsibility for its content.
+No AI system is listed as an author. **William M. Katzenmeyer, P.E., C.F.M.** reviewed and approved this working preprint for submission to FloodProofs on 2026-12-12 (undergoing screening; public posting date to be added upon panel approval) and accepts full responsibility for its content.
 
 Before formal submission to *Environmental Modelling & Software*, the open gates documented in `data/BENCHMARK_REPRO_PLAN.md` remain scheduled:
 
