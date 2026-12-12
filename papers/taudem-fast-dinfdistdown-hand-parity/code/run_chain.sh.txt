@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Run the D8 chain, StreamNet and D-infinity with one engine into one folder.
+# Usage (inside the container): run_chain.sh cpp|rs DEM.tif OUTDIR N THRESH
+# For rs, RAYON_NUM_THREADS from the environment is respected.
+set -euo pipefail
+engine=$1; dem=$2; out=$3; n=$4; thresh=$5
+mkdir -p "$out"; cp "$dem" "$out/dem.tif"; cd "$out"
+log=run.log; : > "$log"
+
+run() {  # run <tool> <args...>
+  local tool=$1; shift
+  local cmd
+  if [[ $engine == cpp ]]; then cmd=(mpiexec -n "$n" "$tool" "$@")
+  else
+    cmd=(taudem-fast "$tool" "$@")
+    [[ $tool == streamnet ]] && cmd+=(--emulate-ranks "$n")
+  fi
+  echo "\$ ${cmd[*]}" >> "$log"
+  local t0=$(date +%s.%N)
+  "${cmd[@]}" >> "$log" 2>&1
+  local t1=$(date +%s.%N)
+  printf '%-12s %8.1f s\n' "$tool" "$(python3 -c "print($t1-$t0)")" | tee -a timings.txt
+}
+
+{ echo "engine=$engine n=$n thresh=$thresh RAYON_NUM_THREADS=${RAYON_NUM_THREADS:-all} start=$(date -Is)"; } > timings.txt
+run pitremove   -z dem.tif -fel fel.tif
+run d8flowdir   -fel fel.tif -p p.tif -sd8 sd8.tif
+run aread8      -p p.tif -ad8 ad8.tif
+run threshold   -ssa ad8.tif -src src.tif -thresh "$thresh"
+run streamnet   -fel fel.tif -p p.tif -ad8 ad8.tif -src src.tif -ord ord.tif \
+                -tree tree.dat -coord coord.dat -net net.shp -w w.tif
+run dinfflowdir -fel fel.tif -ang ang.tif -slp slp.tif
+run areadinf    -ang ang.tif -sca sca.tif
+echo "end=$(date -Is)" >> timings.txt
+rm -f dem.tif

@@ -1,0 +1,150 @@
+{
+ "schema": "floodlean-submission/1",
+ "slug": "taudem-fast-dinfdistdown-hand-parity",
+ "type": "preprint",
+ "title": "A Rust port of TauDEM's D-infinity distance down (HAND) matches C++ TauDEM 5.5.0 bit for bit in 216 of 216 comparisons",
+ "abstract": "TauDEM-fast, a Rust engine in a TauDEM fork, lacked dinfdistdown, the last step of TauDEM's HAND chain. We ported it and compared it with C++ TauDEM 5.5.0, built from source, on the same input files: 4 distances, 3 statistics, edge check on and off, weights on and off, at 1 and 4 MPI ranks for C++, on the TauDEM Logan test DEM, a 6.25-million-cell USGS 3DEP 1 m window with 51.7% of cells routed across flats, and the Logan grid with 300 NaN angle cells. All 216 comparisons were bit-identical in every valid cell, with identical nodata masks; 96 can be rerun from public data and the scripts here, while 120 (72 with weights, 48 with NaN angles) are recorded results whose two input files cannot be regenerated exactly. The test caught one real divergence in a first version, which treated NaN angles as nodata. A Lean 4 proof shows that, in a model of the one-pass traversal with an arbitrary per-cell update, the visiting order cannot change any result; that the port follows this model is argued, not proved. Scope is limited to one Linux build, projected grids, grids up to 6.25 million cells and in-memory mode.",
+ "plain_summary": "HAND is a map of how high each place sits above the nearest stream, and it is used to make quick flood maps. A widely used C++ program, TauDEM, computes it. We rewrote that last step in Rust for a faster toolkit and checked, cell by cell and bit by bit, that it gives exactly the same numbers as the C++ program in 216 test cases. It did, after one bug the tests found was fixed.",
+ "does_not_show": "Correctness beyond the three inputs, one Linux build and 1 and 4 ranks tested; geographic grids, interior nodata holes, grids above 6.25 million cells and tiled mode are untested; a bug shared with C++ TauDEM would not be found; nothing about flood maps themselves; no speed claim; stored nodata values were not compared byte for byte; the weight and NaN inputs cannot be regenerated exactly from this folder, so 120 of the 216 comparisons are recorded rather than rerunnable; the Lean proof is about a model of the traversal, not the Rust source.",
+ "credit": "named",
+ "credit_name": null,
+ "authors": [
+  {
+   "name": "Housem Daaji",
+   "orcid": "https://orcid.org/0009-0000-9433-8501",
+   "affiliation": "Independent researcher",
+   "github": "housemdaaji",
+   "roles": [
+    "Conceptualization",
+    "Project administration",
+    "Supervision",
+    "Writing – review & editing"
+   ],
+   "consent": null
+  }
+ ],
+ "conflicts": "The author wrote the port and is a credited contributor to TauDEM-fast. No financial stake and no funding.",
+ "claims": [
+  {
+   "id": "C01",
+   "quote": "All 216 comparisons are bit-identical in every cell valid in both rasters, with 0 nodata-mask differences, 0 value differences and 0 bit differences.",
+   "evidence": [
+    "data/parity-logan.csv",
+    "data/parity-flat.csv",
+    "data/parity-nan.csv",
+    "code/compare.py",
+    "code/parity_dd.sh.txt"
+   ],
+   "does_not_show": "Correctness on other inputs, platforms, geographic grids, grids above 6.25 million cells, or tiled mode; byte-identical stored nodata values. 120 of the 216 used weight and NaN inputs that cannot be regenerated exactly from this folder."
+  },
+  {
+   "id": "C02",
+   "quote": "Every combination matched the port at both rank counts, so C++ TauDEM gave the same bits at 1 and 4 MPI ranks for every combination tested.",
+   "evidence": [
+    "data/parity-logan.csv",
+    "data/parity-flat.csv",
+    "data/parity-nan.csv"
+   ],
+   "does_not_show": "Agreement at more than 4 ranks, or with ranks on separate machines."
+  },
+  {
+   "id": "C03",
+   "quote": "On the NaN input it differed from C++ in 25,835 cells of the `-m ave v -nc` result.",
+   "evidence": [
+    "https://github.com/gpt-cmdr/TauDEM-fast/blob/main/bench/results/dinfdistdown-hand-2026-12.md",
+    "https://github.com/gpt-cmdr/TauDEM-fast/pull/13"
+   ],
+   "does_not_show": "The run log of the first version is not in this folder; the figure comes from the parity report."
+  },
+  {
+   "id": "C04",
+   "quote": "On the flat window, HAND (`-m ave v`, edge check) is valid on 5,595,842 cells, with a median of 0.011 m, and 96.7% of these 5,595,842 valid cells lie within 1 m of their drainage (Daaji, 2026); that is 86.6% of all 6,250,000 grid cells.",
+   "evidence": [
+    "data/parity-flat.csv",
+    "https://github.com/gpt-cmdr/TauDEM-fast/blob/main/bench/results/dinfdistdown-hand-2026-12.md"
+   ],
+   "does_not_show": "The valid-cell count is in the table; the median and the share within 1 m come from the parity report, and the HAND raster is not in this folder."
+  },
+  {
+   "id": "C05",
+   "quote": "`order_independent`: any two valid orders of the same cells, from the same starting values, give exactly the same value in every cell.",
+   "evidence": [
+    "lean/DistDownOrder.lean",
+    "lean/lean-toolchain"
+   ],
+   "does_not_show": "It is about a model of the one-pass traversal, not the Rust source; it does not model C++ MPI partitioning, D-infinity geometry, or TauDEM's formulas; it holds for any step function, so it says nothing about whether the port's step matches C++."
+  }
+ ],
+ "engines": [
+  {
+   "name": "TauDEM",
+   "version": "5.5.0",
+   "commit": "5616ab39",
+   "maintainer_contact": "https://github.com/dtarb/TauDEM"
+  },
+  {
+   "name": "TauDEM-fast",
+   "version": "branch feat/dinfdistdown, merged via pull request #13",
+   "commit": "5f29c3b",
+   "maintainer_contact": "https://github.com/gpt-cmdr/TauDEM-fast"
+  }
+ ],
+ "topics": [
+  "HAND",
+  "TauDEM",
+  "terrain analysis",
+  "flood inundation mapping",
+  "software parity",
+  "Rust"
+ ],
+ "rerun": "1) Build the container: docker build --platform linux/amd64 -t tdf-check -f code/Dockerfile.txt code/  2) Build taudem-fast from https://github.com/gpt-cmdr/TauDEM-fast at commit 5f29c3b (the tested commit of pull request #13) as a static x86_64-unknown-linux-musl binary.  3) Download logan.tif from https://github.com/dtarb/TauDEM-Test-Data (Input/Base) and check its SHA-256 against the manuscript.  4) In the container, with code/compare.py at /work/scripts: bash run_chain.sh cpp logan.tif in/logan 1 200 (from code/run_chain.sh.txt).  5) Into an empty output directory: RS=<path to taudem-fast> bash parity_dd.sh logan in/logan out/logan \"1 4\" (from code/parity_dd.sh.txt). Expect 24 combinations x 2 ranks = 48 rows, all EXACT. With a weight raster as the fifth argument the script runs 42 combinations x 2 ranks = 84 rows; the weight raster of the paper cannot be regenerated exactly, so those 36 extra rows, and the 48 NaN rows, are not rerunnable from this folder.  The flat window: USGS 3DEP tile USGS_1M_14_x65y520_ND_3DEPProcessing_D22, window xoff 4500 yoff 6500, 2500 x 2500, threshold 1000; check the window's SHA-256 against the manuscript and run steps 4 and 5 the same way (48 rerunnable rows).",
+ "lean": {
+  "answer": "attached",
+  "reason": "The engineering claim is empirical parity, which Lean cannot test. The structural fact behind it, that a one-pass traversal from the stream cells gives the same result in any valid visiting order, is proved for an arbitrary per-cell step function.",
+  "main_theorems": [
+   {
+    "name": "DistDown.order_independent",
+    "says": "Two valid visiting orders of the same cells, from the same starting values, give the same value in every cell.",
+    "models": "A model of the single-threaded dinfdistdown traversal in TauDEM-fast: each cell visited once, after all of its visited receivers, in any queue order. That the Rust code follows this model is argued in the manuscript, not proved.",
+    "assumes": "Each order visits each cell at most once and after every visited receiver; both orders visit the same set of cells. Nothing is assumed about the step function or the arithmetic."
+   },
+   {
+    "name": "DistDown.process_eq_step",
+    "says": "In any valid order, each visited cell ends with step applied to its receivers' final values.",
+    "models": "The local equation that each cell of dinfdistdown satisfies.",
+    "assumes": "The order is valid and the cell is visited."
+   }
+  ],
+  "suggested_first_theorem": null
+ },
+ "self_check": {
+  "checked": [
+   "Each claim's quoted sentence appears in manuscript.md.",
+   "The three tables have 84, 84 and 48 rows, all EXACT, with 0 mask, value and bit differences.",
+   "The DOIs of the three journal references were resolved through doi.org on 11 December 2026.",
+   "The parity report exists at the cited TauDEM-fast path.",
+   "lean/DistDownOrder.lean compiles with Lean 4.36.0 (checked again on 12 December 2026), contains no sorry, and #print axioms shows only propext, Classical.choice and Quot.sound for both theorems.",
+   "The author read the full paper with its figures on 11 December 2026 and approved it.",
+   "The 96.7% share within 1 m was recomputed on 12 December 2026 from a rerun of the flat window: 96.74% of the 5,595,842 valid cells, 86.62% of the 6,250,000 grid cells.",
+   "The author read the round-2 changes (list of old and new text, reply and Figure 1) on 12 December 2026 and approved them."
+  ],
+  "unsure": [
+   "The tables were copied from the project record of 5 December 2026 into this folder; the copy was checked for completeness and internal consistency, not byte-compared with the original run output."
+  ],
+  "read_by_author": true
+ },
+ "ai_assistance": {
+  "used": true,
+  "statement": "Claude (Anthropic), as a coding agent under the author's direction, wrote the port, the comparer and scripts, ran all builds and comparisons, wrote the Lean proof, and drafted this paper. The author chose the scope, approved each step and reviewed the text. See AI_DISCLOSURE.md.",
+  "builder_families": [
+   "Claude (Anthropic)"
+  ]
+ },
+ "licenses": {
+  "text": "CC-BY-4.0",
+  "code": "MIT"
+ },
+ "hold": [],
+ "maintainer_material": "none",
+ "about_work": null
+}

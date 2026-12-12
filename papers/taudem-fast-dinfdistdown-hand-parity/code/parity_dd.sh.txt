@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Inside the tdf-check container. Compares C++ TauDEM dinfdistdown with
+# taudem-fast dinfdistdown (binary at $RS) on the same inputs.
+# Usage: parity_dd.sh NAME INPUT_DIR OUT_DIR "N1 N2 ..." [WEIGHTS.tif]
+# INPUT_DIR holds fel.tif, ang.tif, src.tif from a C++ run.
+set -uo pipefail
+name=$1; in=$2; out=$3; ranks=$4; weights=${5:-}
+RS=${RS:-/rs/taudem-fast}
+mkdir -p "$out"; log=$out/parity.log; : > "$log"
+summary=$out/summary.tsv
+printf 'dem\tmethod\tcheck\tweights\tranks\tstatus\tvalid\tmask_mismatch\tvalue_diff\tbit_diff\tmax_abs\tcpp_s\trs_s\n' > "$summary"
+
+for dist in h v p s; do
+ for stat in ave max min; do
+  for nc in "" "-nc"; do
+   for w in "" ${weights:+wg}; do
+    [[ -n $w && $dist == v ]] && continue
+    tag=${stat}_${dist}${nc:+_nc}${w:+_wg}
+    wargs=(); [[ -n $w ]] && wargs=(-wg "$weights")
+    rs_out=$out/rs_$tag.tif
+    t0=$(date +%s.%N)
+    echo "\$ $RS dinfdistdown -ang ang -fel fel -src src -dd rs -m $stat $dist $nc ${wargs[*]}" >> "$log"
+    "$RS" dinfdistdown -ang "$in/ang.tif" -fel "$in/fel.tif" -src "$in/src.tif" -dd "$rs_out" \
+       -m "$stat" "$dist" $nc "${wargs[@]}" >> "$log" 2>&1 || echo "RS FAILED $tag" | tee -a "$log"
+    rs_s=$(python3 -c "print(round($(date +%s.%N)-$t0,2))")
+    for n in $ranks; do
+     cpp_out=$out/cpp_${tag}_n$n.tif
+     t0=$(date +%s.%N)
+     echo "\$ mpiexec -n $n dinfdistdown -ang ang -fel fel -src src -dd cpp -m $stat $dist $nc ${wargs[*]}" >> "$log"
+     mpiexec -n "$n" dinfdistdown -ang "$in/ang.tif" -fel "$in/fel.tif" -src "$in/src.tif" -dd "$cpp_out" \
+       -m "$stat" "$dist" $nc "${wargs[@]}" >> "$log" 2>&1 || echo "CPP FAILED $tag n$n" | tee -a "$log"
+     cpp_s=$(python3 -c "print(round($(date +%s.%N)-$t0,2))")
+     python3 - "$cpp_out" "$rs_out" "$name" "$stat $dist" "${nc:-check}" "${w:-none}" "$n" "$cpp_s" "$rs_s" >> "$summary" <<'E'
+import sys; sys.path.insert(0, "/work/scripts")
+from compare import compare_raster
+r = compare_raster(sys.argv[1], sys.argv[2])
+print("\t".join(map(str, [sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6], sys.argv[7], r["status"],
+      r.get("valid_cells"), r.get("nodata_mask_mismatch"), r.get("value_diff_cells"),
+      r.get("bit_diff_cells"), r.get("max_abs_diff", 0), sys.argv[8], sys.argv[9]])))
+E
+     tail -1 "$summary" | grep -q $'\tEXACT\t' && rm -f "$cpp_out"
+    done
+    grep -P "\t${stat} ${dist}\t${nc:-check}\t${w:-none}\t" "$summary" | grep -vq $'\tEXACT\t' || rm -f "$rs_out"
+   done
+  done
+ done
+done
+cat "$summary"

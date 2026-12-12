@@ -1,0 +1,47 @@
+# Independent check: TauDEM-fast release binary against C++ TauDEM, same Linux x86_64 container.
+# Build with:  docker build --platform linux/amd64 -t tdf-check .
+
+# --- C++ TauDEM v5.5.0 from upstream source, built as the upstream Dockerfile does ---
+FROM ubuntu:22.04 AS builder
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake git ca-certificates \
+      libopenmpi-dev libgdal-dev libproj-dev libtiff-dev libgeotiff-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+RUN git clone https://github.com/dtarb/TauDEM.git . \
+ && git checkout --quiet v5.5.0 \
+ && git merge-base --is-ancestor a6ba0f5 HEAD \
+ && git rev-parse HEAD > /TAUDEM_CPP_COMMIT
+RUN make release COMPILER=linux && make install PREFIX=/install \
+ && test -f /install/taudem/pitremove
+
+# --- Runtime: both engines plus comparison tools ---
+FROM ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      openmpi-bin libgdal30 gdal-bin python3 python3-numpy python3-gdal \
+      python3-rasterio python3-geopandas python3-psutil \
+      python3-pip python3-packaging git ca-certificates curl time \
+    && rm -rf /var/lib/apt/lists/* \
+ && pip3 install --no-cache-dir --no-deps "shapely==2.0.6" "geopandas==0.13.2"
+COPY --from=builder /install/taudem /usr/local/taudem
+COPY --from=builder /TAUDEM_CPP_COMMIT /TAUDEM_CPP_COMMIT
+
+# TauDEM-fast: the Linux release archive a user would download, checksum-verified
+ARG TDF_VERSION=v0.1.2
+ARG TDF_SHA256=a3aeb73004fe3c2172ff987437c3201f645369c6f94a25809b43bf9620c535dd
+RUN cd /tmp \
+ && curl -fsSLO https://github.com/gpt-cmdr/TauDEM-fast/releases/download/${TDF_VERSION}/taudem-fast-${TDF_VERSION}-x86_64-unknown-linux-musl.tar.gz \
+ && echo "${TDF_SHA256}  taudem-fast-${TDF_VERSION}-x86_64-unknown-linux-musl.tar.gz" | sha256sum -c - \
+ && mkdir -p /opt/tdf && tar -xzf taudem-fast-*.tar.gz -C /opt/tdf \
+ && ln -s /opt/tdf/taudem-fast /usr/local/bin/taudem-fast && rm taudem-fast-*.tar.gz
+
+# His comparison scripts, pinned to the release commit (used alongside our own compare.py)
+RUN git clone --quiet https://github.com/gpt-cmdr/TauDEM-fast.git /opt/tdf-src \
+ && git -C /opt/tdf-src checkout --quiet 2c3b4f1
+
+ENV PATH="/usr/local/taudem:${PATH}" \
+    OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 \
+    OMPI_MCA_rmaps_base_oversubscribe=1
+WORKDIR /work
