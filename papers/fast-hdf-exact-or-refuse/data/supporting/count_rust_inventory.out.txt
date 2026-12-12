@@ -1,0 +1,9 @@
+src ('src/python', 'src/exports') (53, 27215, 24709, 106)
+src/python () (32, 10252, 9320, 32)
+src/exports () (5, 2006, 1882, 13)
+src () (90, 39473, 35911, 151)
+tests () (59, 17864, 16961, 367)
+examples () (2, 380, 374, 0)
+vendor () (17, 9026, 7654, 78)
+vendor/freestiler-core () (17, 9026, 7654, 78)
+3ec9ea42752c5d8ee57e211621318532622bc41f

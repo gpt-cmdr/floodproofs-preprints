@@ -1,0 +1,135 @@
+Test receipt (both gates re-run 2026-12-12; every per-target count matched the 2026-12-11 run)
+  engine commit : 3ec9ea42752c5d8ee57e211621318532622bc41f (clean checkout)
+  lock flag     : --locked (both gates)
+  toolchain     : rustc 1.99.1 (58cf8f9c3 2026-10-13), cargo 1.99.1
+  target triple : x86_64-pc-windows-gnu (host), debug profile
+  interpreter   : CPython 3.14.3 (PYO3_PYTHON; its directory on the library path)
+  feature sets  : python,arrow | --no-default-features --features catalog,hdf,mesh,results
+
+cargo test --locked --features python,arrow --no-fail-fast (Windows, debug profile)
+  src/lib.rs                                       ok passed=192 failed=0 ignored=8
+  tests/api_harden.rs                              ok passed=6 failed=0 ignored=0
+  tests/api_harden2_identity.rs                    ok passed=0 failed=0 ignored=1
+  tests/api_harden2_types.rs                       ok passed=2 failed=0 ignored=0
+  tests/api_harden5.rs                             ok passed=19 failed=0 ignored=0
+  tests/api_surface.rs                             ok passed=2 failed=0 ignored=0
+  tests/arrow_layers.rs                            ok passed=15 failed=0 ignored=0
+  tests/catalog_boundary.rs                        ok passed=5 failed=0 ignored=0
+  tests/catalog_conformance.rs                     ok passed=6 failed=0 ignored=1
+  tests/corner_elevations.rs                       ok passed=6 failed=0 ignored=1
+  tests/coverage_catalog.rs                        ok passed=22 failed=0 ignored=0
+  tests/coverage_hdf_numeric.rs                    ok passed=17 failed=0 ignored=0
+  tests/coverage_mesh.rs                           ok passed=14 failed=0 ignored=0
+  tests/coverage_results.rs                        ok passed=13 failed=0 ignored=0
+  tests/dataspace.rs                               ok passed=3 failed=0 ignored=0
+  tests/deferred_contract.rs                       ok passed=5 failed=0 ignored=0
+  tests/face_lines_perimeter.rs                    ok passed=5 failed=0 ignored=1
+  tests/family_presence.rs                         ok passed=3 failed=0 ignored=1
+  tests/file_type_bytes.rs                         ok passed=3 failed=0 ignored=0
+  tests/fluvial_geometry.rs                        ok passed=33 failed=0 ignored=0
+  tests/fluvial_graph.rs                           ok passed=16 failed=0 ignored=0
+  tests/fluvial_topology.rs                        ok passed=10 failed=0 ignored=0
+  tests/generic_string_proof.rs                    ok passed=1 failed=0 ignored=0
+  tests/hdf_conformance.rs                         ok passed=6 failed=0 ignored=4
+  tests/in_memory_open.rs                          ok passed=2 failed=0 ignored=0
+  tests/land_cover_precipitation.rs                ok passed=8 failed=0 ignored=0
+  tests/legacy_location.rs                         ok passed=9 failed=0 ignored=0
+  tests/legacy_mesh.rs                             ok passed=3 failed=0 ignored=1
+  tests/legacy_row_labels.rs                       ok passed=3 failed=0 ignored=1
+  tests/links.rs                                   ok passed=1 failed=0 ignored=0
+  tests/location_domains.rs                        ok passed=5 failed=0 ignored=0
+  tests/malformed_inputs.rs                        ok passed=9 failed=0 ignored=0
+  tests/mesh_conformance.rs                        ok passed=0 failed=0 ignored=3
+  tests/mesh_results_conformance.rs                ok passed=0 failed=0 ignored=2
+  tests/metadata_crs_conformance.rs                ok passed=5 failed=0 ignored=2
+  tests/metadata_encoding_conformance.rs           ok passed=2 failed=0 ignored=0
+  tests/one_d_conformance.rs                       ok passed=0 failed=0 ignored=4
+  tests/ras8_results.rs                            ok passed=4 failed=0 ignored=0
+  tests/reference_lines.rs                         ok passed=5 failed=0 ignored=1
+  tests/reference_points.rs                        ok passed=2 failed=0 ignored=1
+  tests/reference_results.rs                       ok passed=3 failed=0 ignored=1
+  tests/reference_synthetic.rs                     ok passed=1 failed=0 ignored=0
+  tests/ring_order_oracle.rs                       ok passed=0 failed=0 ignored=1
+  tests/structures_conformance.rs                  ok passed=0 failed=0 ignored=1
+  tests/structures_synthetic.rs                    ok passed=6 failed=0 ignored=0
+  tests/summary_shape_name.rs                      ok passed=4 failed=0 ignored=0
+  tests/terrain_modifications.rs                   ok passed=5 failed=0 ignored=0
+  tests/terrio_io.rs                               ok passed=3 failed=0 ignored=0
+  tests/time_units_conformance.rs                  ok passed=15 failed=0 ignored=1
+  tests/typed_attributes.rs                        ok passed=5 failed=0 ignored=1
+  tests/w3c.rs                                     ok passed=4 failed=0 ignored=0
+  tests/w3d_xs.rs                                  ok passed=1 failed=0 ignored=0
+  tests/wave2_1d.rs                                ok passed=0 failed=0 ignored=6
+  tests/wave2_1d_synthetic.rs                      ok passed=6 failed=0 ignored=0
+  tests/wave3.rs                                   ok passed=2 failed=0 ignored=1
+  tests/wave3_review.rs                            ok passed=4 failed=0 ignored=0
+  tests/wave3b.rs                                  ok passed=2 failed=0 ignored=1
+  tests/wave8_catalogue.rs                         ok passed=0 failed=0 ignored=1
+  tests/wave8_layers.rs                            ok passed=0 failed=0 ignored=3
+  tests/xs_identity_fallback.rs                    ok passed=6 failed=0 ignored=0
+  doctests (Doc-tests ras_commander_fast_hdf)      ok passed=0 failed=0 ignored=0
+  TOTAL binaries=61 passed=529 failed=0 ignored=49
+
+cargo test --locked --no-default-features --features catalog,hdf,mesh,results --no-fail-fast (Windows, debug profile)
+  src/lib.rs                                       ok passed=96 failed=0 ignored=5
+  tests/api_harden.rs                              ok passed=6 failed=0 ignored=0
+  tests/api_harden2_identity.rs                    ok passed=0 failed=0 ignored=1
+  tests/api_harden2_types.rs                       ok passed=2 failed=0 ignored=0
+  tests/api_harden5.rs                             ok passed=19 failed=0 ignored=0
+  tests/api_surface.rs                             ok passed=2 failed=0 ignored=0
+  tests/arrow_layers.rs                            ok passed=0 failed=0 ignored=0
+  tests/catalog_boundary.rs                        ok passed=5 failed=0 ignored=0
+  tests/catalog_conformance.rs                     ok passed=6 failed=0 ignored=1
+  tests/corner_elevations.rs                       ok passed=6 failed=0 ignored=1
+  tests/coverage_catalog.rs                        ok passed=22 failed=0 ignored=0
+  tests/coverage_hdf_numeric.rs                    ok passed=17 failed=0 ignored=0
+  tests/coverage_mesh.rs                           ok passed=14 failed=0 ignored=0
+  tests/coverage_results.rs                        ok passed=13 failed=0 ignored=0
+  tests/dataspace.rs                               ok passed=3 failed=0 ignored=0
+  tests/deferred_contract.rs                       ok passed=5 failed=0 ignored=0
+  tests/face_lines_perimeter.rs                    ok passed=5 failed=0 ignored=1
+  tests/family_presence.rs                         ok passed=3 failed=0 ignored=1
+  tests/file_type_bytes.rs                         ok passed=3 failed=0 ignored=0
+  tests/fluvial_geometry.rs                        ok passed=33 failed=0 ignored=0
+  tests/fluvial_graph.rs                           ok passed=16 failed=0 ignored=0
+  tests/fluvial_topology.rs                        ok passed=10 failed=0 ignored=0
+  tests/generic_string_proof.rs                    ok passed=1 failed=0 ignored=0
+  tests/hdf_conformance.rs                         ok passed=6 failed=0 ignored=4
+  tests/in_memory_open.rs                          ok passed=2 failed=0 ignored=0
+  tests/land_cover_precipitation.rs                ok passed=8 failed=0 ignored=0
+  tests/legacy_location.rs                         ok passed=9 failed=0 ignored=0
+  tests/legacy_mesh.rs                             ok passed=3 failed=0 ignored=1
+  tests/legacy_row_labels.rs                       ok passed=3 failed=0 ignored=1
+  tests/links.rs                                   ok passed=1 failed=0 ignored=0
+  tests/location_domains.rs                        ok passed=5 failed=0 ignored=0
+  tests/malformed_inputs.rs                        ok passed=9 failed=0 ignored=0
+  tests/mesh_conformance.rs                        ok passed=0 failed=0 ignored=3
+  tests/mesh_results_conformance.rs                ok passed=0 failed=0 ignored=2
+  tests/metadata_crs_conformance.rs                ok passed=5 failed=0 ignored=2
+  tests/metadata_encoding_conformance.rs           ok passed=2 failed=0 ignored=0
+  tests/one_d_conformance.rs                       ok passed=0 failed=0 ignored=4
+  tests/ras8_results.rs                            ok passed=4 failed=0 ignored=0
+  tests/reference_lines.rs                         ok passed=5 failed=0 ignored=1
+  tests/reference_points.rs                        ok passed=2 failed=0 ignored=1
+  tests/reference_results.rs                       ok passed=3 failed=0 ignored=1
+  tests/reference_synthetic.rs                     ok passed=1 failed=0 ignored=0
+  tests/ring_order_oracle.rs                       ok passed=0 failed=0 ignored=1
+  tests/structures_conformance.rs                  ok passed=0 failed=0 ignored=1
+  tests/structures_synthetic.rs                    ok passed=6 failed=0 ignored=0
+  tests/summary_shape_name.rs                      ok passed=0 failed=0 ignored=0
+  tests/terrain_modifications.rs                   ok passed=5 failed=0 ignored=0
+  tests/terrio_io.rs                               ok passed=3 failed=0 ignored=0
+  tests/time_units_conformance.rs                  ok passed=15 failed=0 ignored=1
+  tests/typed_attributes.rs                        ok passed=5 failed=0 ignored=1
+  tests/w3c.rs                                     ok passed=4 failed=0 ignored=0
+  tests/w3d_xs.rs                                  ok passed=1 failed=0 ignored=0
+  tests/wave2_1d.rs                                ok passed=0 failed=0 ignored=6
+  tests/wave2_1d_synthetic.rs                      ok passed=6 failed=0 ignored=0
+  tests/wave3.rs                                   ok passed=2 failed=0 ignored=1
+  tests/wave3_review.rs                            ok passed=4 failed=0 ignored=0
+  tests/wave3b.rs                                  ok passed=2 failed=0 ignored=1
+  tests/wave8_catalogue.rs                         ok passed=0 failed=0 ignored=1
+  tests/wave8_layers.rs                            ok passed=0 failed=0 ignored=3
+  tests/xs_identity_fallback.rs                    ok passed=6 failed=0 ignored=0
+  doctests (Doc-tests ras_commander_fast_hdf)      ok passed=0 failed=0 ignored=0
+  TOTAL binaries=61 passed=414 failed=0 ignored=46

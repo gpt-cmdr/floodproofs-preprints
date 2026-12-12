@@ -1,0 +1,1 @@
+grid=0..5^2 quadruples=1679616 intersecting=560724 with_zero_length_segment=92016 mismatches=0
