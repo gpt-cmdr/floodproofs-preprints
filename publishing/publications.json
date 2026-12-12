@@ -143,6 +143,24 @@
       "doi": null,
       "status": "current",
       "status_reason": null
+    },
+    {
+      "id": "FL-2026-0009",
+      "slug": "taudem-fast-dinfdistdown-hand-parity",
+      "version": "1.0",
+      "type": "preprint",
+      "title": "A Rust port of TauDEM's D-infinity distance down (HAND) matches C++ TauDEM 5.5.0 bit for bit in 216 of 216 comparisons",
+      "url": "https://floodproofs.com/papers/taudem-fast-dinfdistdown-hand-parity.html",
+      "source_repo": "gpt-cmdr/floodproofs-preprints",
+      "source_pr": 6,
+      "source_commit": "afe09ea6fcd3a9366ceea830e84dd5fba7683627",
+      "posted": "2026-12-12",
+      "posted_by": "panel",
+      "review_label": "posted",
+      "lean_label": "Lean compiles",
+      "doi": null,
+      "status": "current",
+      "status_reason": null
     }
   ]
 }

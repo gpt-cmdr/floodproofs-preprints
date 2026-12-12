@@ -1,0 +1,86 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "b775ad7302288d0aa1f372ff499796f22a8d6d7e",
+  "model_family": "openai-gpt",
+  "decision": "FIX",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The three tables record 216 EXACT comparisons between the port and C++ TauDEM 5.5.0, 84 each for Logan and Flat and 48 for NaN, with no differences in nodata masks or jointly valid samples.",
+      "evidence": "data/parity-logan.csv:2; data/parity-flat.csv:2; data/parity-nan.csv:2; code/compare.py:47; code/compare.py:70",
+      "supported": "yes"
+    },
+    {
+      "claim": "The recorded results agree across the tested 1- and 4-rank C++ runs through comparison to the same Rust output for each matrix combination.",
+      "evidence": "code/parity_dd.sh.txt:20; code/parity_dd.sh.txt:26; data/parity-logan.csv:2; data/parity-flat.csv:2; data/parity-nan.csv:2",
+      "supported": "yes"
+    },
+    {
+      "claim": "The recipe provides 96 directly rerunnable comparisons, 48 each for unweighted Logan and Flat, with 120 other results treated as historical records.",
+      "evidence": "metadata.json:100; manuscript.md:27; manuscript.md:28; manuscript.md:49; code/parity_dd.sh.txt:13",
+      "supported": "partly"
+    },
+    {
+      "claim": "The initial NaN-angle behavior reportedly caused 25,835 differing cells for Logan with -m ave v -nc. The supplied post-fix table records 48 EXACT comparisons.",
+      "evidence": "references.bib:39; https://github.com/gpt-cmdr/TauDEM-fast/pull/13; data/parity-nan.csv:2",
+      "supported": "partly"
+    },
+    {
+      "claim": "Edge-checked vertical average HAND on Flat had 5,595,842 valid cells. The author reports a median of 0.011 m and 96.7% of valid cells within 1 m.",
+      "evidence": "data/parity-flat.csv:26; manuscript.md:70; metadata.json:128; references.bib:39",
+      "supported": "partly"
+    },
+    {
+      "claim": "In the one-pass model, any two valid orders for the same cells, receiver lists, update function and initial state give the same final state.",
+      "evidence": "lean/DistDownOrder.lean:31; lean/DistDownOrder.lean:40; lean/DistDownOrder.lean:103; lean/DistDownOrder.lean:143",
+      "supported": "yes"
+    },
+    {
+      "claim": "In the one-pass model, every visited cell ends with its update evaluated on the final values of its receivers.",
+      "evidence": "lean/DistDownOrder.lean:74",
+      "supported": "yes"
+    },
+    {
+      "claim": "The author reports local compilation and a standard axiom audit under Lean v4.36.0. The manuscript assigns no FloodProofs checker label.",
+      "evidence": "manuscript.md:41; metadata.json:126; lean/lean-toolchain:1",
+      "supported": "partly"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "rule": "parity-reproducibility",
+      "file": "metadata.json",
+      "line": 100,
+      "problem": "The recipe requires the Flat GeoTIFF SHA-256 in manuscript.md:28 but gives only a source tile and pixel window. Cropping that public tile with default gdal_translate produced ff4bce52d3d79d836cd346fc7b63baa266e301cb8e62a6f05a9d9a1941388752 under GDAL 2.1.0, while the manuscript requires 17b18d609e289c324938641fd9e37439d14420ba573e7f0bc6947c7b3dcc454a. Ten common encodings tested with GDAL 3.12.1 also produced different file hashes. Encoding alone can change the hash. The published recipe leaves a reader without a verified way to pass its checksum gate for the 48 Flat comparisons.",
+      "fix": "Add a public link to the exact Flat crop and verify its SHA-256, or give the exact verified crop command, GDAL version and GeoTIFF creation options. State how a reader can verify the expected input before running the 48 Flat comparisons. If the exact input cannot be supplied or regenerated, qualify the claim that all 96 comparisons are directly rerunnable."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "statistics-denominator",
+      "file": "manuscript.md",
+      "line": 70,
+      "problem": "The denominator is now explicit and matches the CSV. The cited report and tables omit the numerator and the threshold operator, leaving the percentage and median as reported statistics.",
+      "fix": "Give the exact within-1-m count and say whether the threshold is inclusive. Link the aggregate calculation or the summary output if available."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "fixture-provenance",
+      "file": "manuscript.md",
+      "line": 49,
+      "problem": "The prose says two input files are missing. The two weighted grids have different dimensions, and the parity report describes weight rasters in the plural. The NaN angle raster is a further fixture.",
+      "fix": "Identify the Logan and Flat weight rasters and the modified Logan angle raster explicitly, or refer to the weight and NaN fixtures without a file count."
+    }
+  ],
+  "lean_in_words": [
+    "process_eq_step says that every visited cell ends at the value of its fixed update applied to its receivers' final values. Visited receivers precede it and unvisited receivers keep their initial values.",
+    "order_independent says that two no-duplicate, receiver-first orders of the same visited set give the same final state for a fixed receiver list, update and starting state. The example with two cells draining to an unvisited stream exhibits two distinct valid orders.",
+    "The paper distinguishes the theorem from the argument that the Rust queue meets its assumptions. Static inspection found no proof placeholders or custom axioms. The cited compilation and axiom output are author-reported."
+  ],
+  "does_not_show": "The reported parity concerns the three tested inputs and one Linux build, with the strongest bit comparison confined to jointly valid cells. It does not establish general correctness, speed, flood-map accuracy, or a formal guarantee about either executable or MPI behavior.",
+  "not_checked": [
+    "Independent execution of the submission scripts, C++ and Rust engine replay, the original raster pairs and raw run logs, exact recreation of the weights and NaN-angle fixture, and the Flat crop under the authors' original crop environment. The public Logan GeoTIFF SHA-256 and the public Flat source tile and crop window were checked.",
+    "The pre-fix count, flat-window median and 1 m numerator could not be recomputed from the attached measurements. The cited project report supports the reported values and the CSV confirms the denominator.",
+    "Independent Lean compilation and axiom replay. The folder checker and PR-scope checker passed on the exact head locally. The hosted exact-head workflow failed its separate scope step and skipped Lean and reference jobs. GitHub lists 18 changed files in the submission folder, matching the local diff against the PR base. See https://github.com/gpt-cmdr/floodproofs-preprints/actions/runs/48928501149 and https://github.com/gpt-cmdr/floodproofs-preprints/pull/6/files."
+  ]
+}
