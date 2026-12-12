@@ -215,6 +215,24 @@
       "doi": null,
       "status": "current",
       "status_reason": null
+    },
+    {
+      "id": "FL-2026-0013",
+      "slug": "fast-hdf-exact-or-refuse",
+      "version": "1.0",
+      "type": "preprint",
+      "title": "Exact or Refuse: A Memory-Safe Rust Engine and a DOI-Archived Conformance Corpus for HEC-RAS HDF5 Results, Mesh Topology and Compound Flood-Mechanism Attribution",
+      "url": "https://floodproofs.com/papers/fast-hdf-exact-or-refuse.html",
+      "source_repo": "gpt-cmdr/floodproofs-preprints",
+      "source_pr": 29,
+      "source_commit": "9283b03259a1c12736f217a0b80ca430f8267b07",
+      "posted": "2026-12-12",
+      "posted_by": "panel",
+      "review_label": "posted",
+      "lean_label": "Companion Lean pack (HYPOTHESIS)",
+      "doi": null,
+      "status": "current",
+      "status_reason": null
     }
   ]
 }

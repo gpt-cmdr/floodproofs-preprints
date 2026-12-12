@@ -1,0 +1,110 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "0f63aebe83e83a5991e54399d482c4acd794670e",
+  "model_family": "anthropic-claude",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The engine reports a typed capability status per family of reads; I/O, internal, file-not-found and caller invalid-request errors propagate as errors, and the ras-commander adapter's default auto mode falls back to h5py on a failed native dataset read.",
+      "evidence": "papers/fast-hdf-exact-or-refuse/manuscript.md:48; upstream src/capability.rs (types and error_to_capability at 3ec9ea4); ras-commander v0.108.1 and v0.125.1 ras_commander/fast_hdf.py read_dataset",
+      "supported": "yes"
+    },
+    {
+      "claim": "Covered dataset reads with unqualified filters or a user-block superblock are refused before chunks are read, with listed exceptions; reads started on a Rayon worker never wait for decode-budget admission (no formal deadlock-freedom proof claimed).",
+      "evidence": "papers/fast-hdf-exact-or-refuse/manuscript.md:52,56; upstream src/hdf/reader.rs module policy and reserve(), src/hdf/decode_budget.rs try_add/reserve/release",
+      "supported": "yes"
+    },
+    {
+      "claim": "Merged but unreleased hardening replaces raw f64 cross-product tests with adaptive orient2d and naive area sums with compensated binary64 summation; synthetic fixtures reproduce both defects and no real-model failure was observed.",
+      "evidence": "papers/fast-hdf-exact-or-refuse/manuscript.md:70-80; upstream src/python/fluvial_geometry.rs (pre-fix state at 5d548fd^1 and fixed state plus tests at 3ec9ea4)",
+      "supported": "yes"
+    },
+    {
+      "claim": "i128 tile-ring validity test and overlay repair; recorded 430 of 3,116,007 tile features self-intersecting without repair and none with it; a Python port of the segment predicate matches an exact oracle on 1,679,616 quadruples.",
+      "evidence": "papers/fast-hdf-exact-or-refuse/manuscript.md:92,94; data/supporting/exhaustive_intersects_check.py (re-run by this reviewer: 0 mismatches); upstream src/python/tile_repair.rs, CHANGELOG.md Unreleased, docs/reference/extension-contract.md. Tile counts are tagged recorded and were not regenerated.",
+      "supported": "yes"
+    },
+    {
+      "claim": "Recorded, pre-hardening October 2026 observations: 690-711x upgrade ratio on the fluvial-pluvial call against ras-commander 0.106.1 (different output), 7.4x h5py/auto in S1 and 7.7x 'Native vs h5py' in S2.",
+      "evidence": "papers/fast-hdf-exact-or-refuse/manuscript.md:110-128; upstream docs/performance.md and README.md at 3ec9ea4 (every Table 1 value matches)",
+      "supported": "yes"
+    },
+    {
+      "claim": "Corpus v1.0.1 pins 147 files and ships 1,088 oracle cases for 139 of them; oracle independence from the native engine is not established and conformance is not run in CI.",
+      "evidence": "papers/fast-hdf-exact-or-refuse/manuscript.md:136-144; corpus manifest.json and expected.tar.gz (hash matches SHA256SUMS; counts recomputed by this reviewer), scripts/generate_expected.py",
+      "supported": "yes"
+    },
+    {
+      "claim": "At the freeze anchor, 529 python+arrow tests and 414 pure-engine tests passed with no failures.",
+      "evidence": "papers/fast-hdf-exact-or-refuse/manuscript.md:152; data/supporting/cargo_test_summary.txt (per-target lines sum to the stated totals; upstream CI for 3ec9ea4 succeeded; tests not re-executed by this reviewer)",
+      "supported": "yes"
+    },
+    {
+      "claim": "First-party code forbids unsafe (dependencies do use it); 90 files in src/, 518 first-party #[test] attributes and the stated line counts.",
+      "evidence": "papers/fast-hdf-exact-or-refuse/manuscript.md:156; data/supporting/count_rust_inventory.py re-run on the upstream checkout; git grep for 'unsafe' in *.rs returns two comment lines",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "wording-precision",
+      "file": "papers/fast-hdf-exact-or-refuse/manuscript.md",
+      "line": 88,
+      "problem": "The sentence reads as if typed CellDiagnostic omissions (ZeroFaces, InsufficientFaces) belong to QuarantineInvalid only. In src/mesh.rs both policies omit and record those two kinds; the policies differ only for InvalidGeometry.",
+      "fix": "State that both policies omit and record zero-face and insufficient-face cells, and that Strict refuses on an invalid-geometry ring while QuarantineInvalid records it and continues."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "limits-stated",
+      "file": "papers/fast-hdf-exact-or-refuse/manuscript.md",
+      "line": 126,
+      "problem": "The benchmark hardware description omits that docs/performance.md describes the 8 logical CPUs as those available to a virtual machine.",
+      "fix": "Say the run used a Windows 11 virtual machine with 8 logical CPUs on an i7-11700K host."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "title-scope",
+      "file": "papers/fast-hdf-exact-or-refuse/manuscript.md",
+      "line": 1,
+      "problem": "The title's 'Compound Flood-Mechanism Attribution' is stronger than the body, which calls the method an unvalidated peak-timing heuristic.",
+      "fix": "Consider 'Heuristic Fluvial-Pluvial Peak-Timing Classification' in the title and metadata."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "readers-can-check",
+      "file": "papers/fast-hdf-exact-or-refuse/manuscript.md",
+      "line": 12,
+      "problem": "The banner calls the Audit 66 AI reviews 'verification', but their records are not part of the submission or a public link, so readers cannot check them.",
+      "fix": "Call them internal pre-submission QA and say the audit records are not published, or attach them."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "disclosure-accuracy",
+      "file": "papers/fast-hdf-exact-or-refuse/AI_DISCLOSURE.md",
+      "line": 45,
+      "problem": "The row credits verify_citations.py --live with URL reachability. That tool reports the 12 URL-only entries as no-identifier and does not fetch them; CLAIM_MAP.md section 9 says so. The URLs did all return HTTP 200 when checked in this screening.",
+      "fix": "Say the tool verified the 20 DOI entries and that the 12 URLs were checked separately."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "reference-fit",
+      "file": "papers/fast-hdf-exact-or-refuse/references.bib",
+      "line": 279,
+      "problem": "hecras_techref links to the 1D technical reference manual while the paper concerns mainly 2D results.",
+      "fix": "Cite the 2D modelling manual as well, or retitle the entry as the 1D technical reference."
+    }
+  ],
+  "lean_in_words": [],
+  "does_not_show": "No benchmark, tile-archive count or cargo test run was reproduced for this screening; speedups are recorded pre-hardening observations from one machine, and nothing here shows the native engine agrees with the corpus oracles or with HEC-RAS on files outside the checked cases. It is not a hydraulic validation, a P.E. seal or an agency endorsement, and the fluvial-pluvial labels are an unvalidated heuristic.",
+  "not_checked": [
+    "Cargo test totals (529/414), cargo tree isolation and CI step results were not re-executed; only the receipt arithmetic, workflow text and CI success status were checked.",
+    "No benchmark was run; the 430 of 3,116,007 tile-feature figure and the 3,800-pair h5py qualification were matched to repository documents only.",
+    "Corpus profile tarballs (smoke, core, extended, legacy) were not downloaded, so fixture bytes were not hashed; only manifest.json, SHA256SUMS and expected.tar.gz were.",
+    "The Audit 66 R1-R5 AI review records and the planning blueprint are not part of the submission and were not read.",
+    "The Lean/Charon/Aeneas calendar pack was read, not built.",
+    "Author consent and the code contributor's wishes cannot be confirmed beyond what the submission and public repositories state.",
+    "Independence note: this reviewer is from the same model family (Anthropic Claude) as the declared manuscript builder."
+  ]
+}
