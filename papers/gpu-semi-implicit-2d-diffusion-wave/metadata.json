@@ -1,0 +1,171 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "gpu-semi-implicit-2d-diffusion-wave",
+  "type": "preprint",
+  "title": "Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics on GPUs: Unscaled Aggregation AMG, Two-Tier Casulli Matrix Reuse, and Formally Checked Exact-Arithmetic Model Properties",
+  "abstract": "Semi-implicit subgrid 2D flood solvers such as HEC-RAS 7.0.2 avoid explicit CFL and parabolic diffusion time-step limits via Brugnano-Casulli inner Newton iterations, but refactorize a sparse SPD pressure system across updated inner iterations (bounded above by O(N^1.5) operations and O(N log N) fill under nested-dissection separator assumptions on bounded-degree 2D planar graphs, while degenerate planar graphs such as paths admit O(N) work/fill; empirical direct-solver scaling slopes in this paper are measured exclusively with faer AMD and nested dissection on structured synthetic 2D systems). Explicit GPU solvers solve a different discretization and are not expected to match HEC-RAS 7.0.2 at L2. We present the design, exact-arithmetic Lean 4 model analysis (207 frozen v4.36.0 theorems checked privately at commit 4b08f665, not yet publicly posted), GPU concurrency postmortem, and recorded idle-GPU evaluation of an MIT-licensed 2D Diffusion Wave (DW) stack in ras-commander-fast-unsteady (public commits 6fff80f7 and ab9d56c8). Contributions include: (1) a Stage 1 SoA and pure-Rust Nested Dissection (nd.rs) foundation; (2) distinct unscaled FP64 pairwise-aggregation AMG solvers on CPU (amg.rs) and CUDA (agmg_plugin.cu), motivated by a machine-checked theorem (T8) showing that pre-aggregation Jacobi equilibration preserves SPD and non-positive off-diagonal signs, can lose weak diagonal dominance (3-cell witness), and breaks boolean prolongation whenever sqrt(a_ii) varies within an aggregate; (3) two-tier Casulli matrix reuse in GPU VRAM (frozen-P Galerkin step refresh and O(N) inner-Newton diagonal refresh); and (4) a VRAM-resident 2D DW prototype (dw_vram_engine.cu) with AoSoA-32 FP32 subgrid tables and FP64 state/Krylov arithmetic. After fixing two CUDA concurrency defects in 6fff80f7, recorded idle-GPU runs on a Linux i9-11900K + GTX 1660 Ti host (50 raw logs archived privately) show 27 clean sanitizer invocations across four compute-sanitizer tools (5 configs x 4 tools plus 7 large-case 500k invocations), host-assembled --solver gpu-amg passing L2 across six active Diffusion Wave cases (max abs(dWSE) <= 4.94e-3 ft, 0 fallbacks, 0 wet/dry diffs; plus one observational SWE-ELM run that is not qualified and two zero-solve controls over 5 plan files; 202/202 and 84/84 bit-identical repeats on open PR #24), and separate non-comparable 500k synthetic timings: 1,658.26 ms/step on 8-thread CPU dw_step_bench.rs (tol = 1e-10) vs 57.690 and 82.864 ms/step on 10-step GPU test_dw_vram.cpp (1e-6 and 1e-9) and in an unpublished tolerance-sweep driver 91.521 ms/step at the 1e-10 reference vs 57.933 ms/step at 1e-6 (max abs(dWSE) = 4.647e-12 ft against that 1e-10 reference; different synthetic problems, not a like-for-like speedup), plus 167.99 ms GPU solve on dw_500k.bin (tol = 1e-10, unpublished C ABI sweep driver) vs 1,701.4 ms 8-thread CPU solve on a similar-size but non-identical Rust-generated matrix in amg_scaling.rs. Three negative findings bound deployment: a 2.19x dry-start wetting-front slowdown over 201 steps (cold step 0 + 200 classified steps; 244.65 vs 111.57 ms/step, from an unpublished 200-step driver that cannot be rerun from public code), fail-closed rejection of full-VRAM DW on Chippewa p02 (vram_dw.rs:499), and real-plan Computations/Max Water Surface L2 failures (177.44 and 1.963 ft) when enabling PR #21's opt-in T10 Newton safeguard.",
+  "plain_summary": "Implicit 2D flood solvers can take large time steps on irregular meshes, but solving a sparse linear system on every inner iteration becomes expensive on large grids. We built CPU and CUDA algebraic multigrid solvers and a GPU-resident 2D diffusion-wave prototype for ras-commander-fast-unsteady, fixed two GPU concurrency bugs checked by 27 clean sanitizer invocations across four NVIDIA Compute Sanitizer tools, and matched one-core HEC-RAS 7.0.2 within 0.005 ft across six active Diffusion Wave cases on the host-assembled GPU path (alongside one observational SWE-ELM run that is not qualified and two zero-solve controls). We also report separate, non-comparable 500,000-cell CPU and GPU synthetic benchmark timings (which solve different problems and do not establish a CPU-to-GPU speedup) together with three negative results: dry-start fronts slowed down by 2.19x over 201 steps in an unpublished driver, full-VRAM real-plan output failed closed on a step-metadata bug, and an opt-in Newton safeguard broke maximum water-surface parity.",
+  "does_not_show": "No like-for-like 500k CPU-to-GPU step or matrix speedup is shown (dw_step_bench.rs and test_dw_vram.cpp solve different synthetic problems with different terrain, wet area, forcing, and boundary conditions, and amg_scaling.rs generate_kt0b_500k draws background cell areas from a uniform distribution with zone overrides whereas gen_dw_matrix.py's dw_500k.bin draws background cell areas from a lognormal distribution with similar zone overrides); the C ABI drivers used for the Table 8-9 AGMG tolerance/precision sweeps (beyond unmodified test_c_abi's hard-coded cases), the Table 10B tolerance sweep (91.521 ms/step at 1e-10; 57.933 ms/step at 1e-6), and the Table 10C 201-step dry-start runs (2.19x slowdown) are not published on any public branch or open pull request and cannot be rerun from public code (public test_c_abi.cpp runs hard-coded std_dw and dw_500k.bin adapt 1e-8/1e-9 and K-top2 1e-9 checks; public test_dw_vram.cpp runs 10 steps at 1e-6 and 1e-9 only); not HEC-RAS, not affiliated with or endorsed by USACE or HEC, not a P.E. seal, and not for regulatory or FEMA flood studies; no clean-room claim is made for base solver compatibility rules (main README at 3e2dee1 notes some rules were identified by inspecting HEC-RAS program files and runtime behavior); the 50 SHA-256-hashed idle-GPU/CPU run logs, dw_500k.bin, and the 207-theorem Lean 4 formal archive (4b08f665 / 5c15571d) are archived privately and not yet publicly posted (and auxiliary matrix scripts gen_dw_matrix.py, kt0b_cusparse_pcg.cu, and kt0b_cuda_agmg.cu sit on unmerged open PR #29, earlier commit 02f211aa, current head 973eb50a); full-VRAM dw_vram_engine.cu fails closed on Chippewa p02 real-plan output (vram_dw.rs:499) and refuses 2D gridded rainfall (event.meteorology); 2D SWE-ELM is not qualified (fails L2 under CPU AMG at 0.3712 ft, is observational-only on Bald Eagle p19 GPU, and is not yet refused on the GPU branch prior to rebasing onto main PR #18); opt-in PR #21 T10 safeguard fails real-plan Computations/Max Water Surface L2 (177.44 ft and 1.963 ft); all Lean 4 results cover exact-real mathematical models only, never IEEE-754 rounding, compiled Rust/CUDA binaries, or O(1) AMG scaling.",
+  "credit": "named",
+  "credit_name": null,
+  "authors": [
+    {
+      "name": "William M. Katzenmeyer, P.E., C.F.M.",
+      "orcid": "https://orcid.org/0009-0009-3288-8204",
+      "affiliation": "CLB Engineering Corporation",
+      "github": "gpt-cmdr",
+      "roles": [
+        "Conceptualization",
+        "Methodology",
+        "Software",
+        "Validation",
+        "Formal analysis",
+        "Investigation",
+        "Data curation",
+        "Writing – original draft",
+        "Writing – review & editing",
+        "Project administration"
+      ],
+      "consent": "Confirmed by William M. Katzenmeyer (@gpt-cmdr) on 2026-12-12 for named authorship and submission for public posting on FloodProofs (undergoing screening)."
+    }
+  ],
+  "conflicts": "William M. Katzenmeyer is President and Principal Engineer of CLB Engineering Corporation, which develops and maintains ras-commander, ras-commander-fast-unsteady, and FloodProofs and provides commercial hydraulic and hydrological engineering services. Neither the author nor CLB Engineering Corporation is affiliated with, sponsored by, or endorsed by USACE or HEC.",
+  "topics": [
+    "2D diffusion wave",
+    "subgrid hydrodynamics",
+    "algebraic multigrid",
+    "GPU computing",
+    "CUDA",
+    "Casulli method",
+    "HEC-RAS",
+    "Lean 4"
+  ],
+  "engines": [
+    {
+      "name": "ras-commander-fast-unsteady",
+      "version": "0.1.1-exp / branch feat/p06-gpu-dw-amg (idle-GPU baseline 6fff80f7; post-hygiene merge ab9d56c8; main 3e2dee1)",
+      "commit": "ab9d56c8fb8865e42949e31392d6aa3f6a5b4c16",
+      "maintainer_contact": "https://github.com/gpt-cmdr/ras-commander-fast-unsteady"
+    },
+    {
+      "name": "HEC-RAS",
+      "version": "7.0.2",
+      "commit": null,
+      "maintainer_contact": "https://www.hec.usace.army.mil/software/hec-ras/"
+    }
+  ],
+  "lean": {
+    "answer": "in-progress",
+    "reason": "No Lean files are attached in this submission folder because the 207-theorem HEC-RAS-specific Lean 4 v4.36.0 model corpus (RasFormal.*, commit 4b08f665, tree 5c15571d, checked privately under bubblewrap --paranoid) currently resides in an unpublished private archive pending migration of domains/hecras into the public gpt-cmdr/floodproofs repository (https://github.com/gpt-cmdr/floodproofs). All Lean theorems model exact-real arithmetic only and do not verify compiled Rust/CUDA binaries, IEEE-754 rounding, or GPU concurrency.",
+    "suggested_first_theorem": null
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "quote": "Following resolution of two GPU concurrency defects in public commit `6fff80f7` (with unified internal-hostname hygiene merged on `feat/p06-gpu-dw-amg` at `ab9d56c8`, PR `#33`), a recorded idle-GPU campaign on a Linux GTX 1660 Ti host (CUDA 12.4.1, `sm_75`; 50 SHA-256-hashed logs archived privately) records **27 clean sanitizer invocations across four tools** (`5` build configurations × `4` tools on `verify_all_kernels_san` plus `7` large-case 500k `test_dw_vram` invocations across `6fff80f7`, PR `#24`, PR `#26`, and PR `#27`, with 0 errors and 0 shared-memory hazards; `racecheck` instruments shared memory only) and **0 hoisted** `ld.global` **loads** before the first `bar.sync` in PTX inspection (with 0 FP64 global atomics/reductions on PR `#24`).",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/commit/6fff80f74930978d448269e799720bb038f036b4",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/commit/ab9d56c8fb8865e42949e31392d6aa3f6a5b4c16",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/commit/c76b8c6d8fe02c164b80b53bf2781e0e05cce3f1",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "The 50 SHA-256-hashed raw run logs (02_ptx_audit.log, 03_sanitizer_*.log) are archived privately and are not in this submission folder; racecheck instruments shared memory only."
+    },
+    {
+      "id": "C02",
+      "quote": "Host-assembled `--solver gpu-amg` (`MIN_N=0`, CLI default `tol = 1e-9`) was evaluated across **six active Diffusion Wave cases (L2-qualified), one observational SWE-ELM case (not qualified), and two zero-solve controls** over 5 HEC-RAS 7.0.2 plan files with **0 CPU fallbacks and 0 wet/dry disagreements**—recording `max abs(ΔWSE) <= 4.94e-3 ft` across the six active DW cases (`0.0 ft` on Chippewa p02 DW, `6.10e-5 ft` on Bald Eagle p18/p19 DW and Muncie p03 active DW, and `1.10e-3` and `4.94e-3 ft` on Muncie p03 i3 / i3 tight DW, plus `1.83e-3 ft` observational on Bald Eagle p19 SWE-ELM)—while open PR `#24` (`c76b8c6d`) achieves **202/202** (Bald Eagle p18, `+1.5%` wall overhead) and **84/84** (Chippewa p02, `+2.5%` wall overhead) bit-identical repeat-run HDF datasets.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/main/equivalence/cpu-amg.json",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/commit/6fff80f74930978d448269e799720bb038f036b4",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/commit/c76b8c6d8fe02c164b80b53bf2781e0e05cce3f1",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Real-plan qualification of full-VRAM dw_vram_engine.cu (which fails closed on Chippewa p02), general 2D SWE-ELM qualification, meshes >= 65,536 real-plan cells, or public availability of the raw GPU logs."
+    },
+    {
+      "id": "C03",
+      "quote": "On synthetic 500,000-cell benchmarks on the same host (i9-11900K 8 vCPU + GTX 1660 Ti), 8-thread CPU AMG (`dw_step_bench.rs`, `tol = 1e-10`) runs in `1,658.26 ms/step`, whereas the separate full-VRAM GPU DW prototype runs 10 pre-wet steps in `57.690 ms/step` (`tol = 1e-6`) and `82.864 ms/step` (`tol = 1e-9`) in public `test_dw_vram.cpp`, and in an **unpublished tolerance-sweep driver that is not on any public branch or PR and cannot be rerun from public code** runs the `tol = 1e-10` reference in `91.521 ms/step` while the looser `tol = 1e-6` sweep runs in `57.933 ms/step` with `max abs(ΔWSE) = 4.647e-12 ft` relative to that `1e-10` reference (on `6fff80f7`); because `dw_step_bench.rs` and `test_dw_vram.cpp` solve different synthetic problems (different terrain geometry, initial wet area, distributed source vs. flux/stage/normal-depth boundaries, and Newton budget), these timings are reported separately and **do not establish a like-for-like CPU-to-GPU speedup**.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/ab9d56c8fb8865e42949e31392d6aa3f6a5b4c16/crates/fast-unsteady-2d/examples/dw_step_bench.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/ab9d56c8fb8865e42949e31392d6aa3f6a5b4c16/crates/fast-unsteady-gpu-dw-cuda/cuda/test_dw_vram.cpp",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Any like-for-like CPU-to-GPU step or matrix speedup (dw_step_bench.rs and test_dw_vram.cpp solve different synthetic problems, and amg_scaling.rs generate_kt0b_500k vs. gen_dw_matrix.py generate non-identical 500k matrices), public rerunnability of the Table 10B tolerance sweep (91.521 ms/step at 1e-10 reference, 57.933 ms/step at 1e-6 with 4.647e-12 ft difference; driver is not published on any public branch or PR), periodic rebuild amortization over 201 steps, or public availability of dw_500k.bin and raw logs."
+    },
+    {
+      "id": "C04",
+      "quote": "Consequently, in this unpublished 200-step driver (not on any public branch or PR and not rerunnable from public code), Galerkin-reused steps become *slower* (`256.79 ms`) than rebuild steps (`184.22 ms`, isolated `refresh_ms = 47.10 ms`), raising the amortized mean to `244.65 ms/step` (`2.19×` **slower than pre-wet**; `247.18 ms/step` **on PR** `#24`).",
+      "evidence": [
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Public rerunnability of the 200-step pre-wet and dry-start figures (the 200-step driver is not published on any public branch or open pull request, and raw logs are archived privately), or performance with adaptive wetting-front-triggered rebuilds (not yet implemented)."
+    },
+    {
+      "id": "C05",
+      "quote": "**By contrast**, forcing the full-VRAM DW engine (`FAST_UNSTEADY_GPU_DW_VRAM=force`) on Chippewa p02 DW **fails closed** (`exit = 3`, `route.solve_rejected`) after `39.774 s` with `\"2d_diffusion_wave: fixed-step 2D output received variable computation steps\"` on both `6fff80f7` and PR `#24`.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/ab9d56c8fb8865e42949e31392d6aa3f6a5b4c16/crates/fast-unsteady-2d/src/model/vram_dw.rs",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Real-plan qualification of full-VRAM dw_vram_engine.cu, which remains scoped to synthetic/unit verification until vram_dw.rs:499 is fixed."
+    },
+    {
+      "id": "C06",
+      "quote": "Enabling `FAST_UNSTEADY_NEWTON_SAFEGUARD=1` runs cleanly with 0 restarts, 0 fallbacks, 0 stalls, 0 wet/dry disagreements, tiny physical lifts (`~1e-11` to `3.3e-10`), and matching discharge (`max rel Q = 9.10e-7` on Bald Eagle p18, `5.90e-8` on Chippewa p02), **yet FAILS L2 parity** (`not at parity`) **on both plans**: `max abs(ΔWSE) = 177.44 ft` on Bald Eagle p18 (`BaldEagleCr/Computations/Max Water Surface`, with `20,778 / 21,075` + `17,884 / 17,889` solves lifted and `124,763 + 12,850` clipped cells) and `1.963 ft` on Chippewa p02 (`Perimeter 1/Computations/Max Water Surface`, `24,971 / 24,971` solves lifted, 0 clipped cells).",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/commit/9c58ec1548a09e52fe4c11110436daf6e081597e",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "The root cause of the isolated Computations/Max Water Surface L2 discrepancy in PR #21 (undiagnosed; raw run log archived privately)."
+    },
+    {
+      "id": "C07",
+      "quote": "Hence every weak-approximation constant `C` is bounded below by `spread(a, q) / Σ_i m_i`; as an immediate corollary, `C` diverges as total nodal mass vanishes whenever the limiting spread stays strictly positive.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/floodproofs",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Public replay of RasFormal.L1_Graph.ScaledVsUnscaledProp1 today (archived privately at commit 4b08f665 pending migration of domains/hecras to gpt-cmdr/floodproofs), or a Lean-proved two-grid contraction factor rho -> 1."
+    },
+    {
+      "id": "C08",
+      "quote": "On Chippewa p02 SWE-ELM (sediment off), CPU AMG failed L2 with `0.3712 ft` max `abs(ΔWSE)`, `0.443%` max relative discharge difference, 195 wet/dry cell disagreements, and `0.833 acre-ft` volume error (vs. `0.284 acre-ft` for both HEC-RAS 7.0.2 and the default solver, which matches HEC-RAS at L1). PR `#18` (`30b0549b`) therefore enforces fail-closed refusal (`solver.amg_route_unqualified`, exit code 3) for `--solver amg` on all 2D SWE-ELM routes on `main`.",
+      "evidence": [
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/main/equivalence/cpu-amg.json",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/commit/30b0549bcb731029b0a2709cf08bed12d15b047f",
+        "CLAIM_MAP.md"
+      ],
+      "does_not_show": "Presence of PR #18's SWE-ELM refusal on feat/p06-gpu-dw-amg (6fff80f7 / ab9d56c8 predates PR #18 and must be rebased onto main with refusal extended to gpu-amg before release)."
+    }
+  ],
+  "rerun": "git clone https://github.com/gpt-cmdr/ras-commander-fast-unsteady.git && cd ras-commander-fast-unsteady && git checkout ab9d56c8fb8865e42949e31392d6aa3f6a5b4c16 && cargo run --release -p ras-commander-fast-unsteady-linalg --features faer --example amg_scaling && cargo run --release -p ras-commander-fast-unsteady-2d --example dw_step_bench && bash crates/fast-unsteady-gpu-dw-cuda/cuda/build_plugin.sh && ./crates/fast-unsteady-gpu-dw-cuda/cuda/test_c_abi && ./crates/fast-unsteady-gpu-dw-cuda/cuda/test_dw_vram",
+  "self_check": {
+    "checked": [
+      "Converted fast_unsteady_gpu_semi_implicit.tex faithfully into FloodProofs GFM Markdown preserving all 12 tables, equations, algorithms, separate non-comparable 500k CPU and GPU synthetic timings (no like-for-like CPU-to-GPU speedup claimed), and all 3 negative findings.",
+      "Scrubbed all 15 leak_scan.py hits (0 private-account hits, 0 retired-term-cert hits, 0 private paths, 0 internal hostnames, 0 commercial product names) and verified exact upstream credit ('OpenSWMM Engine, developed by HydroCouple').",
+      "Every claim quote in metadata.json appears verbatim in manuscript.md and points to verifiable public GitHub commits or discloses unpublished-driver and private-archive status transparently.",
+      "All 67 entries in references.bib are cited in manuscript.md (0 unused, including eisenstat1996 and hecras2025 release-notes URL) and pass verify_citations.py --live with 0 [FAIL] (59 Crossref/arXiv verified, 8 public manuals/specs/repos).",
+      "Sole author William M. Katzenmeyer, P.E., C.F.M. approved this working preprint for submission to FloodProofs on 2026-12-12 (undergoing screening)."
+    ],
+    "unsure": [
+      "The 50 SHA-256-hashed idle-GPU/CPU raw logs, 19 internal evidence records, dw_500k.bin, and the 207-theorem HEC-RAS Lean 4 formal archive (commit 4b08f665 / tree 5c15571d) are archived privately and are not yet publicly posted, and the C ABI drivers for the Table 8-9 AGMG tolerance/precision sweeps (beyond unmodified test_c_abi's hard-coded cases), the Table 10B tolerance sweep (91.521 ms/step at 1e-10; 57.933 ms/step at 1e-6), and the Table 10C 201-step dry-start runs (2.19x) are not published on any public branch or PR, so those results cannot be rerun from public code.",
+      "Auxiliary matrix drivers gen_dw_matrix.py, kt0b_cusparse_pcg.cu, and pre-6fff80f7 kt0b_cuda_agmg.cu sit on unmerged open PR #29 (earlier commit 02f211aa, current head 973eb50a), and open PRs #19-#30 (including rebasing feat/p06-gpu-dw-amg onto main for PR #18's SWE-ELM refusal and fixing vram_dw.rs:499) remain unmerged."
+    ],
+    "read_by_author": true
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": true,
+    "statement": "Anthropic Claude (Claude Opus, Claude Sonnet, and Claude Fable) and Google Gemini coding/review agents assisted under human direction with Rust/CUDA implementation, Lean 4 formalization, three rounds of cross-family AI-model mathematical and reproducibility review (not journal peer review), live Crossref/arXiv citation verification, and LaTeX-to-Markdown working-preprint packaging. William M. Katzenmeyer, P.E., C.F.M. directed scope, verified claims and negative findings, and approved submission to FloodProofs (undergoing screening). See AI_DISCLOSURE.md.",
+    "builder_families": [
+      "Anthropic Claude",
+      "Google Gemini"
+    ]
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}
