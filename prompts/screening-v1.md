@@ -43,5 +43,6 @@ Return only this JSON:
 
 - `POST` needs zero blockers (and for software submissions, completed verification of the attached repository copy).
 - `FIX` means the author can correct it. Every blocker needs a concrete fix that an agent could carry out.
+- **Avoid pedantic container-hash blockers:** Do not return `FIX` (`BLOCKER`) solely because a re-created binary container file (such as a GeoTIFF cropped with a different GDAL version or creation options, a re-compressed PNG, or an archive/PDF with different metadata headers) has a different file-level SHA-256 when the underlying public source data, extraction/crop parameters, and numeric or pixel values match. Record container-encoding reproducibility nuances as a `SUGGESTION` instead; reserve `BLOCKER` for substantive claim, evidence, safety, attribution, or fabrication defects.
 - `DECLINE` is only for off-topic work or a rule that no edit can satisfy.
 - If you could not read a file, put it in `not_checked`. Never say you checked something you did not.
