@@ -1,0 +1,75 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "b9b82304c24a6b50a2c3e09076fe0fd56ddc399d",
+  "model_family": "anthropic-claude",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Source census at main 8de80827 (dss-core 69 .rs files and 543 tests; workspace 1,266 Rust and 700 Python tests).",
+      "evidence": "manuscript.md:95",
+      "supported": "yes"
+    },
+    {
+      "claim": "Legacy DSS7 writers make live bin entries point at records before the data is written and mark relocated records MOVED first; legacy DSS6 writers are described separately as using a best-effort buffered flush order and status -1 on replaced info blocks.",
+      "evidence": "manuscript.md:159",
+      "supported": "yes"
+    },
+    {
+      "claim": "Fourteen Table 5 HEC-Vortex 1.1.0 / 0.13.3 hazards are author-observed and not yet publicly reproducible; the planned DSS-E3 harness covers representative cases only.",
+      "evidence": "manuscript.md:222",
+      "supported": "yes"
+    },
+    {
+      "claim": "Table 5 rows 4 and 15 name the upstream reader, input and observed versus expected output for the period-read and SNODAS behaviours.",
+      "evidence": "manuscript.md:242",
+      "supported": "yes"
+    },
+    {
+      "claim": "Process-death kill matrix keeps committed records intact; external heclib and Monolith checks are author-reported.",
+      "evidence": "manuscript.md:310",
+      "supported": "partly"
+    },
+    {
+      "claim": "No quantitative wall-clock or memory benchmark numbers are reported.",
+      "evidence": "manuscript.md:315",
+      "supported": "yes"
+    },
+    {
+      "claim": "Companion Lean 4 calendar proofs are reported as HYPOTHESIS and cover the pre-PR-6 source only.",
+      "evidence": "manuscript.md:270",
+      "supported": "yes"
+    },
+    {
+      "claim": "Word- and bit-level parity on the tested record types, public fixtures and named USACE oracle versions.",
+      "evidence": "manuscript.md:347",
+      "supported": "partly"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "Claims about a named product are correct",
+      "file": "manuscript.md",
+      "line": 159,
+      "problem": "Optional precision. dss6.md section 9.2 gives old info blocks status -1 only on a larger rewrite; same-size or smaller rewrites are overwritten in place, which the section calls not crash-safe. 'Replaced info blocks' does not say this. In line 41 the DSS6 parenthetical also sits under a lead-in that cites the heclib C source, although the DSS6 behaviour comes from the Fortran sources.",
+      "fix": "At a later edit, write 'mark the old info block of a relocated (larger) rewrite with status -1, and overwrite same-size or smaller records in place' in lines 41 and 159."
+    }
+  ],
+  "lean_in_words": [
+    "Separate companion proofs, not attached to this folder and labelled HYPOTHESIS: calendar day-number conversions round-trip and keep date order for years 0001 to 9999.",
+    "The same pack covers HEC Julian date and 24:00 time identities within stated integer bounds, and leap-year and millisecond encoding facts for one Rust helper core.",
+    "The proofs are about Rust code extracted at v0.2.0 (b0615c40), not the 8de80827 commit the paper describes, and say nothing about DSS storage, grid processing or HEC-Vortex."
+  ],
+  "does_not_show": "It does not show publicly reproducible evidence for the 14 author-observed HEC-Vortex hazards, power-loss durability, parity with USACE tools beyond the tested files and versions, any speed result (none is claimed), or formal verification of storage or grid code. It is not affiliated with or endorsed by USACE or HEC.",
+  "not_checked": [
+    "Screener identity: anthropic-claude family, model claude-sonnet-5-5, Screener 1, Round 4 (the schema has no field for a model identifier).",
+    "Round 4 checked only the two-line diff from d4767de5 (manuscript.md lines 41 and 159), searched the manuscript for related pointer-first and MOVED wording, and compared the DSS6 statement with dss6.md section 9.2 fetched from the public repository at 8de80827. Other claims are carried over from Round 3.",
+    "dss7.md was not re-fetched in Round 4; the DSS7 statement relies on the Round-3 comparison.",
+    "cargo and pytest suites were not built or run; test and SLOC counts were not recounted.",
+    "HEC-Vortex, heclib, Monolith and other HEC software were not run, and the HEC Fortran and C sources were not read; heclib statements were compared with the repository's format specifications only.",
+    "Lean proofs were not replayed and theorem statements were not re-read in Round 3 or 4.",
+    "Author-reported campaigns, private survey logs and internal audit records are not public.",
+    "The disclosure names Anthropic Claude as a builder; this screener is also Anthropic Claude, so this is not a cross-family check of that work."
+  ]
+}

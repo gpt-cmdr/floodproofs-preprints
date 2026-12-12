@@ -1,0 +1,61 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "b9b82304c24a6b50a2c3e09076fe0fd56ddc399d",
+  "model_family": "openai-gpt",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The pinned Rust engine provides bidirectional DSS6 and DSS7 storage and native grid workflows. The paper distinguishes the post-release source revision from published v0.2.0 and scopes WebAssembly to read-only inspection.",
+      "evidence": "manuscript.md:7, manuscript.md:23, manuscript.md:188, metadata.json:7, ras-commander-fast-dss@8de80827/crates/dss-wasm/README.md:3",
+      "supported": "yes"
+    },
+    {
+      "claim": "The safety guarantees cover the identified first-party core modules. The engine notice attributes upstream ports and records the MIT AND BSD-3-Clause expression for dss-vortex, dss-py, and the Python wheel.",
+      "evidence": "manuscript.md:85, manuscript.md:103, ras-commander-fast-dss@8de80827/NOTICE:6, ras-commander-fast-dss@8de80827/NOTICE:12",
+      "supported": "yes"
+    },
+    {
+      "claim": "Interrupted single-block native writes can be reconciled on the next native write after process death when the operating system retains completed writes. The revised plain summary states both the trigger and assumptions.",
+      "evidence": "metadata.json:7, manuscript.md:163, manuscript.md:328, ras-commander-fast-dss@8de80827/crates/dss-core/tests/p64_kill.rs:1509",
+      "supported": "yes"
+    },
+    {
+      "claim": "Table 5 separates 14 author-observed Vortex results from four static source inspections. The revised tool names exist in the upstream tags, and the planned DSS-E3 harness covers representative cases. The public fast-dss tests exercise its own strict and compatibility behavior.",
+      "evidence": "manuscript.md:222, manuscript.md:224, manuscript.md:228, manuscript.md:241, data/BENCHMARK_REPRO_PLAN.md:117, Vortex@v1.1.0/vortex-api/src/main/java/mil/army/usace/hec/vortex/math/BatchTimeStepResampler.java:115",
+      "supported": "partly"
+    },
+    {
+      "claim": "The pydsstools survey is an author-reported partial breakdown. The listed categories account for 4,687 to 4,700 of 4,727 records, depending on whether the remaining 13 differing records are included.",
+      "evidence": "manuscript.md:306, ras-commander-fast-dss@8de80827/README.md:241",
+      "supported": "partly"
+    },
+    {
+      "claim": "The paper separates committed differential regression fixtures from the author-reported surveys and describes quantitative performance comparisons as planned work.",
+      "evidence": "manuscript.md:305, manuscript.md:308, manuscript.md:315, data/BENCHMARK_REPRO_PLAN.md:5",
+      "supported": "yes"
+    },
+    {
+      "claim": "The public Lean extraction lock pins DSS calendar arithmetic to b0615c40. The paper retains HYPOTHESIS scope for the post-release engine under review.",
+      "evidence": "manuscript.md:270, floodproofs@af718885/domains/calendar_hinnant_l1code/spec/extract.lock:9",
+      "supported": "yes"
+    },
+    {
+      "claim": "Both revised passages attribute pointer-first writes and the MOVED (10) marker to DSS7. They describe the DSS6 Fortran best-effort buffered flush order and status -1 separately, with the DSS6 section 9.2 reference in the detailed discussion.",
+      "evidence": "manuscript.md:41, manuscript.md:159",
+      "supported": "yes"
+    }
+  ],
+  "findings": [],
+  "lean_in_words": [
+    "Under the stated valid-date and numerical-domain hypotheses, the extracted DSS functions round-trip and order Gregorian dates and HEC day numbers. The bounded HEC seconds and split statements account for both midnight representations.",
+    "The extracted HDF and DSS calendar functions agree on valid civil dates. The HDF statements describe leap and month-length rules and millisecond encoding, recovery, and order for valid timestamps."
+  ],
+  "does_not_show": "The evidence covers the identified fixtures and the documented process-death model. Power-loss durability, the full upstream Vortex runtime catalog, quantitative speedups, and formal verification of the revised DSS calendar implementation remain unestablished.",
+  "not_checked": [
+    "Round 4 checked the two changed manuscript lines against the Round-3 finding. The unchanged submission and its evidence carry forward from Round 3.",
+    "Independent execution of the Rust and Python suites, the planned benchmark protocols, and the companion Lean replay.",
+    "Private Monolith and pydsstools ledgers, external checker receipts, and the authors' upstream HEC-Vortex executions.",
+    "Independent live verification of every unchanged bibliography endpoint. All 40 in-text citation keys and all eight metadata quotes were checked against the pinned submission."
+  ]
+}
