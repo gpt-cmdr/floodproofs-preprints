@@ -685,5 +685,14 @@ class Audit52HardeningTests(unittest.TestCase):
             self.ns["download"]({"archive_download_url": "https://api.github.com/repos/other/repo/actions/artifacts/1/zip"}, repo="o/r")
 
 
+class ChecksBaseResolutionTests(unittest.TestCase):
+    def test_checks_resolves_synthetic_merge_first_parent(self):
+        text = code_only(read(CHECKS))
+        self.assertEqual(text.count('git rev-parse --verify HEAD^2'), 3)
+        self.assertEqual(text.count('git rev-parse HEAD^1'), 3)
+        self.assertIn("BASE_SHA: ${{ steps.base.outputs.sha }}", text)
+        self.assertNotRegex(text, r"(?m)^\s*BASE_SHA:\s*\$\{\{\s*github\.event\.pull_request\.base\.sha")
+
+
 if __name__ == "__main__":
     unittest.main()

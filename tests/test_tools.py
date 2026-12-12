@@ -215,6 +215,33 @@ class PullRequests(Base):
         rules, _ = self.run_pr([{"papers/one-thing/manuscript.md": GOOD, **big}, dict.fromkeys(big)])
         self.assertIn("too-big", rules)
 
+    def test_synthetic_merge_commit_uses_first_parent_base(self):
+        self.git("init", "-q", "-b", "main")
+        self.put({"README.md": "x"})
+        stale_base = self.git("rev-parse", "HEAD")
+        # Contributor branches from stale_base and submits one folder.
+        self.git("checkout", "-q", "-b", "pr-branch")
+        self.put({"papers/one-thing/manuscript.md": GOOD})
+        pr_head = self.git("rev-parse", "HEAD")
+        # Meanwhile main advances with another paper and a repo config file.
+        self.git("checkout", "-q", "main")
+        self.put({"papers/other-paper/manuscript.md": GOOD, ".coderabbit.yaml": "reviews: {}\n"})
+        current_main = self.git("rev-parse", "HEAD")
+        # GitHub Actions checks out a synthetic merge commit: HEAD^1=current_main, HEAD^2=pr_head.
+        self.git("merge", "--no-ff", "-q", "-m", "synthetic merge", pr_head)
+        self.assertEqual(self.git("rev-parse", "HEAD^1"), current_main)
+        self.assertEqual(self.git("rev-parse", "HEAD^2"), pr_head)
+        old = os.getcwd()
+        os.chdir(self.tmp)
+        try:
+            stale_rep, _ = cs.check_pull_request(stale_base)
+            self.assertIn("scope", {f["rule"] for f in stale_rep.findings if f["level"] == "BLOCK"})
+            fresh_rep, slugs = cs.check_pull_request(current_main)
+        finally:
+            os.chdir(old)
+        self.assertEqual({f["rule"] for f in fresh_rep.findings if f["level"] == "BLOCK"}, set())
+        self.assertEqual(slugs, ["one-thing"])
+
     def test_submission_commit_carries_only_the_chosen_credit(self):
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Real Person")

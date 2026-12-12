@@ -35,15 +35,29 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Resolve trusted base commit
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ] && [ -n "$PR_HEAD_SHA" ] && [ "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" = "$PR_HEAD_SHA" ]; then
+            BASE_SHA="$(git rev-parse HEAD^1)"
+          else
+            BASE_SHA="$EVENT_BASE_SHA"
+          fi
+          echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
+
       - name: Take the tools from the base branch
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: git worktree add --detach "$RUNNER_TEMP/trusted" "$BASE_SHA"
 
       - name: Check the submission
         if: github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
           set -o pipefail
           python3 -I -B "$RUNNER_TEMP/trusted/tools/check_submission.py" --base "$BASE_SHA" | tee "$RUNNER_TEMP/report.txt" || failed=1
@@ -67,7 +81,7 @@ jobs:
         id: pick
         env:
           EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
           python3 -I -B - <<'PY'
           import json, os, pathlib, re, subprocess
@@ -95,7 +109,7 @@ jobs:
             cd "$RUNNER_TEMP/trusted" && python3 -I -B -m unittest discover -s tests
           fi
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
 
   references:
     needs: submission-checks
@@ -114,9 +128,15 @@ jobs:
       - name: Look up every reference
         env:
           SLUG: ${{ matrix.slug }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -o pipefail
+          if [ -n "$PR_HEAD_SHA" ] && [ "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" = "$PR_HEAD_SHA" ]; then
+            BASE_SHA="$(git rev-parse HEAD^1)"
+          else
+            BASE_SHA="$EVENT_BASE_SHA"
+          fi
           git worktree add --detach "$RUNNER_TEMP/trusted" "$BASE_SHA"
           python3 -I -B "$RUNNER_TEMP/trusted/tools/vendor/verify_citations.py" --live --allow-empty \
             --root "$GITHUB_WORKSPACE" --cache-dir "$RUNNER_TEMP/citations" "papers/$SLUG/references.bib" | tee "$RUNNER_TEMP/refs.txt" || failed=1
@@ -148,8 +168,15 @@ jobs:
 
       - name: Take the tools from the base branch
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: git worktree add --detach "$RUNNER_TEMP/trusted" "$BASE_SHA"
+          EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$PR_HEAD_SHA" ] && [ "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" = "$PR_HEAD_SHA" ]; then
+            BASE_SHA="$(git rev-parse HEAD^1)"
+          else
+            BASE_SHA="$EVENT_BASE_SHA"
+          fi
+          git worktree add --detach "$RUNNER_TEMP/trusted" "$BASE_SHA"
 
       - name: Install bubblewrap and the pinned Lean toolchain
         run: bash "$RUNNER_TEMP/trusted/tools/ci_install_lean.sh" "$RUNNER_TEMP/trusted"
