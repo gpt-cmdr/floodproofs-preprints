@@ -49,11 +49,15 @@ LEAN_FILES = {"lean-toolchain", "lakefile.toml", "lake-manifest.json"}
 TYPES = {"preprint", "refutation", "evidence", "lean-proof", "software"}
 CREDITS = {"named", "handle", "anonymous"}
 LEAN_ANSWERS = {"attached", "in-progress", "want-help", "does-not-fit"}
+HUMAN_VERIFICATIONS = {"human-audited", "human-directed-agent-verified", "agent-generated-unreviewed"}
+RESPONSE_RELATIONS = {"refutes", "replicates", "extends", "adds-lean-proof", "comments-on"}
+VERSION_RE = re.compile(r"v[1-9][0-9]*\Z")
+PUB_ID_RE = re.compile(r"FL-20[0-9]{2}-[0-9]{4}\Z")
 KNOWN_KEYS = {
-    "schema", "slug", "type", "title", "abstract", "plain_summary", "credit", "credit_name", "claim_code_sha256",
-    "authors", "conflicts", "topics", "engines", "lean", "rerun", "self_check", "about_work",
-    "maintainer_material", "ai_assistance", "claims", "does_not_show", "licenses", "hold", "drafted_by_floodlean",
-    "software",
+    "schema", "slug", "version", "version_notes", "type", "title", "abstract", "plain_summary", "credit", "credit_name",
+    "claim_code_sha256", "authors", "contributors", "curated_by", "human_verification", "conflicts", "topics", "engines",
+    "lean", "rerun", "self_check", "about_work", "responds_to", "maintainer_material", "ai_assistance", "claims",
+    "does_not_show", "licenses", "hold", "drafted_by_floodlean", "software",
 }
 
 # Open-source software. Every field is optional; a public repository address is the work itself.
@@ -431,6 +435,13 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
         text_field(key)
     choice("type", TYPES, meta.get("type"))
     choice("credit", CREDITS, meta.get("credit"))
+    choice("human_verification", HUMAN_VERIFICATIONS, meta.get("human_verification"))
+    if meta.get("version") not in (None, ""):
+        ver = meta.get("version")
+        if not isinstance(ver, str) or not VERSION_RE.match(ver):
+            rep.note("malformed", where, "version should look like v1, v2, v3; ignored.")
+    if meta.get("version_notes") is not None and not isinstance(meta.get("version_notes"), str):
+        rep.note("malformed", where, "version_notes must be text; ignored.")
     if meta.get("slug") not in (None, "", slug):
         rep.note("malformed", where, "slug does not match the folder name; the folder name is used.")
     lean = meta.get("lean") if isinstance(meta.get("lean"), dict) else {}
@@ -450,6 +461,12 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
     if meta.get("credit") not in ("named", "handle") and any(a.get("name") or a.get("orcid") or a.get("github") for a in authors):
         rep.block("anonymity", where, "Author details are present, but credit is anonymous or blank.",
                   fix='Set "credit" to "named" or "handle", or remove the authors.')
+    curated_by = meta.get("curated_by")
+    if curated_by is not None and not isinstance(curated_by, str):
+        rep.note("malformed", where, "curated_by must be text; ignored.")
+    elif isinstance(curated_by, str) and curated_by.strip() and meta.get("credit") not in ("named", "handle"):
+        rep.block("anonymity", where, "curated_by is present, but credit is anonymous or blank.",
+                  fix='Set "credit" to "named" or "handle", or remove curated_by.')
     def check_meta_link(label: str, value) -> None:
         if not isinstance(value, str) or not value.strip():
             return
@@ -465,6 +482,45 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
 
     for i, a in enumerate(authors, 1):
         check_meta_link("authors[%d].consent" % i, a.get("consent"))
+
+    contributors = meta.get("contributors")
+    if contributors is not None:
+        if not isinstance(contributors, list):
+            rep.note("malformed", where, "contributors must be a list; ignored.")
+        else:
+            for i, c in enumerate(contributors, 1):
+                if not isinstance(c, dict):
+                    rep.note("malformed", where, "contributors[%d] is not an object; ignored." % i)
+                    continue
+                if "url" in c and c["url"] not in (None, "") and not isinstance(c["url"], str):
+                    rep.note("malformed", where, "contributors[%d].url must be a link; ignored." % i)
+                check_meta_link("contributors[%d].url" % i, c.get("url"))
+
+    ai_assist = meta.get("ai_assistance")
+    if isinstance(ai_assist, dict) and ai_assist.get("builder_models") is not None:
+        bm = ai_assist.get("builder_models")
+        if not isinstance(bm, list) or not all(isinstance(m, str) and m.strip() for m in bm):
+            rep.note("malformed", where, "ai_assistance.builder_models should be a list of non-empty model names; ignored.")
+
+    responds = meta.get("responds_to")
+    if responds is not None:
+        if not isinstance(responds, list):
+            rep.note("malformed", where, "responds_to must be a list; ignored.")
+        else:
+            for i, item in enumerate(responds, 1):
+                if not isinstance(item, dict):
+                    rep.note("malformed", where, "responds_to[%d] is not an object; ignored." % i)
+                    continue
+                tid = item.get("id")
+                if tid is not None and (not isinstance(tid, str) or not PUB_ID_RE.match(tid)):
+                    rep.note("malformed", where, "responds_to[%d].id should look like FL-2026-0001; ignored." % i)
+                rel = item.get("relation")
+                if rel is not None and rel not in RESPONSE_RELATIONS:
+                    rep.note("malformed", where, "responds_to[%d].relation should be one of %s; ignored."
+                             % (i, ", ".join(sorted(RESPONSE_RELATIONS))))
+                tver = item.get("version")
+                if tver not in (None, "") and (not isinstance(tver, str) or not VERSION_RE.match(tver)):
+                    rep.note("malformed", where, "responds_to[%d].version should look like v1, v2; ignored." % i)
 
     if meta.get("credit") == "named" and len(authors) > 1:
         for a in authors:

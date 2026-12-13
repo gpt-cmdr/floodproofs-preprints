@@ -31,6 +31,31 @@
       "maxLength": 80,
       "description": "The reviewer's model family, e.g. claude, gpt, gemini."
     },
+    "model_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Optional exact reviewer model identifier or version (e.g. claude-sonnet-5-5, gpt-6.2-sol, gemini-4-carbon) so readers know the review vintage and when to re-review."
+    },
+    "screened_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$",
+      "description": "Optional UTC date (YYYY-MM-DD) or ISO-8601 UTC timestamp when this screening was run."
+    },
+    "submission_version": {
+      "type": "string",
+      "pattern": "^v[1-9][0-9]*$",
+      "description": "Optional submission version screened, e.g. v1, v2."
+    },
+    "review_kind": {
+      "enum": [
+        "initial",
+        "revision",
+        "version-update",
+        "re-review"
+      ],
+      "description": "Optional kind of screening: initial, revision, version-update (v2+), or re-review (fresh screening of an unchanged commit by newer models)."
+    },
     "decision": {
       "enum": [
         "POST",

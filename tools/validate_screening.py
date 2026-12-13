@@ -27,7 +27,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA_PATH = os.path.join(REPO, "publishing", "schemas", "screening.schema.json")
 COMMIT_RE = re.compile(r"[0-9a-f]{40}\Z")
-NAME_RE = re.compile(r"[1-9][0-9]{0,2}-[a-z0-9][a-z0-9._-]{0,62}\.json\Z")
+NAME_RE = re.compile(r"(?:v[1-9][0-9]*-)?(?:rereview-[0-9]{4}-[0-9]{2}-[0-9]{2}-)?[1-9][0-9]{0,2}-[a-z0-9][a-z0-9._-]{0,62}\.json\Z")
 MAX_BYTES = 512 * 1024
 
 
@@ -127,7 +127,7 @@ def validate_file(path: str, schema: dict | None = None) -> tuple[list[str], lis
     """(errors, notes) for one file."""
     notes = []
     if not NAME_RE.match(os.path.basename(path)):
-        notes.append("file name should be <round>-<family>.json, e.g. 1-claude.json")
+        notes.append("file name should be <round>-<family>.json (or v<N>-<round>-<family>.json / rereview-YYYY-MM-DD-<round>-<family>.json), e.g. 1-claude.json")
     try:
         if os.path.getsize(path) > MAX_BYTES:
             return ["file is larger than %d bytes" % MAX_BYTES], notes

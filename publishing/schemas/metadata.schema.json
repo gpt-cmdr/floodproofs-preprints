@@ -11,6 +11,21 @@
       "type": "string",
       "description": "The folder name."
     },
+    "version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^v[1-9][0-9]*$",
+      "description": "Optional arXiv-style integer version: v1, v2, v3. Increment when updating an already-posted work."
+    },
+    "version_notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional brief summary of what changed since the previous posted version (for v2 and later)."
+    },
     "type": {
       "enum": [
         "preprint",
@@ -111,6 +126,63 @@
           }
         }
       }
+    },
+    "contributors": {
+      "type": "array",
+      "description": "Optional non-author credit for people who supplied upstream code, test fixtures, bug reports, or problem statements without endorsing or manually auditing the submission. Public upstream attribution does not imply co-authorship.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name or handle."
+          },
+          "github": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional GitHub handle."
+          },
+          "orcid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Leave null if unknown."
+          },
+          "contribution": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Plain description of the public contribution, e.g. upstream PR or test fixture."
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional public https:// link to the PR, commit, issue, or repository."
+          }
+        }
+      }
+    },
+    "curated_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional person or handle who curated and submitted an agent-generated work without claiming traditional authorship."
+    },
+    "human_verification": {
+      "enum": [
+        "human-audited",
+        "human-directed-agent-verified",
+        "agent-generated-unreviewed",
+        null
+      ],
+      "description": "Optional voluntary statement of how deeply a human checked the work: human-audited (end-to-end manual check), human-directed-agent-verified (human set scope and reviewed limits; AI agents drafted and independent models/tests checked), or agent-generated-unreviewed (produced and machine-checked by AI agents with passive or no manual human check)."
     },
     "claim_code_sha256": {
       "type": [
@@ -290,6 +362,52 @@
       ],
       "description": "When this studies someone else's paper: doi, title, authors, licence."
     },
+    "responds_to": {
+      "type": "array",
+      "description": "Optional typed links to FloodProofs posts this submission refutes, replicates, extends, formalizes, or comments on. Enables bi-directional cross-links on floodproofs.com.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^FL-20[0-9]{2}-[0-9]{4}$",
+            "description": "Target FloodProofs ID, e.g. FL-2026-0010."
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional target folder slug."
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^v[1-9][0-9]*$",
+            "description": "Optional target version, e.g. v1."
+          },
+          "relation": {
+            "enum": [
+              "refutes",
+              "replicates",
+              "extends",
+              "adds-lean-proof",
+              "comments-on"
+            ],
+            "description": "How this submission relates to the target post."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional one-line summary of the response."
+          }
+        }
+      }
+    },
     "maintainer_material": {
       "enum": [
         "none",
@@ -320,6 +438,13 @@
             "type": "string"
           },
           "description": "So that a different family can review it."
+        },
+        "builder_models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional exact model names or versions that built or drafted the work (e.g. claude-sonnet-5-5, gpt-6.2-sol, gemini-4-carbon), so readers can judge model vintage and decide when to re-review."
         }
       }
     },

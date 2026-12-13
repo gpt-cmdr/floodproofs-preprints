@@ -320,6 +320,68 @@ class Repository(unittest.TestCase):
         self.assertEqual(set(props) | {"drafted_by_floodlean"}, cs.KNOWN_KEYS)
         self.assertEqual(set(props["type"]["enum"]), cs.TYPES)
 
+    def test_optional_credit_verification_vintage_and_version_fields(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-meta-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        folder = os.path.join(tmp, "weir-update")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "manuscript.md"), "w", encoding="utf-8") as fh:
+            fh.write(GOOD)
+
+        def check_meta(meta):
+            with open(os.path.join(folder, "metadata.json"), "w", encoding="utf-8") as fh:
+                json.dump(meta, fh)
+            return cs.check_folder(folder)
+
+        # Fully populated optional fields pass with zero blocks and zero malformed/unknown notes
+        rep = check_meta({
+            "schema": "floodlean-submission/1", "slug": "weir-update", "version": "v2",
+            "version_notes": "Added Lean theorem and re-verified weir bounds.",
+            "type": "preprint", "credit": "named",
+            "authors": [{"name": "Jane Engineer"}],
+            "contributors": [{"name": "Upstream Helper", "github": "helper",
+                              "contribution": "Reported edge case", "url": "https://github.com/example/repo/issues/1"}],
+            "curated_by": "Jane Engineer",
+            "human_verification": "human-directed-agent-verified",
+            "responds_to": [{"id": "FL-2026-0001", "version": "v1", "relation": "extends",
+                             "note": "Independent numerical check."}],
+            "ai_assistance": {"used": True, "builder_families": ["anthropic-claude"],
+                              "builder_models": ["claude-sonnet-5-5"]},
+        })
+        self.assertFalse(rep.blocked, rep.text())
+        bad_notes = [f for f in rep.findings if f["rule"] in ("malformed", "unknown-field")]
+        self.assertEqual(bad_notes, [], bad_notes)
+
+        # Malformed optional fields produce NOTE only, never BLOCK
+        rep_bad = check_meta({
+            "credit": "handle", "credit_name": "hydro-bot",
+            "version": "1.0", "version_notes": 123,
+            "human_verification": "mostly-checked",
+            "contributors": "not-a-list",
+            "responds_to": [{"id": "BAD-ID", "relation": "vibes", "version": "1.0"}],
+            "ai_assistance": {"builder_models": [42]},
+        })
+        self.assertFalse(rep_bad.blocked, rep_bad.text())
+        self.assertGreaterEqual(len([f for f in rep_bad.findings if f["rule"] == "malformed"]), 8)
+
+        # curated_by with anonymous credit blocks under anonymity
+        rep_anon = check_meta({"credit": "anonymous", "curated_by": "Real Name"})
+        self.assertIn("anonymity", {f["rule"] for f in rep_anon.findings if f["level"] == "BLOCK"})
+
+        # Private/credential link in contributors[].url blocks
+        rep_priv = check_meta({
+            "credit": "named", "authors": [{"name": "Jane"}],
+            "contributors": [{"name": "X", "url": "https://github.com/org/repo?token=secret123"}],
+        })
+        self.assertIn("private-data", {f["rule"] for f in rep_priv.findings if f["level"] == "BLOCK"})
+
+    def test_publications_json_versions_are_vN(self):
+        with open(os.path.join(REPO, "publishing", "publications.json"), encoding="utf-8") as fh:
+            pubs = json.load(fh)["publications"]
+        self.assertGreaterEqual(len(pubs), 13)
+        for p in pubs:
+            self.assertRegex(str(p.get("version") or ""), r"^v[1-9][0-9]*$", p.get("slug"))
+
     def test_reused_scripts_are_unchanged(self):
         base = os.path.join(REPO, "tools", "vendor")
         with open(os.path.join(base, "SHA256SUMS.txt"), encoding="utf-8") as fh:

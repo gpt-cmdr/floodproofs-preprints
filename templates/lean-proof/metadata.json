@@ -1,6 +1,7 @@
 {
   "schema": "floodlean-submission/1",
   "slug": "",
+  "version": "v1",
   "type": "lean-proof",
   "title": "Storage routing keeps volumes non-negative (example)",
   "abstract": null,
@@ -9,6 +10,8 @@
   "credit": null,
   "credit_name": null,
   "authors": [],
+  "contributors": [],
+  "human_verification": null,
   "conflicts": null,
   "topics": [
     "storage-routing"
@@ -39,7 +42,8 @@
   "ai_assistance": {
     "used": null,
     "statement": null,
-    "builder_families": []
+    "builder_families": [],
+    "builder_models": []
   },
   "licenses": {
     "text": "CC-BY-4.0",
