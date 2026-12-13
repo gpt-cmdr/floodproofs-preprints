@@ -1,6 +1,8 @@
 """Tests for the submission tools. Run: python -I -B -m unittest discover -s tests"""
 
+import contextlib
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -259,6 +261,46 @@ class PullRequests(Base):
         self.assertTrue(shown.startswith("Anonymous contributor|submission@floodlean.invalid|Anonymous contributor|"), shown)
         self.assertIn("+0000", shown)
 
+    def test_update_preserves_prior_screening_and_rejects_screening_deletion(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Maintainer")
+        self.git("config", "user.email", "maintainer@example.org")
+        prior_rec = '{"schema":"floodlean-screening/1"}\n'
+        self.put({
+            "papers/one-thing/manuscript.md": GOOD,
+            "papers/one-thing/screening/1-gpt.json": prior_rec,
+        })
+        base_sha = self.git("rev-parse", "HEAD")
+
+        # submit.make_commit() on a v2 update without screening/ preserves existing 1-gpt.json byte-for-byte
+        self.git("checkout", "-q", "-b", "v2-update")
+        work = tempfile.mkdtemp(prefix="floodlean-v2-")
+        self.addCleanup(shutil.rmtree, work, True)
+        folder = os.path.join(work, "one-thing")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "manuscript.md"), "w", encoding="utf-8") as fh:
+            fh.write(GOOD + "\nRevised in v2.\n")
+        submit.make_commit(self.tmp, folder, "one-thing", {"title": "Updated", "version": "v2"})
+        preserved = os.path.join(self.tmp, "papers", "one-thing", "screening", "1-gpt.json")
+        self.assertTrue(os.path.isfile(preserved))
+        with open(preserved, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), prior_rec)
+        old = os.getcwd()
+        os.chdir(self.tmp)
+        try:
+            ok_rep, slugs = cs.check_pull_request(base_sha)
+            self.assertEqual([f for f in ok_rep.findings if f["level"] == "BLOCK"], [])
+            self.assertEqual(slugs, ["one-thing"])
+
+            # Deleting an existing screening record is blocked under screening-history
+            os.unlink(preserved)
+            self.git("add", "-A")
+            self.git("commit", "-q", "-m", "drop prior screening")
+            bad_rep, _ = cs.check_pull_request(base_sha)
+            self.assertIn("screening-history", {f["rule"] for f in bad_rep.findings if f["level"] == "BLOCK"})
+        finally:
+            os.chdir(old)
+
 
 class LeanReplay(Base):
     def setUp(self):
@@ -319,6 +361,85 @@ class Repository(unittest.TestCase):
             props = json.load(fh)["properties"]
         self.assertEqual(set(props) | {"drafted_by_floodlean"}, cs.KNOWN_KEYS)
         self.assertEqual(set(props["type"]["enum"]), cs.TYPES)
+
+    def test_optional_credit_verification_vintage_and_version_fields(self):
+        tmp = tempfile.mkdtemp(prefix="floodlean-meta-")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        folder = os.path.join(tmp, "weir-update")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "manuscript.md"), "w", encoding="utf-8") as fh:
+            fh.write(GOOD)
+
+        def check_meta(meta):
+            with open(os.path.join(folder, "metadata.json"), "w", encoding="utf-8") as fh:
+                json.dump(meta, fh)
+            return cs.check_folder(folder)
+
+        # Fully populated optional fields pass with zero blocks and zero malformed/unknown notes
+        rep = check_meta({
+            "schema": "floodlean-submission/1", "slug": "weir-update", "version": "v2",
+            "version_notes": "Added Lean theorem and re-verified weir bounds.",
+            "type": "preprint", "credit": "named",
+            "authors": [{"name": "Jane Engineer"}],
+            "contributors": [{"name": "Upstream Helper", "github": "helper",
+                              "contribution": "Reported edge case", "url": "https://github.com/example/repo/issues/1"}],
+            "curated_by": "Jane Engineer",
+            "human_verification": "human-directed-agent-verified",
+            "responds_to": [{"id": "FL-2026-0001", "version": "v1", "relation": "extends",
+                             "note": "Independent numerical check."}],
+            "ai_assistance": {"used": True, "builder_families": ["anthropic-claude"],
+                              "builder_models": ["claude-sonnet-5-5"]},
+        })
+        self.assertFalse(rep.blocked, rep.text())
+        bad_notes = [f for f in rep.findings if f["rule"] in ("malformed", "unknown-field")]
+        self.assertEqual(bad_notes, [], bad_notes)
+
+        # Malformed optional fields (including list/dict in enums — Audit 73 M1 & m4) produce NOTE only, never crash/BLOCK
+        rep_bad = check_meta({
+            "credit": "handle", "credit_name": "hydro-bot",
+            "version": "1.0", "version_notes": 123,
+            "human_verification": ["human-audited"],
+            "contributors": [{}, {"name": 42, "github": 99}],
+            "responds_to": [{}, {"id": "BAD-ID", "relation": {"bad": 1}, "version": "1.0", "note": 7}],
+            "ai_assistance": {"builder_models": [42]},
+        })
+        self.assertFalse(rep_bad.blocked, rep_bad.text())
+        self.assertGreaterEqual(len([f for f in rep_bad.findings if f["rule"] == "malformed"]), 10)
+
+        # curated_by with anonymous credit blocks under anonymity
+        rep_anon = check_meta({"credit": "anonymous", "curated_by": "Real Name"})
+        self.assertIn("anonymity", {f["rule"] for f in rep_anon.findings if f["level"] == "BLOCK"})
+
+        # Private/credential, plain relative, and scheme-less links in contributors[].url all block (Audit 73 B1)
+        for bad_url, expected_rule in (
+            ("https://github.com/org/repo?token=secret123", "private-data"),
+            ("notes/helper.md", "software-link"),
+            ("github.com/org/repo", "software-link"),
+        ):
+            rep_priv = check_meta({
+                "credit": "named", "authors": [{"name": "Jane"}],
+                "contributors": [{"name": "X", "url": bad_url}],
+            })
+            self.assertIn(expected_rule, {f["rule"] for f in rep_priv.findings if f["level"] == "BLOCK"}, bad_url)
+
+        # Omitted contributors[].url passes cleanly, and submit.open_pr preview shows contributors (Audit 73 m1)
+        rep_nourl = check_meta({
+            "credit": "named", "authors": [{"name": "Jane"}],
+            "contributors": [{"name": "Upstream Helper", "github": "helper"}],
+        })
+        self.assertFalse(rep_nourl.blocked, rep_nourl.text())
+        preview = io.StringIO()
+        with contextlib.redirect_stdout(preview):
+            rc = submit.open_pr(folder, yes=False)
+        self.assertEqual(rc, 0)
+        self.assertIn("Contrib Upstream Helper @helper", preview.getvalue())
+
+    def test_publications_json_versions_are_vN(self):
+        with open(os.path.join(REPO, "publishing", "publications.json"), encoding="utf-8") as fh:
+            pubs = json.load(fh)["publications"]
+        self.assertGreaterEqual(len(pubs), 13)
+        for p in pubs:
+            self.assertRegex(str(p.get("version") or ""), r"^v[1-9][0-9]*$", p.get("slug"))
 
     def test_reused_scripts_are_unchanged(self):
         base = os.path.join(REPO, "tools", "vendor")

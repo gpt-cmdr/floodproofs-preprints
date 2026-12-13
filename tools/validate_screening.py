@@ -18,6 +18,7 @@ Exit code 0 iff every file is valid. Nothing in a record is ever executed.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import glob
 import json
 import os
@@ -27,8 +28,39 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA_PATH = os.path.join(REPO, "publishing", "schemas", "screening.schema.json")
 COMMIT_RE = re.compile(r"[0-9a-f]{40}\Z")
-NAME_RE = re.compile(r"[1-9][0-9]{0,2}-[a-z0-9][a-z0-9._-]{0,62}\.json\Z")
+NAME_RE = re.compile(r"(?:v[1-9][0-9]*-)?(?:rereview-([0-9]{4}-[0-9]{2}-[0-9]{2})-)?[1-9][0-9]{0,2}-[a-z0-9][a-z0-9._-]{0,62}\.json\Z")
+NAME_NOTE = "file name should be <round>-<family>.json, v<N>-<round>-<family>.json, rereview-YYYY-MM-DD-<round>-<family>.json, or v<N>-rereview-YYYY-MM-DD-<round>-<family>.json (e.g. 1-claude.json)"
 MAX_BYTES = 512 * 1024
+
+
+def valid_calendar_date(value: str) -> bool:
+    try:
+        dt.date.fromisoformat(value)
+        return True
+    except ValueError:
+        return False
+
+
+def valid_screened_at(value: str) -> bool:
+    if len(value) == 10:
+        return valid_calendar_date(value)
+    if len(value) == 20 and value.endswith("Z"):
+        try:
+            dt.datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+            return True
+        except ValueError:
+            return False
+    return False
+
+
+def name_ok(filename: str) -> bool:
+    m = NAME_RE.match(filename)
+    if not m:
+        return False
+    date_part = m.group(1)
+    if date_part and not valid_calendar_date(date_part):
+        return False
+    return True
 
 
 def load_schema(path: str = SCHEMA_PATH) -> dict:
@@ -108,6 +140,10 @@ def validate_record(record, schema: dict | None = None) -> list[str]:
     if isinstance(commit, str) and not COMMIT_RE.match(commit):
         if not any(e.startswith("commit:") for e in errors):
             errors.append("commit: must be a full 40-character lower-case hex commit")
+    screened_at = record.get("screened_at")
+    if isinstance(screened_at, str) and not any(e.startswith("screened_at:") for e in errors):
+        if not valid_screened_at(screened_at):
+            errors.append("screened_at: must be a valid calendar YYYY-MM-DD date or UTC YYYY-MM-DDTHH:MM:SSZ timestamp")
     findings = record.get("findings") if isinstance(record.get("findings"), list) else []
     blockers = [f for f in findings if isinstance(f, dict) and f.get("severity") == "BLOCKER"]
     decision = record.get("decision")
@@ -126,8 +162,8 @@ def validate_record(record, schema: dict | None = None) -> list[str]:
 def validate_file(path: str, schema: dict | None = None) -> tuple[list[str], list[str]]:
     """(errors, notes) for one file."""
     notes = []
-    if not NAME_RE.match(os.path.basename(path)):
-        notes.append("file name should be <round>-<family>.json, e.g. 1-claude.json")
+    if not name_ok(os.path.basename(path)):
+        notes.append(NAME_NOTE)
     try:
         if os.path.getsize(path) > MAX_BYTES:
             return ["file is larger than %d bytes" % MAX_BYTES], notes

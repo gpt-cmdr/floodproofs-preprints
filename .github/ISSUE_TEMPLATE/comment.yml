@@ -1,0 +1,34 @@
+name: Comment or suggest a revision on a post
+description: Editorial comment, question, revision suggestion, or request for a model-vintage re-review.
+title: "[comment] "
+labels: ["comment"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public. For factual errors or maintainer replies, you can also use **Report a problem with a post**. For private data or security issues, use **Security -> Report a vulnerability** instead.
+  - type: input
+    id: post
+    attributes:
+      label: Which post and version?
+      placeholder: FL-2026-0010 v1, or a link
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of input
+      options:
+        - Editorial comment or question
+        - Suggest a revision (typo, clarity, citation, limit)
+        - Request a model-vintage re-review with newer models
+        - Plan to refute, replicate, extend, or add a Lean proof
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Comment or suggestion
+      description: Point to a section, equation, table, or claim when possible. Authors may incorporate accepted suggestions in a v2 update and credit you under contributors.
+    validations:
+      required: true

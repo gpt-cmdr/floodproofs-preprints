@@ -4,7 +4,7 @@
     {
       "id": "FL-2026-0001",
       "slug": "floodlean-flagship",
-      "version": "1.0",
+      "version": "v1",
       "type": "preprint",
       "title": "FloodLean: Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science",
       "url": "https://floodproofs.com/papers/floodlean-flagship.html",
@@ -21,7 +21,7 @@
     {
       "id": "FL-2026-0002",
       "slug": "chord-newton-reuse-does-not-pay",
-      "version": "1.0",
+      "version": "v1",
       "type": "refutation",
       "title": "Reusing a Cholesky factor inside the inner Newton loop does not pay in a 2D diffusion-wave solver",
       "url": "https://floodproofs.com/papers/chord-newton-reuse-does-not-pay.html",
@@ -39,7 +39,7 @@
     {
       "id": "FL-2026-0003",
       "slug": "ras-commander-fast-hdf",
-      "version": "1.0",
+      "version": "v1",
       "type": "software",
       "title": "ras-commander-fast-hdf: a native Rust reader for HEC-RAS HDF files",
       "url": "https://floodproofs.com/papers/ras-commander-fast-hdf.html",
@@ -57,7 +57,7 @@
     {
       "id": "FL-2026-0004",
       "slug": "ras-commander-fast-dss",
-      "version": "1.0",
+      "version": "v1",
       "type": "software",
       "title": "ras-commander-fast-dss: a native Rust HEC-DSS engine and gridded-data importer",
       "url": "https://floodproofs.com/papers/ras-commander-fast-dss.html",
@@ -75,7 +75,7 @@
     {
       "id": "FL-2026-0005",
       "slug": "ras-commander-fast-map",
-      "version": "1.0",
+      "version": "v1",
       "type": "software",
       "title": "ras-commander-fast-map: native Rust 2D flood inundation mapping from computed HEC-RAS results",
       "url": "https://floodproofs.com/papers/ras-commander-fast-map.html",
@@ -93,7 +93,7 @@
     {
       "id": "FL-2026-0006",
       "slug": "ras-commander",
-      "version": "1.0",
+      "version": "v1",
       "type": "software",
       "title": "RAS Commander: an open-source Python library for HEC-RAS automation and HDF results access",
       "url": "https://floodproofs.com/papers/ras-commander.html",
@@ -111,7 +111,7 @@
     {
       "id": "FL-2026-0007",
       "slug": "hms-commander",
-      "version": "1.0",
+      "version": "v1",
       "type": "software",
       "title": "HMS Commander: an open-source Python library for HEC-HMS automation",
       "url": "https://floodproofs.com/papers/hms-commander.html",
@@ -129,7 +129,7 @@
     {
       "id": "FL-2026-0008",
       "slug": "taudem-fast",
-      "version": "1.0",
+      "version": "v1",
       "type": "software",
       "title": "TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis",
       "url": "https://floodproofs.com/papers/taudem-fast.html",
@@ -147,7 +147,7 @@
     {
       "id": "FL-2026-0009",
       "slug": "taudem-fast-dinfdistdown-hand-parity",
-      "version": "1.0",
+      "version": "v1",
       "type": "preprint",
       "title": "A Rust port of TauDEM's D-infinity distance down (HAND) matches C++ TauDEM 5.5.0 bit for bit in 216 of 216 comparisons",
       "url": "https://floodproofs.com/papers/taudem-fast-dinfdistdown-hand-parity.html",
@@ -165,7 +165,7 @@
     {
       "id": "FL-2026-0010",
       "slug": "fast-dss-pure-rust-hec-dss-vortex",
-      "version": "1.0",
+      "version": "v1",
       "type": "preprint",
       "title": "Zero-JVM, Zero-C Bidirectional HEC-DSS (v6/v7) Storage and Hydrometeorological Grid Processing in Rust: Crash-Ordered Transactions, #![forbid(unsafe_code)] Core Crates, and Hazard-Refusing Defaults",
       "url": "https://floodproofs.com/papers/fast-dss-pure-rust-hec-dss-vortex.html",
@@ -183,7 +183,7 @@
     {
       "id": "FL-2026-0011",
       "slug": "fast-map-0ulp-inundation-mapping",
-      "version": "1.0",
+      "version": "v1",
       "type": "preprint",
       "title": "Bit-exact first, then fast: open-source rasterization of 2D flood-model results on CPU and portable GPU, and what reproduction revealed about sloping water-surface interpolation",
       "url": "https://floodproofs.com/papers/fast-map-0ulp-inundation-mapping.html",
@@ -201,7 +201,7 @@
     {
       "id": "FL-2026-0012",
       "slug": "gpu-semi-implicit-2d-diffusion-wave",
-      "version": "1.0",
+      "version": "v1",
       "type": "preprint",
       "title": "Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics on GPUs: Unscaled Aggregation AMG, Two-Tier Casulli Matrix Reuse, and Formally Checked Exact-Arithmetic Model Properties",
       "url": "https://floodproofs.com/papers/gpu-semi-implicit-2d-diffusion-wave.html",
@@ -219,7 +219,7 @@
     {
       "id": "FL-2026-0013",
       "slug": "fast-hdf-exact-or-refuse",
-      "version": "1.0",
+      "version": "v1",
       "type": "preprint",
       "title": "Exact or Refuse: A Memory-Safe Rust Engine and a DOI-Archived Conformance Corpus for HEC-RAS HDF5 Results, Mesh Topology and Compound Flood-Mechanism Attribution",
       "url": "https://floodproofs.com/papers/fast-hdf-exact-or-refuse.html",

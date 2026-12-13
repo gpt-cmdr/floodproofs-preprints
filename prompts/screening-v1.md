@@ -16,17 +16,21 @@ Work in this order:
 4. For Lean, read the statements, not the names. Say in plain words what each main theorem proves. Check that the hypotheses can be true together, and that the write-up claims no more than that.
 5. Look for invented references, logs or values.
 6. For software (`"type": "software"`, or when `"type"` is omitted, null, or blank and `software.repository_url` is supplied), apply the four open-source checks in the screening rules. Read the repository at the pinned commit or tag if one is given. Compare the description with the repository, confirm that every speed, accuracy or parity claim has a reproducible test or benchmark or is marked unverified, look for any claim of regulatory endorsement or a P.E. seal, and check that upstream and third-party code carries its license and credit. If no readable copy of the repository was attached, put it in `not_checked` AND emit a `BLOCKER` under rule `software-repository-unverified` (fix: attach a read-only copy of the public repository at the pinned commit or tag and re-screen) so the submission cannot receive `POST` without verifying the repository.
-7. Check each row under "What stops a post".
+7. Check each row under "What stops a post". If optional `human_verification` is provided, check that it does not overstate human review (never penalize omitted optional fields or `agent-generated-unreviewed`).
 
 Do not judge novelty, importance, style, credentials or AI use. Whether AI wrote the code, docs or tests of software is never a strike against posting. Missing optional information is never a fault. Do not guess who the author is.
 
-Return only this JSON:
+Return only this JSON (`model_id`, `screened_at`, `submission_version`, and `review_kind` are optional — include them when known so readers see the exact model vintage and review context):
 
 ```json
 {
   "schema": "floodlean-screening/1",
   "commit": "<40-hex commit you were given>",
   "model_family": "<your model family>",
+  "model_id": "<optional exact model name/version>",
+  "screened_at": "<optional YYYY-MM-DD or UTC timestamp>",
+  "submission_version": "<optional v1, v2, ...>",
+  "review_kind": "initial | revision | version-update | re-review",
   "decision": "POST | FIX | DECLINE",
   "on_topic": true,
   "claims": [

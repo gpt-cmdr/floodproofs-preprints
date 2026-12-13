@@ -215,6 +215,32 @@ class CheckSubmissionAcceptsScreening(unittest.TestCase):
         self.assertTrue(any(f["rule"] == "malformed" for f in notes))
         self.assertTrue(any(f["rule"] == "screening-record" and "file name" in f["message"] for f in notes))
 
+    def test_optional_model_vintage_version_and_rereview_fields(self):
+        enriched = rec(
+            model_id="claude-sonnet-5-5",
+            screened_at="2026-12-13",
+            submission_version="v2",
+            review_kind="re-review",
+        )
+        self.assertEqual(vs.validate_record(enriched), [])
+        self.assertEqual(vs.validate_record(rec(screened_at="2026-12-13T15:00:00Z", review_kind="version-update")), [])
+        # Invalid optional values fail validation (including impossible calendar dates/times)
+        self.assertTrue(vs.validate_record(rec(model_id="   ")))
+        self.assertTrue(vs.validate_record(rec(screened_at="12/13/2026")))
+        self.assertTrue(vs.validate_record(rec(screened_at="2026-02-30")))
+        self.assertTrue(vs.validate_record(rec(screened_at="2026-12-13T25:00:00Z")))
+        self.assertTrue(vs.validate_record(rec(submission_version="2.0")))
+        self.assertTrue(vs.validate_record(rec(review_kind="unknown")))
+        # Versioned and re-review filenames produce zero filename notes
+        for fname in ("v2-1-claude.json", "rereview-2027-06-01-1-gpt.json", "v2-rereview-2027-06-01-2-gemini.json"):
+            files = {"manuscript.md": GOOD_MD, f"screening/{fname}": enriched}
+            self.assertEqual(self.findings(files, "BLOCK"), [], fname)
+            self.assertEqual([f for f in self.findings(files, "NOTE") if f["rule"] == "screening-record"], [], fname)
+        # Impossible calendar date in re-review filename produces a NOTE (never BLOCK)
+        bad_date_files = {"manuscript.md": GOOD_MD, "screening/rereview-2026-02-30-1-claude.json": enriched}
+        self.assertEqual(self.findings(bad_date_files, "BLOCK"), [])
+        self.assertTrue(any(f["rule"] == "screening-record" for f in self.findings(bad_date_files, "NOTE")))
+
 
 if __name__ == "__main__":
     unittest.main()
