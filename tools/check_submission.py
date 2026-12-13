@@ -328,7 +328,7 @@ def screening_notes(texts: dict, rep: Report) -> None:
     for rel in records:
         if not module.name_ok(os.path.basename(rel)):
             rep.note("screening-record", rel, "Screening record " + module.NAME_NOTE + ".",
-                     fix="Use <round>-<family>.json (initial/revision), v<N>-<round>-<family>.json (version update), or rereview-YYYY-MM-DD-<round>-<family>.json (re-review).")
+                     fix="Use <round>-<family>.json (initial/revision), v<N>-<round>-<family>.json (version update), rereview-YYYY-MM-DD-<round>-<family>.json (re-review), or v<N>-rereview-YYYY-MM-DD-<round>-<family>.json (versioned re-review).")
         try:
             errors = module.validate_record(json.loads(texts[rel]), schema)
         except (ValueError, RecursionError):
@@ -462,11 +462,15 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
         rep.block("anonymity", where, "Author details are present, but credit is anonymous or blank.",
                   fix='Set "credit" to "named" or "handle", or remove the authors.')
     curated_by = meta.get("curated_by")
+    has_named_credit = (
+        (meta.get("credit") == "named" and any(isinstance(a.get("name"), str) and a["name"].strip() for a in authors))
+        or (meta.get("credit") == "handle" and isinstance(meta.get("credit_name"), str) and bool(meta["credit_name"].strip()))
+    )
     if curated_by is not None and not isinstance(curated_by, str):
         rep.note("malformed", where, "curated_by must be text; ignored.")
-    elif isinstance(curated_by, str) and curated_by.strip() and meta.get("credit") not in ("named", "handle"):
-        rep.block("anonymity", where, "curated_by is present, but credit is anonymous or blank.",
-                  fix='Set "credit" to "named" or "handle", or remove curated_by.')
+    elif isinstance(curated_by, str) and curated_by.strip() and not has_named_credit:
+        rep.block("anonymity", where, "curated_by is present, but no named author or handle is set.",
+                  fix='Set "credit" to "named" (with authors) or "handle" (with credit_name), or remove curated_by.')
     def check_meta_link(label: str, value) -> None:
         if not isinstance(value, str) or not value.strip():
             return

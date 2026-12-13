@@ -29,7 +29,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA_PATH = os.path.join(REPO, "publishing", "schemas", "screening.schema.json")
 COMMIT_RE = re.compile(r"[0-9a-f]{40}\Z")
 NAME_RE = re.compile(r"(?:v[1-9][0-9]*-)?(?:rereview-([0-9]{4}-[0-9]{2}-[0-9]{2})-)?[1-9][0-9]{0,2}-[a-z0-9][a-z0-9._-]{0,62}\.json\Z")
-NAME_NOTE = "file name should be <round>-<family>.json, v<N>-<round>-<family>.json, or rereview-YYYY-MM-DD-<round>-<family>.json (e.g. 1-claude.json)"
+NAME_NOTE = "file name should be <round>-<family>.json, v<N>-<round>-<family>.json, rereview-YYYY-MM-DD-<round>-<family>.json, or v<N>-rereview-YYYY-MM-DD-<round>-<family>.json (e.g. 1-claude.json)"
 MAX_BYTES = 512 * 1024
 
 

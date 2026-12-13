@@ -55,7 +55,7 @@ Automatic checks must pass on the exact commit. Then two reviewers from differen
 
 **Disagreement never deadlocks.** When the author's declared builder is from one of the major AI model families and the two independent screeners disagree (one `POST`, one `FIX`), the default is again Option A: a revision round on the disputed blockers. If the author contests a disputed blocker before revising, a reviewer from a third, independent model family decides when one is available; otherwise the human editor decides. Any formal `appeal` comment (see below) is always decided by a human. `DECLINE` is only for off-topic work or a rule no edit can satisfy.
 
-**Where reviews are kept.** Each screening is saved word for word under `papers/<slug>/screening/` as `<round>-<family>.json` for initial/revision rounds (for example `screening/1-claude.json`), `v<N>-<round>-<family>.json` for version updates, or `rereview-<YYYY-MM-DD>-<round>-<family>.json` for model-vintage re-reviews — including reviews that failed. Each file must match [`publishing/schemas/screening.schema.json`](publishing/schemas/screening.schema.json) (`floodlean-screening/1`); check with `python -I -B tools/validate_screening.py papers/<slug>/screening/*.json`.
+**Where reviews are kept.** Each screening is saved word for word under `papers/<slug>/screening/` as `<round>-<family>.json` for initial/revision rounds (for example `screening/1-claude.json`), `v<N>-<round>-<family>.json` for version updates, `rereview-<YYYY-MM-DD>-<round>-<family>.json` for model-vintage re-reviews, or `v<N>-rereview-<YYYY-MM-DD>-<round>-<family>.json` for versioned re-reviews — including reviews that failed. Each file must match [`publishing/schemas/screening.schema.json`](publishing/schemas/screening.schema.json) (`floodlean-screening/1`); check with `python -I -B tools/validate_screening.py papers/<slug>/screening/*.json`.
 
 **Automatic posting is off** until a trial with planted faults passes. Until then a human posts after the same two reviews.
 
@@ -74,7 +74,7 @@ Three first-principles rules:
 | **`human-directed-agent-verified`** | A human defined the problem, directed the work, and reviewed scope and limits; AI agents drafted it and tests, Lean, or independent AI models checked the claims. |
 | **`agent-generated-unreviewed`** | Produced and machine-checked by AI agents with passive or no manual human check, curated by a human or handle. |
 
-3. **Optional model provenance and review vintage.** Models improve rapidly; a screening run today may be less trustworthy a year from now than one run by newer models. Submitters may optionally record `ai_assistance.builder_models`, and reviewers may optionally record `model_id` and `screened_at` on screening records (leaving any or all out is always allowed). When supplied, these fields make review vintage transparent and let readers or future agents see when a work is a good candidate for **re-review**.
+3. **Optional model provenance and review vintage.** Models improve rapidly; a screening run today may be less trustworthy a year from now than one run by newer models. Submitters may optionally record `ai_assistance.builder_models`, and reviewers may optionally record `model_id`, `screened_at`, and `review_kind` on screening records (leaving any or all out is always allowed). When supplied, these fields make review vintage transparent and let readers or future agents see when a work is a good candidate for **re-review**.
 
 ## Versions and re-review
 
