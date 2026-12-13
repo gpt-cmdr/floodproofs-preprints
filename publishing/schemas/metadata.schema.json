@@ -129,12 +129,17 @@
     },
     "contributors": {
       "type": "array",
-      "description": "Optional non-author credit for people who supplied upstream code, test fixtures, bug reports, or problem statements without endorsing or manually auditing the submission. Public upstream attribution does not imply co-authorship.",
+      "description": "Optional non-author credit for people who supplied upstream code, test fixtures, bug reports, or problem statements without endorsing or manually auditing the submission. Public upstream attribution does not imply co-authorship. Anonymous submitters should use this only for public upstream attribution and omit their own identifying details.",
       "items": {
         "type": "object",
+        "required": [
+          "name"
+        ],
         "properties": {
           "name": {
             "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
             "description": "Name or handle."
           },
           "github": {
@@ -367,6 +372,10 @@
       "description": "Optional typed links to FloodProofs posts this submission refutes, replicates, extends, formalizes, or comments on. Enables bi-directional cross-links on floodproofs.com.",
       "items": {
         "type": "object",
+        "required": [
+          "id",
+          "relation"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -442,7 +451,9 @@
         "builder_models": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "description": "Optional exact model names or versions that built or drafted the work (e.g. claude-sonnet-5-5, gpt-6.2-sol, gemini-4-carbon), so readers can judge model vintage and decide when to re-review."
         }

@@ -174,13 +174,24 @@ def run(cmd: list[str], cwd: str | None = None, env: dict | None = None, quiet: 
 
 
 def make_commit(clone: str, folder: str, slug: str, meta: dict) -> None:
-    """Copy the checked files in and make one commit that carries only the chosen credit."""
+    """Copy the checked files in and make one commit that carries only the chosen credit.
+    Preserves existing Review Panel folders (screening/, reviews/, replies/) on updates."""
     target = os.path.join(clone, "papers", slug)
-    shutil.rmtree(target, ignore_errors=True)
+    if os.path.isdir(target):
+        for name in os.listdir(target):
+            if name in cs.PANEL_FOLDERS:
+                continue
+            p = os.path.join(target, name)
+            if os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p, ignore_errors=True)
+            else:
+                os.unlink(p)
     for rel, is_link in cs.walk(folder):
         if is_link or "__pycache__" in rel.split("/"):
             continue
         dest = os.path.join(target, rel)
+        if rel.split("/")[0] in cs.PANEL_FOLDERS and os.path.exists(dest):
+            continue
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         shutil.copyfile(os.path.join(folder, rel), dest)
     who = credit_line(meta)
@@ -207,6 +218,16 @@ def open_pr(folder: str, yes: bool) -> int:
     print("\nThis is what becomes public:")
     print("  Title   " + title_of(meta, slug))
     print("  Credit  " + credit_line(meta))
+    contributors = meta.get("contributors")
+    if isinstance(contributors, list):
+        for c in contributors:
+            if isinstance(c, dict) and c.get("name"):
+                parts = [str(c["name"]).strip()]
+                if c.get("github"):
+                    parts.append("@" + str(c["github"]).strip().lstrip("@"))
+                if c.get("url"):
+                    parts.append(str(c["url"]).strip())
+                print("  Contrib " + " ".join(p for p in parts if p))
     if cs.software_repository(meta):
         print("  Repo    " + cs.software_repository(meta))
     for rel, _ in cs.walk(folder):

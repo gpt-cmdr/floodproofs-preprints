@@ -326,9 +326,9 @@ def screening_notes(texts: dict, rep: Report) -> None:
     spec.loader.exec_module(module)
     schema = module.load_schema()
     for rel in records:
-        if not module.NAME_RE.match(os.path.basename(rel)):
-            rep.note("screening-record", rel, "Screening record file name should follow <round>-<family>.json (e.g. 1-claude.json).",
-                     fix="Rename to <round>-<family>.json if this is a new screening record.")
+        if not module.name_ok(os.path.basename(rel)):
+            rep.note("screening-record", rel, "Screening record " + module.NAME_NOTE + ".",
+                     fix="Use <round>-<family>.json (initial/revision), v<N>-<round>-<family>.json (version update), or rereview-YYYY-MM-DD-<round>-<family>.json (re-review).")
         try:
             errors = module.validate_record(json.loads(texts[rel]), schema)
         except (ValueError, RecursionError):
@@ -426,7 +426,7 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
         return value
 
     def choice(key: str, allowed: set, value) -> None:
-        if value is not None and value not in allowed:
+        if value is not None and (not isinstance(value, str) or value not in allowed):
             rep.note("malformed", where, "%s should be one of %s; ignored." % (key, ", ".join(sorted(allowed))))
 
     for key in sorted(set(meta) - KNOWN_KEYS):
@@ -480,6 +480,16 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
                       "%s cannot be shown: %s." % (label, why),
                       fix="Use a public https:// address with no credentials or private host.")
 
+    def check_public_url(label: str, value) -> None:
+        if not isinstance(value, str) or not value.strip():
+            return
+        problem = link_problem(value.strip())
+        if problem:
+            kind, why = problem
+            rep.block("private-data" if kind == "private" else "software-link", where,
+                      "%s cannot be shown: %s." % (label, why),
+                      fix="Use a public https:// address with no credentials or private host.")
+
     for i, a in enumerate(authors, 1):
         check_meta_link("authors[%d].consent" % i, a.get("consent"))
 
@@ -492,9 +502,14 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
                 if not isinstance(c, dict):
                     rep.note("malformed", where, "contributors[%d] is not an object; ignored." % i)
                     continue
+                if not isinstance(c.get("name"), str) or not c["name"].strip():
+                    rep.note("malformed", where, "contributors[%d].name should be non-empty text; ignored." % i)
+                for field in ("github", "orcid", "contribution"):
+                    if c.get(field) is not None and not isinstance(c.get(field), str):
+                        rep.note("malformed", where, "contributors[%d].%s must be text; ignored." % (i, field))
                 if "url" in c and c["url"] not in (None, "") and not isinstance(c["url"], str):
                     rep.note("malformed", where, "contributors[%d].url must be a link; ignored." % i)
-                check_meta_link("contributors[%d].url" % i, c.get("url"))
+                check_public_url("contributors[%d].url" % i, c.get("url"))
 
     ai_assist = meta.get("ai_assistance")
     if isinstance(ai_assist, dict) and ai_assist.get("builder_models") is not None:
@@ -512,15 +527,18 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
                     rep.note("malformed", where, "responds_to[%d] is not an object; ignored." % i)
                     continue
                 tid = item.get("id")
-                if tid is not None and (not isinstance(tid, str) or not PUB_ID_RE.match(tid)):
+                if not isinstance(tid, str) or not PUB_ID_RE.match(tid):
                     rep.note("malformed", where, "responds_to[%d].id should look like FL-2026-0001; ignored." % i)
                 rel = item.get("relation")
-                if rel is not None and rel not in RESPONSE_RELATIONS:
+                if not isinstance(rel, str) or rel not in RESPONSE_RELATIONS:
                     rep.note("malformed", where, "responds_to[%d].relation should be one of %s; ignored."
                              % (i, ", ".join(sorted(RESPONSE_RELATIONS))))
                 tver = item.get("version")
                 if tver not in (None, "") and (not isinstance(tver, str) or not VERSION_RE.match(tver)):
                     rep.note("malformed", where, "responds_to[%d].version should look like v1, v2; ignored." % i)
+                for field in ("slug", "note"):
+                    if item.get(field) is not None and not isinstance(item.get(field), str):
+                        rep.note("malformed", where, "responds_to[%d].%s must be text; ignored." % (i, field))
 
     if meta.get("credit") == "named" and len(authors) > 1:
         for a in authors:
@@ -846,6 +864,13 @@ def check_pull_request(base: str) -> tuple[Report, list[str]]:
     if others:
         rep.block("scope", others[0], "A submission may only change its own folder (%d other file(s) changed)." % len(others),
                   fix="Move tool or policy changes to a separate pull request.")
+    ns_tokens = git("diff", "--name-status", "--no-renames", "-z", base + "...HEAD").split("\0")
+    for idx in range(0, len(ns_tokens) - 1, 2):
+        status_code, path = ns_tokens[idx], ns_tokens[idx + 1]
+        parts = path.split("/")
+        if len(parts) >= 4 and parts[0] == "papers" and parts[2] == "screening" and status_code[:1] in ("D", "M"):
+            rep.block("screening-history", path, "Prior screening records cannot be modified or deleted in an update.",
+                      fix="Restore the existing screening record from the base branch; save new screenings under new filenames.")
     blobs, total = set(), 0
     for line in git("rev-list", "--objects", base + "..HEAD").splitlines():
         sha, _, path = line.partition(" ")
