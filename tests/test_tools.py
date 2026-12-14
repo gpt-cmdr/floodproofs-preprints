@@ -55,6 +55,13 @@ class NothingElseIsRequired(Base):
     def test_bare_manuscript_passes(self):
         self.assertEqual(self.rules({"manuscript.md": GOOD}), set())
 
+    def test_blank_credit_is_a_reminder_not_a_block(self):
+        blank = {"manuscript.md": GOOD, "metadata.json": {"title": "Weir flow"}}
+        self.assertIn("credit-question", self.rules(blank, "NOTE"))
+        self.assertEqual(self.rules(blank), set())
+        chosen = {"manuscript.md": GOOD, "metadata.json": {"title": "Weir flow", "credit": "anonymous"}}
+        self.assertNotIn("credit-question", self.rules(chosen, "NOTE"))
+
     def test_bare_lean_file_passes(self):
         files = {"lean/Weir.lean": "theorem t : 1 + 1 = 2 := rfl\n"}
         self.assertEqual(self.rules(files), set())

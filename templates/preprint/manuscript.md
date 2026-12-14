@@ -2,7 +2,7 @@
 
 ## Abstract
 
-What you did, what you found, and the main limit.
+What you did, what you found, and the main limit. (Or delete this section and use `abstract` in `metadata.json`.)
 
 ## Method
 
