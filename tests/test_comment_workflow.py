@@ -616,7 +616,7 @@ class RenameTests(unittest.TestCase):
         self.assertIn('UPSTREAM = "gpt-cmdr/floodproofs-preprints"', read(sys_path))
         pubs = json.loads(read(os.path.join(REPO, "publishing", "publications.json")))
         self.assertEqual(pubs["schema"], "floodlean-publications/1")
-        self.assertEqual(pubs["publications"][0]["url"], "https://floodproofs.com/papers/floodlean-flagship.html")
+        self.assertEqual(pubs["publications"][0]["url"], "https://floodproofs.com/papers/floodproofs-flagship.html")
         for rel in ("README.md", "AGENTS.md", "CONTRIBUTING.md", "SCREENING.md", ".github/ISSUE_TEMPLATE/config.yml",
                     ".github/pull_request_template.md", "prompts/screening-v1.md", "LICENSE", "LICENSE-DOCS"):
             text = read(os.path.join(REPO, *rel.split("/")))

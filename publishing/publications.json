@@ -3,11 +3,11 @@
   "publications": [
     {
       "id": "FL-2026-0001",
-      "slug": "floodlean-flagship",
+      "slug": "floodproofs-flagship",
       "version": "v1",
       "type": "preprint",
-      "title": "FloodLean: Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science",
-      "url": "https://floodproofs.com/papers/floodlean-flagship.html",
+      "title": "FloodProofs: Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science",
+      "url": "https://floodproofs.com/papers/floodproofs-flagship.html",
       "source_repo": "gpt-cmdr/floodproofs",
       "source_commit": "c2efc35b68aacf9db3ef3f8f94f819794ea975cf",
       "posted": "2026-12-10",
