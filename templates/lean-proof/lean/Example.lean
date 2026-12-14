@@ -3,7 +3,8 @@
 
 Model: `S (t+1) = S t + I t - O t`, where `S` is stored volume, `I` inflow and `O` release, in whole volume units.
 
-Replace this file with your own proof. Importing Mathlib is fine.
+Replace this file with your own proof. Importing Mathlib is fine:
+put `import Mathlib` on the first line of the file, above this comment.
 -/
 
 namespace FloodLeanExample

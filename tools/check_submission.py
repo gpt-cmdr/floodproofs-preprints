@@ -458,6 +458,8 @@ def check_metadata(raw, slug: str, manuscript: str, texts: dict, pngs: dict, rep
                   fix="Remove that material, or link the consent.")
 
     authors = [a for a in meta.get("authors") or [] if isinstance(a, dict)] if isinstance(meta.get("authors"), list) else []
+    if meta.get("credit") in (None, ""):
+        rep.note("credit-question", where, "Credit is blank, so this will post as anonymous. Ask the author: name, handle or anonymous?")
     if meta.get("credit") not in ("named", "handle") and any(a.get("name") or a.get("orcid") or a.get("github") for a in authors):
         rep.block("anonymity", where, "Author details are present, but credit is anonymous or blank.",
                   fix='Set "credit" to "named" or "handle", or remove the authors.')
