@@ -58,7 +58,7 @@ Over all 15 logged runs, chord-Newton ran at 0.73× to 1.07× the speed of full 
 
 The largest difference in water surface was 3.6e-13 ft, and stored volume agreed to within 1e-14 of its value. Repeating a run five times gave identical water surfaces at every step.
 
-These are measurements, not a proved bound. Related work in Lean, [`two_iterate_root_distance_bound`](https://github.com/gpt-cmdr/floodlean/blob/main/domains/faer_direct_accel/FloodLeanFaerDirectAccel/Proof/ChordNewtonRootEquivalence.lean), shows that two answers passing the same residual test must be close **if** the residual grows at least in proportion to the error in water level. We have not shown that these runs meet that condition, so the theorem does not cover them. It also says nothing about cost, and cost is what failed.
+These are measurements, not a proved bound. Related work in Lean, [`two_iterate_root_distance_bound`](https://github.com/gpt-cmdr/floodproofs/blob/main/domains/faer_direct_accel/FloodLeanFaerDirectAccel/Proof/ChordNewtonRootEquivalence.lean), shows that two answers passing the same residual test must be close **if** the residual grows at least in proportion to the error in water level. We have not shown that these runs meet that condition, so the theorem does not cover them. It also says nothing about cost, and cost is what failed.
 
 ## Why we think it fails
 
