@@ -1,0 +1,175 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "swmm5-rtk-unit-hydrograph-sum",
+  "version": "v1",
+  "type": "lean-proof",
+  "title": "The RTK unit hydrograph in EPA SWMM 5.2.4 and OpenSWMM 6 does not always return R",
+  "abstract": "For one unit of excess rain, the RTK triangle in EPA SWMM 5.2.4 (rdii.c) returns R x S, where S = 1 + d^2/(tPeak*t2) - e^2/(tBase*t2), d is the peak's distance from the nearest rain-interval boundary and e is the part of the base past the last whole interval. S is exactly 1 when the rain interval divides both tPeak and tBase. A Lean 4 transcription of getUnitHydOrd and its convolution loop proves the closed form, the exact case, bounds, and that the sum-to-R conjecture is false. Thirteen decks run through stock 5.2.4 match the exact values to within 5e-7, from -69% to +11%, while routing continuity stays inside +/-0.54%. OpenSWMM 6.0.0-alpha.4 has an ordinate function proved equal to 5.2.4's and writes byte-identical RDII files on all 13 decks.",
+  "plain_summary": "SWMM samples the RTK triangle at the middle of each rain interval and drops the last partial interval, so the RDII volume equals R times the rain only when the interval divides the triangle's peak and base times. Otherwise it is off, by up to tens of percent on short limbs, and the continuity error does not show it.",
+  "does_not_show": "Nothing about floating-point arithmetic beyond 13 measured decks; nothing about monthly hydrograph sets, initial abstraction or storms longer than one rain interval as theorems; no real models and no observed flow. This is a volume-bookkeeping result, not a calibration or accuracy result.",
+  "credit": "named",
+  "credit_name": null,
+  "authors": [
+    {
+      "name": "Robert Dickinson",
+      "orcid": null,
+      "affiliation": null,
+      "github": "dickinsonre"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "OpenSWMM Engine, developed by HydroCouple",
+      "url": "https://github.com/HydroCouple"
+    }
+  ],
+  "human_verification": "human-directed-agent-verified",
+  "conflicts": null,
+  "topics": [
+    "rdii",
+    "rtk-unit-hydrograph",
+    "swmm5",
+    "openswmm-6",
+    "volume-conservation"
+  ],
+  "engines": [
+    {
+      "name": "EPA SWMM",
+      "version": "5.2.4",
+      "commit": "7952ca8",
+      "maintainer_contact": "https://github.com/USEPA/Stormwater-Management-Model"
+    },
+    {
+      "name": "OpenSWMM Engine, developed by HydroCouple",
+      "version": "6.0.0-alpha.4 (swmm6_rel)",
+      "commit": "03becde",
+      "maintainer_contact": "https://github.com/HydroCouple"
+    }
+  ],
+  "lean": {
+    "answer": "attached",
+    "reason": null,
+    "suggested_first_theorem": null,
+    "main_theorems": [
+      {
+        "name": "SwmmRdii.uhSum_closed",
+        "says": "The mid-point ordinates of the unit RTK triangle add up to 1 + d^2/(t1*t2) - e^2/(tB*t2) for every rational peak time, base time and interval.",
+        "models": "rdii.c getUnitHydOrd and the while (p < pMax) convolution loop, one rain interval, r = 1",
+        "assumes": "Exact rationals, 0 < t1 < tB, h > 0"
+      },
+      {
+        "name": "SwmmRdii.engine_exact_of_dvd",
+        "says": "When the rain interval divides tPeak and tBase in whole seconds, the engine's sum is exactly 1.",
+        "models": "rdii.c with integer seconds and n = tBase / interval + 1",
+        "assumes": "Integer seconds, single hydrograph set"
+      },
+      {
+        "name": "SwmmRdii.not_always_one",
+        "says": "The claim that the ordinates sum to 1 (return R) for any T, K and time step is false.",
+        "models": "rdii.c ordinate sum",
+        "assumes": "Exact rationals"
+      },
+      {
+        "name": "SwmmRdii.engine_bounds",
+        "says": "1 - h^2/(tBase*t2) < S <= 1 + (h/2)^2/(tPeak*t2).",
+        "models": "rdii.c ordinate sum in integer seconds",
+        "assumes": "Integer seconds, single hydrograph set"
+      },
+      {
+        "name": "SwmmRdii.uhOrd6_eq",
+        "says": "OpenSWMM 6's uhOrdinate equals EPA SWMM 5.2.4's getUnitHydOrd at every t.",
+        "models": "RDII.cpp uhOrdinate vs rdii.c getUnitHydOrd",
+        "assumes": "tPeak > 0 and tBase > 0"
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "quote": "For one unit of excess rain, the RTK triangle in EPA SWMM 5.2.4 (`rdii.c`) returns `R × S`, not `R`, with",
+      "evidence": [
+        "lean/SwmmRdii/Sum.lean",
+        "lean/SwmmRdii/Engine.lean",
+        "code/model.py"
+      ],
+      "does_not_show": "Proved over exact rationals; engine doubles are measured, not proved."
+    },
+    {
+      "id": "C02",
+      "quote": "S is exactly 1 when the rain interval divides both `tPeak` and `tBase`.",
+      "evidence": [
+        "lean/SwmmRdii/Sum.lean",
+        "lean/SwmmRdii/Engine.lean"
+      ],
+      "does_not_show": "Alignment is sufficient, not necessary (exact_iff gives the exact condition)."
+    },
+    {
+      "id": "C03",
+      "quote": "Otherwise the RDII volume is over- or under-counted, from −69% to +11% on the test decks below.",
+      "evidence": [
+        "data/results.json",
+        "code/run_check.py",
+        "code/gen_decks.py",
+        "lean/SwmmRdii/Examples.lean"
+      ],
+      "does_not_show": "13 synthetic decks, not real models."
+    },
+    {
+      "id": "C04",
+      "quote": "OpenSWMM 6.0.0-alpha.4 does the same thing: its ordinate function is proved equal to 5.2.4's, and it writes byte-identical RDII files on all 13 decks.",
+      "evidence": [
+        "lean/SwmmRdii/V6.lean",
+        "data/results_v6.json"
+      ],
+      "does_not_show": "One swmm6_rel commit (03becde), built with GeoPackage, HDF5, 2D and GPU off."
+    },
+    {
+      "id": "C05",
+      "quote": "The routing continuity error stays inside ±0.54% on every deck, so it does not show the miscount.",
+      "evidence": [
+        "data/results.json"
+      ],
+      "does_not_show": "Measured on 13 decks only."
+    },
+    {
+      "id": "C06",
+      "quote": "On a grid of 6,496 single-hydrograph inputs (not real models), a 1-hour wet step put 310 of them more than 5% off.",
+      "evidence": [
+        "code/census.py",
+        "data/census.json"
+      ],
+      "does_not_show": "A parameter grid, not a census of real [HYDROGRAPHS] sections."
+    }
+  ],
+  "rerun": "python tools/submit.py lean papers/swmm5-rtk-unit-hydrograph-sum",
+  "self_check": {
+    "checked": [
+      "All 49 theorems in the submitted files compile under leanprover/lean4:v4.36.0 with tools/submit.py lean and pass the kernel re-check; axioms are propext, Classical.choice, Quot.sound only (checked by Claude in the submitting session, 2026-12-14).",
+      "The Lean files were written for Lean 4.24.0 and needed no changes for 4.36.0.",
+      "Every number in manuscript.md comes from the author's repository README (dickinsonre/swmm5-xsect-lean, rdii/) or from data/results.json, data/results_v6.json and data/census.json."
+    ],
+    "unsure": [
+      "The engine runs were not repeated in the submitting session; the results files are the ones from 2026-12-08.",
+      "The 1 + 4e-7 offset between engine and exact values was not traced."
+    ],
+    "read_by_author": null
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": true,
+    "statement": "Claude (Anthropic) read rdii.c and RDII.cpp, wrote the Lean definitions and proofs, the Python transcription, the test decks and the runner, built and ran both engines, and drafted the manuscript. The Lean kernel checked every theorem. Bob Dickinson chose the question and directed the OpenSWMM 6 check.",
+    "builder_families": [
+      "anthropic-claude"
+    ],
+    "builder_models": [
+      "claude-fable-5-2",
+      "claude-opus-5-5"
+    ]
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}
