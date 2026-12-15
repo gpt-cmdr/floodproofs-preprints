@@ -11,7 +11,7 @@ CASES = {   # name: (T hours, K, wet step "h:mm:ss", note)
  "D_over_1h_K2":  (1.5,     2.0,    "1:00:00", "tPeak 5400, tBase 16200, interval 3600"),
  "E_under_1h":    (1.0,     1.9,    "1:00:00", "tPeak 3600, tBase 10440, interval 3600"),
  "F_under_worst": (0.65834, 0.5064, "0:20:00", "tPeak 2370, tBase 3570, interval 1200"),
- "G_typical":     (1.2,     2.0,    "0:05:00", "tPeak 4320, tBase 12960, interval 300"),
+ "G_typical":     (1.2,     2.0,    "0:05:00", "tPeak 4320, tBase (long)(12959.99..) = 12959, interval 300"),
  "H_trunc":       (0.15,    2.0,    "0:03:00", "tPeak 540, tBase (long)(1619.99..) = 1619, interval 180"),
  "I_K0":          (0.15,    0.0,    "0:05:00", "K = 0: tPeak = tBase = 540, interval 300"),
  "J_sub_divides": (0.5,     2.0,    "1:00:00", "interval 1800 < wet step 3600, divides it"),

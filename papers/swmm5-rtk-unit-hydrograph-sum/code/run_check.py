@@ -57,6 +57,8 @@ for name, (T, K, wet, note) in CASES.items():
         if METHOD == "CONSERVING" and tB >= t1 > 0:
             exact = F(1)
         echo = re.search(r"RDII UH Method \.+ (\w+)", rpt)
+        # rpt_method_echo was added after the 2026-12-08 runs; data/results.json and
+        # data/results_v6.json were written before it and do not carry this field.
         row["rpt_method_echo"] = echo.group(1) if echo else None
         row.update(tPeak=t1, tBase=tB, interval=h, engine_S=vol / (R * RAINVOL),
                    exact_S=(float(exact) if exact is not None else None),

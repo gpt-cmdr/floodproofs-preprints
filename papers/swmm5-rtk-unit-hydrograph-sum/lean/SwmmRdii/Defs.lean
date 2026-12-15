@@ -1,3 +1,8 @@
+-- Copyright 2026 Robert Dickinson. MIT licence (this file's Lean code and proofs).
+-- The C excerpts quoted in comments below, and the logic `uhOrd` and `uhSum` transcribe, come from
+-- EPA SWMM 5.2.4 `rdii.c` (US Environmental Protection Agency), which is in the public domain
+-- under 17 USC 105: https://github.com/USEPA/Stormwater-Management-Model . The USEPA does not
+-- endorse this work.
 /-!
 # RTK unit hydrograph of EPA SWMM 5.2.4 (`rdii.c`), transcribed over exact rationals
 

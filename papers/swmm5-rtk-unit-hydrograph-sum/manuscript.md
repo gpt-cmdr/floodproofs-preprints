@@ -2,13 +2,17 @@
 
 ## The finding
 
-For one unit of excess rain, the RTK triangle in EPA SWMM 5.2.4 (`rdii.c`) returns `R × S`, not `R`, with
+For one unit of excess rain held for one rain interval, the RTK triangle in EPA SWMM 5.2.4 (`rdii.c`) returns `R × S`, not `R`, with
 
     S = 1 + d² / (tPeak · t2) − e² / (tBase · t2)        t2 = tBase − tPeak
 
 where `d` is the distance from the peak to the nearest rain-interval boundary and `e` is the part of the base left after the last whole interval (`tBase mod interval`).
 
-S is exactly 1 when the rain interval divides both `tPeak` and `tBase`. Otherwise the RDII volume is over- or under-counted, from −69% to +11% on the test decks below. OpenSWMM 6.0.0-alpha.4 does the same thing: its ordinate function is proved equal to 5.2.4's, and it writes byte-identical RDII files on all 13 decks.
+**Where this formula is proved.** Over exact rationals, for a single hydrograph set with fixed parameters and one pulse of rain, with `0 < h ≤ min(tPeak, tBase − tPeak)` where `h` is the RDII rain interval, and with the engine's ordinate count `b = ⌊tBase / h⌋`. In Lean the general form `uhSum_closed` (`lean/SwmmRdii/Sum.lean`, lines 106-110) carries this as three hypotheses: ordinate `a` lies on the rising limb, ordinate `a + 1` lies past the peak, and ordinate `b`'s mid-point lies before the base. `engine_sum` discharges them from `0 < h`, `h ≤ tPeak` and `tPeak + h ≤ tBase` in integer seconds. For `K > 0`, `rdii.c` (lines 982-996) takes the interval as the smallest of the wet step and the two limbs, so engine runs fall inside this domain; that is read from the code, not proved. Two cases lie outside it and are handled separately: `K = 0` (`tBase = tPeak`, theorem `uhSum_K0`, deck I) and `K < 0` (the base comes before the peak, so the rising limb is cut short; only the kernel-computed deck value `ex_negK`, deck L).
+
+**When it is exact.** Alignment guarantees exactness: if the rain interval divides both `tPeak` and `tBase`, then `d = e = 0` and `S = 1`. Without alignment a deck can over-count, under-count, or cancel exactly. `exact_iff` proves `S = 1` exactly when `d² · tBase = e² · tPeak`, and `ex_exact_misaligned` (`tPeak = 5`, `tBase = 20`, `h = 3`) is a misaligned case that sums to exactly 1. On the test decks below the RDII volume ranges from −69% to +11% of `R`.
+
+OpenSWMM 6.0.0-alpha.4 does the same thing: its ordinate function is proved equal to 5.2.4's, and on all 13 decks its reported RDII numbers match 5.2.4's (see the engine check for what the attached files show).
 
 The routing continuity error stays inside ±0.54% on every deck, so it does not show the miscount.
 
@@ -45,14 +49,15 @@ Lean 4, core only, no Mathlib. Every theorem depends only on `propext`, `Classic
 
 | Theorem | Says |
 |---|---|
-| `uhSum_closed` | For all rational `t1 < tB` and `h > 0`, the sum is `1 + d²/(t1·t2) − e²/(tB·t2)` |
-| `engine_sum` | The same in the engine's integer seconds, with its ordinate count `tBase / interval` |
+| `uhSum_closed` | For rational `0 < t1 < tB`, `h > 0`, with ordinate `a` on the rising limb, ordinate `a + 1` past the peak and ordinate `b` before the base (Sum.lean 106-110), the sum is `1 + d²/(t1·t2) − e²/(tB·t2)` with `d = t1 − a·h`, `e = tB − b·h` |
+| `engine_sum` | The same in the engine's integer seconds, for `0 < h ≤ tPeak` and `tPeak + h ≤ tBase`, with the engine's ordinate count `b = ⌊tBase / h⌋` |
 | `uhSum_aligned`, `engine_exact_of_dvd` | Interval divides `tPeak` and `tBase` ⇒ the sum is exactly 1 |
-| `exact_iff` | The sum is 1 exactly when `d² · tBase = e² · tPeak` |
-| `engine_bounds` | `1 − h²/(tBase·t2) < S ≤ 1 + (h/2)²/(tPeak·t2)` |
-| `uhSum_K0` | With `K = 0` the sum is `(b·h / tPeak)²` |
+| `exact_iff` | The sum is 1 exactly when `d² · tBase = e² · tPeak`; alignment is sufficient, not necessary |
+| `ex_exact_misaligned` | A misaligned case (`tPeak = 5`, `tBase = 20`, `h = 3`) that sums to exactly 1 |
+| `engine_bounds` | `1 − h²/(tBase·t2) < S ≤ 1 + (h/2)²/(tPeak·t2)`, same domain as `engine_sum` |
+| `uhSum_K0` | Outside that domain: with `K = 0` (`tBase = tPeak`) the sum is `(b·h / tPeak)²` |
 | `not_always_one` | "Sums to R for any T, K and time step" is false |
-| `ex_*` | Kernel-computed values of the transcribed loop for each test deck |
+| `ex_*` | Kernel-computed values of the transcribed loop for each test deck, including `ex_K0` and `ex_negK` outside the closed-form domain |
 | `uhOrd6_eq` | OpenSWMM 6's `uhOrdinate` equals 5.2.4's `getUnitHydOrd` at every `t`, for any `tPeak > 0`, `tBase > 0` |
 | `v6_engine_sum`, `v6_exact_of_dvd`, `v6_bounds`, `v6_ex_*` | The same sum, exact case, bounds and deck values for the OpenSWMM 6 loop |
 
@@ -81,13 +86,15 @@ Stock EPA SWMM 5.2.4 (tag v5.2.4, commit 7952ca8), gcc 13.3. Each deck has one g
 - Null control: deck A run twice gives byte-identical `.out` and `.rdii` files.
 - Engine over exact is 1 + 4.1 to 4.6 × 10⁻⁷ in every deck, the controls included. Its source was not traced.
 - The `.rpt` already shows it: "RDII Ratio" prints 0.111 for decks B and C where R is 0.100.
-- OpenSWMM Engine, developed by HydroCouple (`swmm6_rel` commit 03becde, 6.0.0-alpha.4): the saved `.rdii` file is byte-identical to 5.2.4's on all 13 decks plus the repeat.
+- OpenSWMM Engine, developed by HydroCouple (`swmm6_rel` commit 03becde, 6.0.0-alpha.4): `data/results_v6.json` matches `data/results.json` on every reported number for all 13 decks (exact S, engine S, rain, RDII produced, ratio, routed RDII, routing continuity). For deck A and its repeat, the attached files also carry the `.rdii` SHA-256 prefix (`53327b9ad817fde6`), the same for both engines. The authoring session compared the `.rdii` files of all 13 decks byte for byte and found them identical, but per-deck `.rdii` hashes for the other 12 decks are not attached, so that part of the claim rests on the author's run, not on files in this folder.
 
 ## How large it gets
 
-With a 5-minute wet step and both limbs an hour or longer, `engine_bounds` caps the miscount at +0.17% and −0.35%. It grows when a limb is only one or two rain intervals long. On a grid of 6,496 single-hydrograph inputs (not real models), a 1-hour wet step put 310 of them more than 5% off.
+With a 5-minute wet step and both limbs an hour or longer, `engine_bounds` caps the miscount at +0.174% and −0.348% (rounded outward; at `h = 300` s and `t1 = t2 = 3600` s the bounds are +1/576 and −1/288). It grows when a limb is only one or two rain intervals long. On a grid of 6,496 single-hydrograph inputs (not real models), a 1-hour wet step put 310 of them more than 5% off.
 
 ## What this does not show
+
+- The closed form is proved only on the domain stated under "The finding". `K = 0` and `K < 0` are covered by `uhSum_K0` and by single deck values, not by the closed form.
 
 - The theorems are over exact rationals. Agreement with the engine's doubles is measured on 13 decks, not proved.
 - One hydrograph set, the same every month. With monthly sets the interval is taken across all of them; `uhSum_closed` still applies, `engine_sum` assumes the single-set count.
@@ -104,7 +111,15 @@ With a 5-minute wet step and both limbs an hour or longer, `engine_bounds` caps 
     # engine: build stock 5.2.4 with build_engine.sh from https://github.com/dickinsonre/swmm5-xsect-lean/tree/main/rdii/engine
     python3 code/gen_decks.py . && python3 code/run_check.py ./swmm524
 
-The Lean files were first written for Lean 4.24.0 and compile unchanged under FloodProofs' 4.36.0 toolchain.
+The Lean files were first written for Lean 4.24.0 and compile under FloodProofs' 4.36.0 toolchain; round 2 changed only their header comments.
+
+`code/run_check.py` now also records `rpt_method_echo` (the report's echo of the OpenSWMM 6 option `RDII_UH_METHOD`). That field was added after the 2026-12-08 runs, so `data/results.json` and `data/results_v6.json` do not contain it.
+
+## Licences and credit
+
+- **EPA SWMM 5.2.4** (`rdii.c`, quoted above and transcribed in `lean/SwmmRdii/Defs.lean`): prepared by the United States Environmental Protection Agency and in the public domain (17 USC § 105). Source: https://www.epa.gov/water-research/storm-water-management-model-swmm and https://github.com/USEPA/Stormwater-Management-Model. The USEPA does not endorse this work.
+- **OpenSWMM Engine** (`src/engine/hydrology/RDII.cpp`, quoted above and adapted in `lean/SwmmRdii/V6.lean`): Copyright 2026 Caleb Buahin; OpenSWMM Engine, Copyright 2026 HydroCouple Developers; licensed under the Apache License, Version 2.0. The adapted expressions in `V6.lean` remain under Apache-2.0. The upstream NOTICE is reproduced in `lean/THIRD_PARTY_NOTICES.md` and the licence text is in `lean/LICENSE-APACHE-2.0.txt`.
+- **This submission's own code and proofs** (everything else in `lean/` and `code/`): Copyright 2026 Robert Dickinson, MIT, as FloodProofs requires. The text is CC BY 4.0.
 
 ## AI use
 

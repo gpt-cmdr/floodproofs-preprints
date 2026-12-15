@@ -1,4 +1,14 @@
 import SwmmRdii.Engine
+-- `uhOrd6` and the C++ quoted in comments below are adapted from OpenSWMM Engine
+-- `src/engine/hydrology/RDII.cpp` (branch swmm6_rel, commit 03becde):
+--   Copyright 2026 Caleb Buahin. OpenSWMM Engine, Copyright 2026 HydroCouple Developers.
+--   Licensed under the Apache License, Version 2.0 (see lean/LICENSE-APACHE-2.0.txt in this
+--   submission, or http://www.apache.org/licenses/LICENSE-2.0). The upstream NOTICE is
+--   reproduced in lean/THIRD_PARTY_NOTICES.md. Modified 2026-12-08 by Robert Dickinson (with Claude):
+--   the C++ function `RDIISolver::uhOrdinate` was transcribed into Lean 4 over exact rationals.
+--   These adapted portions remain under Apache-2.0.
+-- Everything else in this file (the theorems and proofs): Copyright 2026 Robert Dickinson, MIT.
+-- Portions of OpenSWMM derive from EPA SWMM, which is in the public domain (17 USC 105).
 /-!
 # OpenSWMM 6: the same ordinates, so the same sum
 
