@@ -8,7 +8,7 @@ For one unit of excess rain held for one rain interval, the RTK triangle in EPA 
 
 where `d` is the distance from the peak to the nearest rain-interval boundary and `e` is the part of the base left after the last whole interval (`tBase mod interval`).
 
-**Where this formula is proved.** Over exact rationals, for a single hydrograph set with fixed parameters and one pulse of rain, with `0 < h ≤ min(tPeak, tBase − tPeak)` where `h` is the RDII rain interval, and with the engine's ordinate count `b = ⌊tBase / h⌋`. In Lean the general form `uhSum_closed` (`lean/SwmmRdii/Sum.lean`, lines 106-110) carries this as three hypotheses: ordinate `a` lies on the rising limb, ordinate `a + 1` lies past the peak, and ordinate `b`'s mid-point lies before the base. `engine_sum` discharges them from `0 < h`, `h ≤ tPeak` and `tPeak + h ≤ tBase` in integer seconds. For `K > 0`, `rdii.c` (lines 982-996) takes the interval as the smallest of the wet step and the two limbs, so engine runs fall inside this domain; that is read from the code, not proved. Two cases lie outside it and are handled separately: `K = 0` (`tBase = tPeak`, theorem `uhSum_K0`, deck I) and `K < 0` (the base comes before the peak, so the rising limb is cut short; only the kernel-computed deck value `ex_negK`, deck L).
+**Where this formula is proved.** Over exact rationals, for a single hydrograph set with fixed parameters and one pulse of rain, with `0 < h ≤ min(tPeak, tBase − tPeak)` where `h` is the RDII rain interval, and with the engine's ordinate count `b = ⌊tBase / h⌋`. In Lean the general form `uhSum_closed` (`lean/SwmmRdii/Sum.lean`, lines 106-110) carries this as `a ≤ b` and three placement hypotheses: ordinate `a` lies on the rising limb, ordinate `a + 1` lies past the peak, and ordinate `b`'s mid-point lies before the base. `engine_sum` discharges them from `0 < h`, `h ≤ tPeak` and `tPeak + h ≤ tBase` in integer seconds. When both stored integer-second limbs are positive (`tPeak ≥ 1` s and `tBase − tPeak ≥ 1` s), `rdii.c` (lines 982-996) takes the interval as the smallest of the wet step and the two limbs, so engine runs fall inside this domain; that is read from the code, not proved (note that a tiny positive `K` can still truncate to `tBase = tPeak` after integer-second conversion). Two cases lie outside this domain and are handled separately: equal stored times `tBase = tPeak` (e.g., `K = 0`, theorem `uhSum_K0`, deck I) and `tBase < tPeak` (`K < 0`, where the rising limb is cut short; only the kernel-computed deck value `ex_negK`, deck L).
 
 **When it is exact.** Alignment guarantees exactness: if the rain interval divides both `tPeak` and `tBase`, then `d = e = 0` and `S = 1`. Without alignment a deck can over-count, under-count, or cancel exactly. `exact_iff` proves `S = 1` exactly when `d² · tBase = e² · tPeak`, and `ex_exact_misaligned` (`tPeak = 5`, `tBase = 20`, `h = 3`) is a misaligned case that sums to exactly 1. On the test decks below the RDII volume ranges from −69% to +11% of `R`.
 
@@ -49,7 +49,7 @@ Lean 4, core only, no Mathlib. Every theorem depends only on `propext`, `Classic
 
 | Theorem | Says |
 |---|---|
-| `uhSum_closed` | For rational `0 < t1 < tB`, `h > 0`, with ordinate `a` on the rising limb, ordinate `a + 1` past the peak and ordinate `b` before the base (Sum.lean 106-110), the sum is `1 + d²/(t1·t2) − e²/(tB·t2)` with `d = t1 − a·h`, `e = tB − b·h` |
+| `uhSum_closed` | For rational `0 < t1 < tB`, `h > 0`, and `a ≤ b` with ordinate `a` on the rising limb, ordinate `a + 1` past the peak and ordinate `b` before the base (Sum.lean 106-110), the sum is `1 + d²/(t1·t2) − e²/(tB·t2)` with `d = t1 − a·h`, `e = tB − b·h` |
 | `engine_sum` | The same in the engine's integer seconds, for `0 < h ≤ tPeak` and `tPeak + h ≤ tBase`, with the engine's ordinate count `b = ⌊tBase / h⌋` |
 | `uhSum_aligned`, `engine_exact_of_dvd` | Interval divides `tPeak` and `tBase` ⇒ the sum is exactly 1 |
 | `exact_iff` | The sum is 1 exactly when `d² · tBase = e² · tPeak`; alignment is sufficient, not necessary |
@@ -94,10 +94,10 @@ With a 5-minute wet step and both limbs an hour or longer, `engine_bounds` caps 
 
 ## What this does not show
 
-- The closed form is proved only on the domain stated under "The finding". `K = 0` and `K < 0` are covered by `uhSum_K0` and by single deck values, not by the closed form.
+- The closed form is proved only on the domain stated under "The finding". Stored equal-time (`tBase = tPeak`, e.g., `K = 0`) and `tBase < tPeak` (`K < 0`) cases are covered by `uhSum_K0` and by single deck values, not by the closed form.
 
 - The theorems are over exact rationals. Agreement with the engine's doubles is measured on 13 decks, not proved.
-- One hydrograph set, the same every month. With monthly sets the interval is taken across all of them; `uhSum_closed` still applies, `engine_sum` assumes the single-set count.
+- One hydrograph set, the same every month. Monthly hydrograph sets are outside the formalized engine result: `rdii.c` takes the rain interval and ordinate count across all active sets, so `engine_sum` assumes the single-set count, and `uhSum_closed` applies to an individual triangle only when its actual count `b` and midpoint placements satisfy all of `uhSum_closed`'s hypotheses.
 - An RDII interval shorter than the wet step is covered by two decks (J and K, both exact), not by a theorem.
 - Lean models the response to one interval of rain. That a storm is the sum of such responses is read from the loop, not proved.
 - Initial abstraction, the `ZERO_RDII` cut-off and responses cut off by the end of the run are outside the model.

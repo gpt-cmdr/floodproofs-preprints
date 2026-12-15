@@ -2,13 +2,14 @@ import SwmmRdii.Defs
 /-!
 # What the ordinates add up to
 
-Main result, `uhSum_closed`: for any peak time `t1`, base time `tB > t1` and interval `h > 0`,
+Main result, `uhSum_closed`: for rational `0 < t1 < tB`, `h > 0`, and natural numbers `a ≤ b`
+satisfying the three placement hypotheses (`a·h − h/2 ≤ t1`, `t1 < a·h + h/2`, `b·h − h/2 < tB`),
 
     uhSum = 1 + d² / (t1 · t2) − e² / (tB · t2),      t2 = tB − t1
 
 where `d = t1 − a·h` is the offset of the peak from the interval boundary nearest to it and
 `e = tB − b·h` is the part of the base left over after the `b` ordinates the loop evaluates.
-Everything is over the rationals and holds for all values, not for a sample.
+Everything is over the rationals and holds for all values satisfying those hypotheses, not for a sample.
 -/
 namespace SwmmRdii
 
