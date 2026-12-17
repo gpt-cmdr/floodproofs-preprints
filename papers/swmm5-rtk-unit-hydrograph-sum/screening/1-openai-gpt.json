@@ -1,0 +1,135 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "fef9b6850e263fc6690cad0bd6c0e4f557652460",
+  "model_family": "openai-gpt",
+  "model_id": "gpt-6.2-sol",
+  "screened_at": "2026-12-14",
+  "submission_version": "v1",
+  "review_kind": "initial",
+  "decision": "FIX",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "A single RTK pulse in the exact-rational midpoint model returns R times rain depth times the stated closed-form factor. The manuscript states the formula more broadly than the theorem and the model support.",
+      "evidence": "manuscript.md:5–11,48–49,59; metadata.json:7,55–58; lean/SwmmRdii/Defs.lean:24–37; lean/SwmmRdii/Sum.lean:106–113; lean/SwmmRdii/Engine.lean:129–135",
+      "supported": "partly"
+    },
+    {
+      "claim": "Peak and base alignment gives S = 1. The manuscript and plain summary also assert that any misalignment gives S other than 1.",
+      "evidence": "manuscript.md:11,50–51; metadata.json:8,98–108; lean/SwmmRdii/Sum.lean:133–148; lean/SwmmRdii/Engine.lean:139–141; lean/SwmmRdii/Examples.lean:53–65",
+      "supported": "partly"
+    },
+    {
+      "claim": "For a nondegenerate pulse with positive whole-second intervals no greater than either limb, the exact-rational sum satisfies the stated symbolic lower and upper bounds. For a five-minute interval and limbs at least an hour long, the displayed positive bound is rounded inward.",
+      "evidence": "manuscript.md:52,88; lean/SwmmRdii/Engine.lean:158–165; lean/SwmmRdii/V6.lean:84–89",
+      "supported": "partly"
+    },
+    {
+      "claim": "Across the 13 synthetic decks, the supplied engine summaries range from about −69.14% to +11.11% relative to R times rain and differ from the exact sums by less than 5e-7 in S. The low end is the K = 0 deck.",
+      "evidence": "manuscript.md:63–79; data/results.json:2–262; data/results.json:52,72,192; code/run_check.py:22–35,52–65; lean/SwmmRdii/Examples.lean:11–51",
+      "supported": "yes"
+    },
+    {
+      "claim": "The supplied routing continuity values stay within ±0.54% on all 13 decks, including the −69% case. That statistic is distinct from the excess-rain-to-RDII volume ratio.",
+      "evidence": "manuscript.md:13,65–83; data/results.json:20,40,60,80,100,120,140,160,180,200,220,240,260; code/run_check.py:49–65",
+      "supported": "yes"
+    },
+    {
+      "claim": "For positive peak and base times, the two exact-rational ordinate functions coincide at any rational time and so do equal-length sums of their ordinates. This includes K = 0 and positive base times before the peak.",
+      "evidence": "lean/SwmmRdii/Defs.lean:24–37; lean/SwmmRdii/V6.lean:17–64; manuscript.md:56–59,92",
+      "supported": "yes"
+    },
+    {
+      "claim": "The two pinned engines produced byte-identical saved RDII files on all 13 decks plus the repeat. The submitted numerical summaries agree and the aligned control has matching recorded truncated RDII hashes, but the other 12 pairs lack direct byte evidence.",
+      "evidence": "manuscript.md:11,81,84; metadata.json:119–124; data/results.json:2–270; data/results_v6.json:2–270; code/run_check.py:61–65,79–88",
+      "supported": "partly"
+    },
+    {
+      "claim": "The synthetic 116-by-56 grid has 6,496 input pairs, of which 310 deviate by more than 5% at a one-hour wet step with the internal interval capped by the two limbs.",
+      "evidence": "manuscript.md:88; code/census.py:7–9,19–40; data/census.json:41–52",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-exceeds-lean",
+      "file": "manuscript.md",
+      "line": 5,
+      "problem": "The lead and theorem table state the closed form without its required domain and count conditions. The displayed expression is undefined at K = 0, and deck L has tBase < tPeak. Even with positive rational times and tPeak < tBase, an arbitrary h can invalidate the required counts. For tPeak = 3, tBase = 4 and h = 5, the floor-count sum is zero while the displayed formula with nearest-boundary d = 2 and remainder e = 4 gives −5/3. The proof sums a normalized pulse response in chunks of h. EPA SWMM also has a separate wet-step RDII output clock at rdii.c:733,763–783, so equality to saved-file volume at a different cadence is a separate claim. The two short-interval decks supply observations at that cadence.",
+      "fix": "State the lead as an exact-rational, single-pulse, fixed-parameter result for a positive peak and recession with 0 < h ≤ min(tPeak, tBase − tPeak) and b = floor(tBase/h). In the theorem table and metadata Lean entry, list the actual rational split and last-midpoint conditions from Sum.lean:106–110. Present K = 0 via uhSum_K0 and L as a worked truncated rising-limb case. Describe the wet-step output measurements and the monthly and short-interval limits separately from the theorem."
+    },
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-contradicts-evidence",
+      "file": "metadata.json",
+      "line": 8,
+      "problem": "The plain summary says both times must align for exactness, and manuscript.md:11 and metadata.json:108 say the volume is otherwise off. There is an explicit admissible counterexample in Examples.lean:53–54. With tPeak = 5, tBase = 20 and h = 3, neither time is aligned, d = 1 and e = 2, and both correction terms are 1/75. Metadata already calls alignment sufficient in line 104.",
+      "fix": "Replace the only-when and otherwise-off wording in the plain summary, manuscript and copied metadata claim. State that alignment guarantees exactness and that, in the closed-form domain, misalignment can give a surplus, a deficit or exact cancellation. Cite exact_iff and ex_exact_misaligned."
+    },
+    {
+      "severity": "BLOCKER",
+      "rule": "unsupported-parity-claim",
+      "file": "manuscript.md",
+      "line": 84,
+      "problem": "The 13 pairs of rows agree on their reported numerical fields, but matching volumes, report statistics and record counts do not determine file bytes. Each row's out_sha hashes the .out file, not the .rdii file. Both records report the same 16-hex RDII hash prefix for A and its repeat only. The submitted rerun invokes EPA SWMM only, and run_check.py overwrites results.json without producing a two-engine comparison. The numerical results do not contradict the byte claim, but the packet does not substantiate it for all 13 decks.",
+      "fix": "Attach or link a reproducible two-engine comparison for the pinned EPA SWMM and OpenSWMM builds, documenting OpenSWMM CLI and build flags and retaining each engine's outputs separately. Provide direct byte comparisons or full per-file SHA-256 hashes for all 13 .rdii pairs and the repeat. Otherwise describe the matching reported metrics and mark full byte parity unverified in both manuscript and metadata."
+    },
+    {
+      "severity": "BLOCKER",
+      "rule": "third-party-license-credit",
+      "file": "lean/SwmmRdii/V6.lean",
+      "line": 26,
+      "problem": "The submission credits OpenSWMM Engine, developed by HydroCouple, and cites RDII.cpp. It also presents a line-by-line adaptation that reproduces upstream expressions in comments at V6.lean:28–34, while metadata.json:170–173 gives only MIT for code. The pinned RDII.cpp header identifies Caleb Buahin and Apache-2.0, and the pinned project includes an upstream NOTICE. The submission carries neither the Apache attribution and license materials for the adapted portions nor a statement that distinguishes them from the submission's MIT code.",
+      "fix": "Credit the pinned RDII.cpp source and its copyright header, carry forward the applicable Apache-2.0 license and NOTICE for the adapted portions, and identify which original contribution the MIT declaration covers. Credit EPA SWMM's public-domain rdii.c and its source authors where its excerpts and transcription are used."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "numerical-bound-rounding",
+      "file": "manuscript.md",
+      "line": 88,
+      "problem": "The symbolic inequality gives an upper bound of +0.173611…% and a strict lower bound of −0.347222…% when h ≤ 300 seconds and both limbs are at least 3,600 seconds. Calling the rounded +0.17% a cap rounds the upper bound inward. The displayed bounds also allow small errors and exact cancellation with short limbs.",
+      "fix": "Label the values as rounded or round the endpoints outward to +0.174% and −0.348%. Say shorter limbs allow larger errors."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "reproduction-details",
+      "file": "code/gen_decks.py",
+      "line": 14,
+      "problem": "G_typical's deck note says tBase = 12960, but the data and example theorem use 12959 stored seconds, which independently reproduces the fraction. The 13 published rows also lack rpt_method_echo, which the attached runner now emits. The optional RDII_UH_METHOD switch is absent from the pinned OpenSWMM source and is peripheral to the default midpoint run. The EPA build-helper link follows the author's main branch.",
+      "fix": "Correct the G note, distinguish the archived result schema and default midpoint rerun from any later runner options, and pin the referenced build helper or give standalone build commands for the pinned engines."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "scope-of-calibration-inference",
+      "file": "manuscript.md",
+      "line": 97,
+      "problem": "The data support a volume scaling for the simplified fixed-input setup. The sentence that a calibrated model carries S inside R reads as a general statement about calibration, while the packet has no calibration experiment and its volume theorem holds under restricted conditions.",
+      "fix": "Frame absorbing S into a fitted R as a possible consequence of volume-only fitting in the modeled setting. Keep general calibration, different hydrograph shapes and observed-flow performance outside the claims."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "human-verification-clarity",
+      "file": "metadata.json",
+      "line": 26,
+      "problem": "The intake and manuscript document human direction and consent, and the exact-commit CI report documents agent verification. The human-directed-agent-verified tier makes no manual-audit claim. The packet does not state whether the author reviewed the final scope and limits, which the tier also describes.",
+      "fix": "If the author reviewed scope and limits, record that briefly. Otherwise omit the optional tier or use the tier that describes the review performed."
+    }
+  ],
+  "lean_in_words": [
+    "Defs.lean:20–37 matches the computational branches of EPA SWMM v5.2.4 rdii.c:1427–1441 over exact rationals after the caller has selected a peak and base. It returns zero at or beyond the base, otherwise takes the nonnegative rising or falling ordinate scaled by 2·3600/tBase. The sum samples (p−1/2)h for p = 1 through n and multiplies each rate by h/3600. This isolates the full history of a single normalized rain pulse from the rolling convolution at rdii.c:1382–1404.",
+    "Sum.lean:24–53,74–78,106–113 proves the piecewise ordinate and the rise and fall subtotals, then gives the closed form for b samples when a ≤ b, 0 < tPeak < tBase, h > 0, (a−1/2)h ≤ tPeak < (a+1/2)h, and (b−1/2)h < tBase. These conditions select a nearest boundary, taking the later boundary in a tie. The remainder interpretation additionally uses b = floor(tBase/h). The deck B witness (tPeak,tBase,h,a,b) = (450,900,300,2,3) meets all conditions and gives S = 10/9.",
+    "Engine.lean:79–89,129–135 specializes the rational result to integer timing and discharges the split conditions using h ≤ tPeak and tPeak + h ≤ tBase, selecting a by nearest-integer rounding and b by integer division. Pinned EPA rdii.c:981–996,1018–1029 and OpenSWMM RDII.cpp:105–134 provide the interval selection and monthly maximum behind this mapping. A fixed set makes the count floor(tBase/h) for the selected response.",
+    "Sum.lean:133–148 and Engine.lean:139–141 show exactness for aligned peak and base and characterize S = 1 in the closed-form domain by d²·tBase = e²·tPeak. The aligned example (3600,10800,300) meets the integer and divisibility conditions. Examples.lean:53–65 gives both exact cancellation without alignment and a genuine counterexample to universal exactness.",
+    "Engine.lean:21–25,52–57,158–165 bounds the excess using |d| ≤ h/2 and the deficit using 0 ≤ e < h, giving a strict lower endpoint and inclusive upper endpoint. The assumptions hold on the aligned and deck B examples. V6.lean:68–89 transfers the closed form, the divisibility result and both bounds to the OpenSWMM rational model under the same conditions.",
+    "Sum.lean:156–159 treats tBase = tPeak with positive h and tPeak and a last sampled midpoint before the peak. All sampled ordinates lie on the rising limb and their sum is (b·h/tPeak)². The concrete witness (tPeak,h,b) = (540,300,1) gives 25/81. The negative-K example at Examples.lean:45 gives 1/2 for a positive base before the peak.",
+    "V6.lean:17–64 represents the guards and the clamp in pinned RDII.cpp:63–84. With positive peak and base, the added nonpositive-time guard is inactive. Entering the falling branch requires tPeak < t < tBase, so the recession guard succeeds, and the two clamps agree over rationals. The pointwise equality holds even for K = 0 and for a positive base before the peak. Induction then transfers equality to every equal-length normalized sum.",
+    "Examples.lean:11–54 evaluates all 13 deck inputs directly in the EPA SWMM rational loop, plus the intended aligned truncation case and a misaligned exact example. V6.lean:92–99 directly evaluates eight corresponding deck inputs. The general equality of sums applies to all 13 positive peak/base inputs. The supplied exact-commit CI report gives the Lean compiles label and standard axioms for all 49 theorems."
+  ],
+  "does_not_show": "The proofs concern the exact-rational response to one rain interval, and floating-point evidence comes from 13 synthetic decks, including two with a shorter internal interval than the wet step. They do not establish general saved-file equivalence, month-varying or multi-pulse behavior, effects of initial abstraction, low-flow cutoffs or end-of-run truncation, or calibration, predictive accuracy or safety in real systems.",
+  "not_checked": [
+    "The author’s moving-branch build_engine.sh reference and historical build and run logs were not in the local review packet. The cited numerical branches and license notices were checked against locally available Git objects for both pinned upstream commits.",
+    "The exact-commit Lean replay and intake authentication and consent are supplied by the panel. No submitted scripts, Lean code or engines were executed in this screening. Raw .rdii, .out and .rpt files were not provided for independent runtime verification or a direct byte comparison.",
+    "Whether the named author reviewed the final scope and limitations was not independently established. The intake and manuscript establish named publication consent and problem direction, and the packet contains no human-audited claim."
+  ]
+}

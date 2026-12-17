@@ -1,0 +1,79 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "99cc12e7091fdbd5444b307fb17abcfcb54a437d",
+  "model_family": "google-gemini",
+  "model_id": "gemini-4-carbon",
+  "screened_at": "2026-12-15",
+  "submission_version": "v1",
+  "review_kind": "revision",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Over exact rationals, for one unit pulse of excess rain on a single fixed-parameter RTK triangle with 0 < h <= min(tPeak, tBase - tPeak) and ordinate count b = floor(tBase / h), the transcribed EPA SWMM 5.2.4 convolution sum returns S = 1 + d^2 / (tPeak * t2) - e^2 / (tBase * t2), where t2 = tBase - tPeak, d = tPeak - a*h, and e = tBase mod h.",
+      "evidence": "lean/SwmmRdii/Sum.lean:106; lean/SwmmRdii/Engine.lean:129",
+      "supported": "yes"
+    },
+    {
+      "claim": "When the rain interval h divides both tPeak and tBase in integer seconds (within 0 < h <= tPeak and tPeak + h <= tBase), S = 1; misalignment is not necessary for exactness because S = 1 iff d^2 * tBase = e^2 * tPeak (witnessed by tPeak = 5, tBase = 20, h = 3), and the universal sum-to-1 conjecture is false (witnessed by tPeak = 450, tBase = 900, h = 300 giving 10/9).",
+      "evidence": "lean/SwmmRdii/Engine.lean:139; lean/SwmmRdii/Sum.lean:147; lean/SwmmRdii/Examples.lean:54; lean/SwmmRdii/Examples.lean:57",
+      "supported": "yes"
+    },
+    {
+      "claim": "On the integer-second domain 0 < h <= tPeak and tPeak + h <= tBase, S satisfies 1 - h^2 / (tBase * t2) < S <= 1 + (h/2)^2 / (tPeak * t2) (capping the error at +1/576 or +0.174% and -1/288 or -0.348% when h = 300 s and both limbs are >= 3600 s); outside that domain at K = 0 (tBase = tPeak), the sum is (b * h / tPeak)^2.",
+      "evidence": "lean/SwmmRdii/Engine.lean:158; lean/SwmmRdii/Sum.lean:156",
+      "supported": "yes"
+    },
+    {
+      "claim": "Across 13 synthetic test decks run through stock EPA SWMM 5.2.4, measured Engine S agrees with exact rational S to within 5e-7 (max |Engine S - Exact S| = 4.95e-7; ratio 1 + 4.07e-7 to 1 + 4.57e-7) while RDII volume spans -69% (25/81 on deck I_K0) to +11% (10/9 on decks B_over_5min and C_over_1h_K1) of R.",
+      "evidence": "data/results.json:2; lean/SwmmRdii/Examples.lean:12",
+      "supported": "yes"
+    },
+    {
+      "claim": "Routing continuity error in the 13 test decks stays between -0.539% and +0.193% (inside +/-0.54%), so the routing continuity check does not expose the RDII unit-hydrograph volume miscount.",
+      "evidence": "data/results.json:20; data/results.json:200",
+      "supported": "yes"
+    },
+    {
+      "claim": "OpenSWMM 6.0.0-alpha.4's transcribed ordinate function uhOrd6 equals EPA SWMM 5.2.4's uhOrd at every time t whenever tPeak > 0 and tBase > 0, and data/results_v6.json matches data/results.json on every reported RDII quantity across all 13 decks plus the attached deck-A .rdii SHA-256 prefix (53327b9ad817fde6).",
+      "evidence": "lean/SwmmRdii/V6.lean:48; lean/SwmmRdii/V6.lean:78; data/results_v6.json:2",
+      "supported": "yes"
+    },
+    {
+      "claim": "On a synthetic grid of 6,496 single-hydrograph (T, K) inputs using IEEE-754 double-to-int second truncation (T = 0.25..6.00 h step 0.05, K = 0.5..6.0 step 0.1), a 1-hour (3600 s) wet step puts 310 inputs more than 5% away from R.",
+      "evidence": "data/census.json:41; code/census.py:19",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "clarity-code-citation",
+      "file": "manuscript.md",
+      "line": 44,
+      "problem": "Line 44 says OpenSWMM 6 has 'the same three expressions in RDII.cpp (lines 710-712, 131 and 232-234)', right after two C snippets showing midpoint convolution (rdii.c 1393-1398), ordinate count n (rdii.c 1024), and while (p < pMax) (rdii.c 1386), whereas lean/SwmmRdii/V6.lean:22-23 identifies RDII.cpp 232-234 as the whole-second truncation of tPeak and tBase (rdii.c 376-378).",
+      "fix": "In a future version, briefly parenthesize the roles of the three RDII.cpp citations at line 44 (lines 710-712 midpoint convolution, line 131 ordinate count, and lines 232-234 whole-second truncation) to match lean/SwmmRdii/V6.lean:22-23."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "scope-integer-truncation",
+      "file": "manuscript.md",
+      "line": 11,
+      "problem": "Line 11 notes that for K > 0, rdii.c takes the rain interval as the minimum of the wet step and the two limbs so engine runs fall inside 0 < h <= min(tPeak, tBase - tPeak); if T or K is positive in floating point but small enough that (long)(T * 3600) or (long)(T * (1 + K) * 3600) - (long)(T * 3600) truncates to 0 seconds, the integer-second limb length is 0 and falls outside 0 < h <= min(tPeak, tBase - tPeak).",
+      "fix": "In a future version, qualify 'For K > 0' at line 11 with 'when both integer-second limbs tPeak and tBase - tPeak are at least 1 s'."
+    }
+  ],
+  "lean_in_words": [
+    "SwmmRdii.uhSum_closed (lean/SwmmRdii/Sum.lean:106): For rational numbers t1, tB, h with 0 < t1 < tB and 0 < h, and natural numbers a <= b such that a*h - h/2 <= t1 < a*h + h/2 and b*h - h/2 < tB, summing b midpoint samples ((p - 1/2)*h for p = 1..b) of the rational RTK triangle uhOrd scaled by h/3600 equals 1 + (t1 - a*h)^2 / (t1*(tB - t1)) - (tB - b*h)^2 / (tB*(tB - t1)).",
+    "SwmmRdii.uhSum_aligned (lean/SwmmRdii/Sum.lean:133) and SwmmRdii.exact_iff (lean/SwmmRdii/Sum.lean:147): When h > 0 and 1 <= a < b in Nat, uhSum (a*h) (b*h) h b = 1; more generally for any rationals d, e, t1, tB with 0 < t1 < tB, the closed-form expression equals 1 if and only if d^2 * tB = e^2 * t1.",
+    "SwmmRdii.uhSum_K0 (lean/SwmmRdii/Sum.lean:156): For rationals t1 > 0 and h > 0 and natural number b with b*h - h/2 < t1 (the zero-recession case tB = t1), uhSum t1 t1 h b equals (b*h / t1)^2.",
+    "SwmmRdii.engine_sum (lean/SwmmRdii/Engine.lean:129), SwmmRdii.engine_exact_of_dvd (lean/SwmmRdii/Engine.lean:139), and SwmmRdii.engine_bounds (lean/SwmmRdii/Engine.lean:158): For natural numbers t1, tB, h with 0 < h <= t1 and t1 + h <= tB, using nRise t1 h = (2*t1 + h) / (2*h) and ordinate count tB / h (integer division), engine_hyps discharges all placement hypotheses of uhSum_closed so uhSum t1 tB h (tB / h) equals 1 + (t1 - nRise*h)^2 / (t1*(tB - t1)) - (tB mod h)^2 / (tB*(tB - t1)), equals 1 whenever h divides both t1 and tB, and satisfies 1 - h^2 / (tB*(tB - t1)) < uhSum t1 tB h (tB / h) <= 1 + (h/2)^2 / (t1*(tB - t1)).",
+    "SwmmRdii.not_always_one (lean/SwmmRdii/Examples.lean:57) and worked examples ex_* (lean/SwmmRdii/Examples.lean:12-54): Kernel evaluation of uhSum on concrete integer inputs proves 15 deck/example values (including uhSum 5 20 3 6 = 1 where h divides neither t1 nor tB, uhSum 540 540 300 1 = 25/81 for K = 0, and uhSum 3600 1800 300 6 = 1/2 for K < 0) and refutes the universal statement that uhSum t1 tB h (tB / h) = 1 for all natural t1, tB, h with 0 < h <= t1 and t1 + h <= tB via counterexample (450, 900, 300).",
+    "SwmmRdii.uhOrd6_eq (lean/SwmmRdii/V6.lean:48) and v6_* corollaries (lean/SwmmRdii/V6.lean:67-109): For all rationals t1 > 0, tB > 0, and arbitrary t (requiring no ordering between t1 and tB), OpenSWMM 6's transcribed ordinate uhOrd6 t1 tB t equals uhOrd t1 tB t, transferring the closed-form sum, divisibility exactness, bounds, and 8 kernel-computed deck values to uhSum6."
+  ],
+  "does_not_show": "The Lean proofs model exact rational arithmetic for a single unit pulse of excess rain on one time-invariant RTK hydrograph without initial abstraction, ZERO_RDII cutoff, end-of-run truncation, monthly parameter sets, or multi-period storm superposition, and the closed form covers only 0 < h <= min(tPeak, tBase - tPeak) (with K = 0 proved separately and K < 0 or sub-wet-step intervals checked on individual examples). Floating-point behavior in EPA SWMM 5.2.4 and OpenSWMM 6.0.0-alpha.4 is measured empirically on 13 synthetic decks rather than real calibrated sewer models or observed flows, and byte-level .rdii hashes for OpenSWMM 6 are attached only for control deck A.",
+  "not_checked": [
+    "External upstream source files not attached in the submission folder: EPA SWMM 5.2.4 rdii.c at commit 7952ca8, OpenSWMM Engine src/engine/hydrology/RDII.cpp at swmm6_rel commit 03becde, and build_engine.sh in https://github.com/dickinsonre/swmm5-xsect-lean/tree/main/rdii/engine.",
+    "Re-executing compiled EPA SWMM 5.2.4 and OpenSWMM 6.0.0-alpha.4 binaries (or submitted Python scripts) to regenerate data/results.json, data/results_v6.json, and the unattached .rdii binary files for the 12 non-control decks."
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "d445b24e64384b07c85f26adb0bc2808a803650f",
+  "model_family": "openai-gpt",
+  "model_id": "gpt-6.2-sol",
+  "screened_at": "2026-12-15",
+  "submission_version": "v1",
+  "review_kind": "revision",
+  "decision": "FIX",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "For one pulse and one fixed triangle with positive stored limbs, the rational midpoint loop with 0 < h ≤ min(tPeak, tBase − tPeak) and floor(tBase/h) ordinates returns the stated fraction S of R times the excess rain volume.",
+      "evidence": "lean/SwmmRdii/Defs.lean:39, lean/SwmmRdii/Sum.lean:107, lean/SwmmRdii/Engine.lean:83, lean/SwmmRdii/Engine.lean:129",
+      "supported": "yes"
+    },
+    {
+      "claim": "Alignment guarantees exactness, and misalignment can produce an overcount, an undercount, or exact cancellation.",
+      "evidence": "lean/SwmmRdii/Engine.lean:139, lean/SwmmRdii/Sum.lean:148, lean/SwmmRdii/Examples.lean:15, lean/SwmmRdii/Examples.lean:24, lean/SwmmRdii/Examples.lean:45, lean/SwmmRdii/Examples.lean:54",
+      "supported": "partly"
+    },
+    {
+      "claim": "The one-pulse rational sum has the stated upper and lower bounds. With a 300 s step and limbs at least 3600 s long, the fractional error is above −1/288 and at most +1/576.",
+      "evidence": "lean/SwmmRdii/Engine.lean:158, manuscript.md:93",
+      "supported": "yes"
+    },
+    {
+      "claim": "The 13 reported EPA deck results agree with independently recomputed rational sums within 5e-7. The reported RDII deviations span about −69% to +11%, with routing continuity errors within ±0.54%.",
+      "evidence": "data/results.json:4, data/results.json:52, data/results.json:192, data/results.json:200, lean/SwmmRdii/Examples.lean:12, code/gen_decks.py:6",
+      "supported": "yes"
+    },
+    {
+      "claim": "For positive stored peak and base times the rational OpenSWMM ordinate and sum transcriptions agree with the EPA transcriptions at a common time and ordinate count. Both attached result tables agree on every reported RDII number for all 13 decks.",
+      "evidence": "lean/SwmmRdii/V6.lean:48, lean/SwmmRdii/V6.lean:67, data/results.json:2, data/results_v6.json:2",
+      "supported": "yes"
+    },
+    {
+      "claim": "At a one-hour wet step 310 of the 6,496 synthetic parameter pairs have absolute error above 5%.",
+      "evidence": "data/census.json:41, code/census.py:19",
+      "supported": "yes"
+    },
+    {
+      "claim": "A model calibrated at one wet step carries the factor S inside its R.",
+      "evidence": "none supplied",
+      "supported": "no"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-exceeds-evidence",
+      "file": "metadata.json",
+      "line": 8,
+      "problem": "The plain summary states that dividing both stored times guarantees exactly R times rainfall, with no condition on the order of the stored times or on exact arithmetic. The submission's own aligned deck L has h = 300 s, tPeak = 3600 s and tBase = 1800 s. Both times are divisible by h and the kernel-computed sum is 1/2 (Examples.lean:45). The headline alignment wording in manuscript.md:13 and metadata.json:7 also omits the conditions in that sentence. Even on the aligned positive-limb controls the floating-point output differs slightly from 1.",
+      "fix": "Qualify the alignment statement in the plain summary, abstract, and manuscript as an exact-rational result for the positive-limb model with the stated ordinate count. Keep the equal-time and reversed-time cases separate and describe the aligned engine controls as agreeing within the observed numerical tolerance."
+    },
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-exceeds-evidence",
+      "file": "manuscript.md",
+      "line": 104,
+      "problem": "The statement that a model calibrated at one wet step carries S inside its R is a general claim about a fitted parameter. The proof models a fixed triangle and a complete one-pulse volume. The experiments use a fixed R and do not fit any parameter or use observed flows. Neither shows how an actual calibration apportions error between R and other parameters.",
+      "fix": "Remove the calibration assertion or restrict it to the exact arithmetic of fitting R alone to total volume with all other quantities fixed in the one-pulse model. In that example the fitted R is inversely proportional to S for S > 0."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "scope-clarity",
+      "file": "manuscript.md",
+      "line": 101,
+      "problem": "The text says a rain interval shorter than the wet step is covered only by decks. The exact sum theorem covers these intervals as long as h and the stored limbs satisfy its hypotheses. The theorem leaves engine interval selection and its interaction with the wet step outside the formal model.",
+      "fix": "Distinguish the theorem for an input interval h from the engine experiments in which J and K exercise wet steps longer than h."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "reproducibility",
+      "file": "manuscript.md",
+      "line": 109,
+      "problem": "The rerun section gives an EPA build reference and a generic runner. It gives no OpenSWMM build invocation or explicit reproduction steps for the reported cross-engine byte comparison. The two result files agree numerically and only contain an RDII digest prefix for the A control and its repeat.",
+      "fix": "Add the OpenSWMM build and runner invocation at 03becde, specify the RDII mode or default used, and publish per-deck full RDII SHA-256 digests if retaining the all-deck byte equality claim."
+    }
+  ],
+  "lean_in_words": [
+    "The model sums one interval's normalized depth contributions from rational midpoint samples of a capped piecewise-linear ordinate. uhSum_closed partitions at index a, with a ≤ b, a's midpoint at or below the peak, the next midpoint strictly above the peak, and b's midpoint strictly below the base. For example tPeak = 5, tBase = 20, h = 3, a = 2 and b = 6 satisfy all inequalities. Its two signed offsets enter squared.",
+    "engine_hyps and engine_sum use natural-number seconds, choose the nearest boundary with ties rounded up and use b = floor(tBase/h). The interval fits both limbs. The overcount bound follows from the half-interval maximum peak offset, and the strict lower bound uses the base remainder in [0,h). The parameter choices for decks B and D satisfy the hypotheses.",
+    "uhSum_aligned and engine_exact_of_dvd give an exact unit sum for aligned positive limbs. exact_iff gives the cancellation condition for the rational closed form. The misaligned example has d² times tBase = e² times tPeak = 20. not_always_one refutes a universal unit sum on the positive-limb integer-second domain with a 10/9 counterexample.",
+    "uhSum_K0 gives (b·h/tPeak)² for a positive common peak and base, a positive interval and a final midpoint before the common endpoint. Deck I satisfies those conditions. Deck L is a concrete positive-base case with base below peak, and its value is computed directly.",
+    "uhOrd6_eq requires positive peak and base times with no ordering restriction, and its result holds at every rational time. uhSum6_eq lifts that identity to any common finite count. The OpenSWMM sum, alignment and bound corollaries impose the same interval conditions as their EPA counterparts."
+  ],
+  "does_not_show": "The proof concerns exact arithmetic for one pulse and fixed stored parameters. Engine evidence is limited to synthetic, single-component decks at the stated revisions and gives no validation against observed flows, no calibration result, and no formal coverage of floating-point behavior, multiple monthly sets, initial abstraction, or general storms.",
+  "not_checked": [
+    "Independent Lean replay relied on the supplied passing sandboxed CI record for the exact commit. The submitted Lean, Python and engines were not executed in this screening.",
+    "The offline submission supplied excerpts and citations, so upstream source line numbers, external links and the upstream NOTICE transcription were not independently checked against the original repositories.",
+    "Raw engine binaries, reports and RDII output files were not attached. The reported all-deck byte comparison and full byte equality of the A repeat could not be verified from the supplied digest prefixes.",
+    "Named author consent and the extent of human scope review were not independently authenticated. The provided attribution and provenance describe human direction and agent verification, with no human-audited claim."
+  ]
+}
