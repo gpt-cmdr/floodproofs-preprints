@@ -1,0 +1,80 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "5f2dfcf4f76befa137390506d5ed9467938b8948",
+  "model_family": "google-gemini",
+  "model_id": "gemini-4-carbon",
+  "screened_at": "2026-12-16",
+  "submission_version": "v1",
+  "review_kind": "initial",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Over exact rationals, giving each rain-interval period p the running-area increment uhCum(p*h) - uhCum((p-1)*h) (and the patched uhPeriod ordinate) sums to exactly 1 once n*h >= tB for any 0 < t1 <= tB and h > 0, and sums to 1 in integer seconds over ceil(tBase/h) = (tB + h - 1)/h periods without alignment.",
+      "evidence": "lean/SwmmRdii/Fix.lean:56-75; lean/SwmmRdii/V6Option.lean:84-95",
+      "supported": "yes"
+    },
+    {
+      "claim": "Each patched period ordinate times h/3600 equals the unit triangle's running-area increment over [(p-1)*h, p*h], and on any period lying wholly on the rising limb or wholly on the falling limb that area equals the legacy mid-point ordinate times h/3600.",
+      "evidence": "lean/SwmmRdii/V6Option.lean:44-66; lean/SwmmRdii/Fix.lean:112-148",
+      "supported": "yes"
+    },
+    {
+      "claim": "The patch code/rdii-uh-method-conserving.patch against OpenSWMM Engine swmm6_rel commit 03becde modifies 11 files (+411/-6 lines), adding the opt-in [OPTIONS] key RDII_UH_METHOD (default MIDPOINT, opt-in CONSERVING), RDIISolver::uhPeriodOrdinate, ceil(tBase/rainInterval)+1 in getMaxPeriods for 0 < tPeak <= tBase, legacy fallback for K < 0, and 18 GoogleTest cases.",
+      "evidence": "code/rdii-uh-method-conserving.patch:1-600",
+      "supported": "yes"
+    },
+    {
+      "claim": "Across the 13 synthetic test decks, RDII_UH_METHOD CONSERVING yields measured engine_S = 1.0000004 (matching the +4e-7 offset of the aligned controls) and 10.000 ML RDII produced on all 12 triangle decks with 0 < tPeak <= tBase (including K = 0 and truncated tBase), while leaving deck L_negK (K = -0.5) unchanged at 0.5000002 (5.000 ML).",
+      "evidence": "data/results_v6_conserving.json:3-275; lean/SwmmRdii/V6Option.lean:97-102",
+      "supported": "yes"
+    },
+    {
+      "claim": "With RDII_UH_METHOD omitted, the patched engine matches unpatched OpenSWMM 6 engine_S and 16-hex .out SHA-256 prefixes on all 13 decks; under CONSERVING, aligned decks (A, A2, J, K) and L_negK retain identical .out hash prefixes, and repeating deck A yields identical .out (23a1d0eb939a06f3) and .rdii (53327b9ad817fde6, matching EPA SWMM 5.2.4) prefixes.",
+      "evidence": "data/results_v6.json:3-270; data/results_v6_patched_default.json:3-283; data/results_v6_conserving.json:3-283; data/results.json:264-270",
+      "supported": "yes"
+    },
+    {
+      "claim": "The 18 added GoogleTest cases (+11 in test_rdii.cpp, +4 in test_options_parser.cpp, +3 in test_inp_writer_roundtrip.cpp) comprise 9 tests asserting new CONSERVING/option behavior and 9 legacy parity guards; in the authoring session 224 of 230 unit-test programs passed (test logs explicitly disclosed as not attached).",
+      "evidence": "code/rdii-uh-method-conserving.patch:385-600; manuscript.md:101",
+      "supported": "partly"
+    },
+    {
+      "claim": "CONSERVING is a volume-bookkeeping identity (returning R times excess rain) that is not validated against observed sewer flow data, and models calibrated under MIDPOINT carry the factor S inside R and would require re-examining R before switching.",
+      "evidence": "manuscript.md:113-116; data/results_v6_conserving.json:3-260",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "evidence-precision",
+      "file": "manuscript.md",
+      "line": 95,
+      "problem": "Line 95 states that 'The routing continuity error moves within ±0.26% on every deck, so it does not show the change' (and metadata.json line 142 cites a '0.255% continuity maximum'). Under CONSERVING (data/results_v6_conserving.json), |routing_continuity_pct| is indeed <= 0.255% on all 13 decks, and on 12 of 13 decks it is also within [-0.255%, +0.193%] under MIDPOINT. On deck I_K0, however, routing_continuity_pct is -0.539% under MIDPOINT (data/results_v6.json:200, data/results_v6_patched_default.json:210) and -0.149% under CONSERVING (data/results_v6_conserving.json:210), a shift of +0.390 percentage points (still tiny compared with the +224% RDII volume change from 3.086 ML to 10.000 ML, so the qualitative point holds).",
+      "fix": "Clarify manuscript.md line 95 (and metadata.json line 142 if updated) to say that routing continuity error is within ±0.26% on every deck under CONSERVING (and within -0.54% to +0.20% across both methods, shifting by +0.39 percentage points on I_K0 and at most 0.054 percentage points on the other 12 decks)."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "internal-cross-reference",
+      "file": "code/PATCH-README.md",
+      "line": 12,
+      "problem": "code/PATCH-README.md line 12 points to '../README.md, section \"The SWMM6 option\"', reflecting the upstream working tree layout rather than this submission folder (where the top-level text is ../manuscript.md).",
+      "fix": "Update the relative reference in code/PATCH-README.md line 12 to ../manuscript.md (and refresh the corresponding SHA-256 digest in SHA256SUMS.txt if modified)."
+    }
+  ],
+  "lean_in_words": [
+    "uhPeriod_eq (V6Option.lean:44): For exact rationals with 0 < t1 <= tB and h > 0, the transcribed patched period depth uhPeriod t1 tB h n (which returns 0 when n*h >= tB, delegates to OpenSWMM 6's mid-point ordinate uhOrd6 * (h/3600) when [n*h, (n+1)*h] lies wholly in [0, t1] or wholly in [t1, tB], and evaluates (uhCum((n+1)*h) - uhCum(n*h)) * 3600 / h * (h/3600) otherwise) equals uhCum t1 tB ((n+1)*h) - uhCum t1 tB (n*h) for every period n.",
+    "uhSumPeriod_exact and uhSumCum_exact (V6Option.lean:84, Fix.lean:56): For exact rationals with 0 < t1 <= tB and h > 0, once n*h >= tB the sum of the first n period values telescopes to uhCum(n*h) - uhCum(0) = 1 - 0 = 1, including the zero-recession right-triangle case t1 = tB (K = 0).",
+    "v6_conserving_exact and engine_cum_exact (V6Option.lean:90, Fix.lean:66): For natural-number seconds with h > 0 and 0 < t1 <= tB, summing ceil(tB / h) periods—written in Nat arithmetic as (tB + h - 1) / h, matching getMaxPeriods minus 1 under CONSERVING—yields uhSumPeriod (t1 : Rat) (tB : Rat) (h : Rat) ((tB + h - 1) / h) = 1 regardless of whether h divides t1 or tB.",
+    "uhCum_knot_peak, cons_eq_mid_rise, and cons_eq_mid_fall (Fix.lean:44, 112, 131): The rising quadratic branch t^2/(t1*tB) and falling quadratic branch 1 - (tB - t)^2/((tB - t1)*tB) of uhCum meet continuously at t = t1 (for 0 < t1 < tB), and on any period [n*h, (n+1)*h] wholly on the rising limb (0 < t1 <= tB) or wholly on the falling limb (0 < t1 < tB), the running-area difference equals the legacy mid-point rectangle uhOrd(midT h (n+1)) * (h/3600).",
+    "v6c_ex_over_5min, v6c_ex_over_hourly, v6c_ex_under_hourly, v6c_ex_under_worst, v6c_ex_trunc, and v6c_ex_K0 (V6Option.lean:97-102): Kernel computation (decide +kernel) confirms uhSumPeriod = 1 on the six integer-second parameter triples and period counts of misaligned, truncated, and zero-recession decks B, C, E, F, H, and I.",
+    "Imported legacy theorems in Defs.lean, Sum.lean, Engine.lean, Examples.lean, and V6.lean (49 theorems): Prove equivalence between OpenSWMM 6's uhOrd6 and EPA SWMM 5.2.4's uhOrd for t1 > 0 and tB > 0 (uhOrd6_eq), prove the legacy closed-form sum 1 + d^2/(t1*(tB - t1)) - e^2/(tB*(tB - t1)) and error bounds when h <= t1 and t1 + h <= tB, characterize legacy exactness by d^2*tB = e^2*t1, and kernel-evaluate legacy fractions on the example decks."
+  ],
+  "does_not_show": "This submission proves exact-rational volume conservation for one rain pulse on a single fixed-parameter RTK triangle with 0 < tPeak <= tBase (treating uhCum as the integral of uhOrd by hand calculus rather than Lean integration) and does not prove IEEE-754 floating-point error bounds, monthly hydrograph-set switching, sub-wet-step behavior as a theorem, initial abstraction/decay, or conservation for K < 0 (which remains on the legacy path). It also does not validate RDII_UH_METHOD CONSERVING against observed sewer flow data or real calibrated networks, nor does the patch cover OpenSWMM 6's GeoPackage I/O, Python bindings, or GUI.",
+  "not_checked": [
+    "Live upstream GitHub repositories (HydroCouple/openswmm.engine at commit 03becde, USEPA/Stormwater-Management-Model at v5.2.4, and dickinsonre/swmm5-xsect-lean) were not fetched over the network to verify file line numbers or apply the git patch directly.",
+    "OpenSWMM Engine (unpatched and patched), EPA SWMM 5.2.4, and the submitted Python scripts were not compiled or executed; unattached binary .out/.rdii/.rpt files and authoring-session unit-test logs (224/230 test programs passing and 12-deck .rdii/.rpt comparisons) were not independently re-run.",
+    "Lean 4.36.0 kernel compilation of the 8 Lean files (68 theorems) was taken from the supplied sandboxed CI lean-replay check run rather than invoking a local Lean compiler."
+  ]
+}
