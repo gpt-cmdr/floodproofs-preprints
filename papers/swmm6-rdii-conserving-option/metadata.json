@@ -1,0 +1,170 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "swmm6-rdii-conserving-option",
+  "version": "v1",
+  "type": "lean-proof",
+  "title": "An opt-in OpenSWMM 6 option, RDII_UH_METHOD CONSERVING, makes the RTK unit hydrograph sum to R",
+  "abstract": "EPA SWMM 5.2.4 and OpenSWMM 6 sample the RTK triangle at the mid-point of each rain interval and drop the last partial interval, so the unit hydrograph can return R x S with S different from 1 (companion submission swmm5-rtk-unit-hydrograph-sum). This submission proves that giving period p the area of the unit triangle between (p-1)h and ph, over ceil(tBase/h) periods, returns exactly R: for exact rationals, one fixed-parameter hydrograph set, one pulse of rain, 0 < tPeak <= tBase and any h > 0, the periods sum to exactly 1 with no alignment needed (uhSumPeriod_exact, v6_conserving_exact). On a period lying wholly on one limb the area equals the legacy mid-point ordinate (cons_eq_mid_rise, cons_eq_mid_fall). A patch against OpenSWMM 6.0.0-alpha.4 (swmm6_rel 03becde) adds the option RDII_UH_METHOD CONSERVING, off by default. On 13 decks it returns S = 1.0000004 for every triangle deck, as the aligned controls do (decks B-I, from 0.31 to 1.11 under the legacy rule); with the option absent the .out hashes equal the unpatched engine's on all 13. Stored tBase < tPeak (K < 0) stays on the legacy path. Not validated against flow data.",
+  "plain_summary": "Changing how the RTK triangle is turned into rain-interval ordinates, from a mid-point sample to the triangle's area over each interval, makes the RDII volume exactly R times the rain for any rain interval. It is proved in Lean and run as an option in OpenSWMM 6 that is off by default, so existing models give the same answer. A model calibrated under the old rule has its R tied to the old volume and would need checking before switching. OpenSWMM Engine, developed by HydroCouple.",
+  "does_not_show": "Proved only on the stated domain (exact rationals, single fixed-parameter hydrograph set, one rain pulse, 0 < tPeak <= tBase, any h > 0, ceil(tBase/h) periods); stored tBase < tPeak (K < 0) stays on the legacy path and is not conserved. Nothing about floating-point arithmetic beyond 13 measured decks; nothing about monthly hydrograph sets, initial abstraction or storms longer than one rain interval as theorems; uhCum being the area under the ordinate is hand calculus, not Lean. Per-deck .rdii hashes, the .rpt comparison and the unit-test logs are not attached. Not validated against flow data. The GeoPackage reader and writer, the Python bindings and the GUI are not patched. One swmm6_rel commit.",
+  "credit": "named",
+  "credit_name": null,
+  "authors": [
+    {
+      "name": "Robert Dickinson",
+      "orcid": null,
+      "affiliation": null,
+      "github": "dickinsonre"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "OpenSWMM Engine, developed by HydroCouple (RDII.cpp, Copyright 2026 Caleb Buahin, Apache-2.0)",
+      "url": "https://github.com/HydroCouple/openswmm.engine"
+    },
+    {
+      "name": "EPA SWMM 5.2.4 (rdii.c, US EPA, public domain)",
+      "url": "https://github.com/USEPA/Stormwater-Management-Model"
+    }
+  ],
+  "human_verification": "human-directed-agent-verified",
+  "conflicts": null,
+  "topics": [
+    "rdii",
+    "rtk-unit-hydrograph",
+    "openswmm-6",
+    "volume-conservation",
+    "engine-option"
+  ],
+  "engines": [
+    {
+      "name": "OpenSWMM Engine, developed by HydroCouple",
+      "version": "6.0.0-alpha.4 (swmm6_rel)",
+      "commit": "03becde",
+      "maintainer_contact": "https://github.com/HydroCouple"
+    }
+  ],
+  "lean": {
+    "answer": "attached",
+    "reason": null,
+    "suggested_first_theorem": null,
+    "main_theorems": [
+      {
+        "name": "SwmmRdii.uhSumPeriod_exact",
+        "says": "For rational 0 < t1 <= tB and h > 0, once tB <= n*h the first n periods of the patched ordinate sum to exactly 1.",
+        "models": "RDIISolver::uhPeriodOrdinate under RDII_UH_METHOD CONSERVING, one rain interval, r = 1",
+        "assumes": "Exact rationals, 0 < t1 <= tB, h > 0, tB <= n*h"
+      },
+      {
+        "name": "SwmmRdii.v6_conserving_exact",
+        "says": "In the engine's integer seconds, the ceil(tBase/h) patched periods sum to exactly 1 for any rain interval h > 0 and any 0 < tPeak <= tBase.",
+        "models": "The patched getMaxPeriods and uhPeriodOrdinate loop",
+        "assumes": "Integer seconds, single hydrograph set, 0 < tPeak <= tBase, h > 0"
+      },
+      {
+        "name": "SwmmRdii.uhPeriod_eq",
+        "says": "Each patched period returns exactly the triangle's area over its interval.",
+        "models": "RDIISolver::uhPeriodOrdinate",
+        "assumes": "Exact rationals, 0 < t1 <= tB, h > 0"
+      },
+      {
+        "name": "SwmmRdii.cons_eq_mid_rise",
+        "says": "On a period lying wholly on the rising limb, the area equals the legacy mid-point ordinate.",
+        "models": "RDII.cpp uhOrdinate versus the conserving area",
+        "assumes": "Exact rationals, 0 < t1 <= tB, h > 0, period ends at or before the peak"
+      },
+      {
+        "name": "SwmmRdii.cons_eq_mid_fall",
+        "says": "On a period lying wholly on the falling limb, the area equals the legacy mid-point ordinate.",
+        "models": "RDII.cpp uhOrdinate versus the conserving area",
+        "assumes": "Exact rationals, 0 < t1 < tB, h > 0, period starts at or after the peak and ends at or before the base"
+      },
+      {
+        "name": "SwmmRdii.engine_cum_exact",
+        "says": "The running-area form sums to exactly 1 over ceil(tBase/h) periods in integer seconds.",
+        "models": "The conserving form in Fix.lean",
+        "assumes": "Integer seconds, 0 < tPeak <= tBase, h > 0"
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "quote": "The sum of the period areas telescopes to the running area at `⌈tBase / h⌉·h`, which is 1.",
+      "evidence": [
+        "lean/SwmmRdii/Fix.lean",
+        "lean/SwmmRdii/V6Option.lean"
+      ],
+      "does_not_show": "Proved only on the stated domain (exact rationals, single set, one pulse, 0 < tPeak <= tBase); that uhCum is the area under the ordinate is hand calculus."
+    },
+    {
+      "id": "C02",
+      "quote": "`uhPeriod_eq` proves that the patched function returns, for every period, exactly the triangle's area over that period's interval.",
+      "evidence": [
+        "lean/SwmmRdii/V6Option.lean",
+        "lean/SwmmRdii/Fix.lean"
+      ],
+      "does_not_show": "Exact rationals; the engine's doubles are measured on 13 decks, not proved."
+    },
+    {
+      "id": "C03",
+      "quote": "Every triangle deck under CONSERVING returns the same 1.0000004 as the aligned controls.",
+      "evidence": [
+        "data/results_v6_conserving.json",
+        "data/results_v6_patched_default.json",
+        "code/run_check.py",
+        "code/gen_decks.py",
+        "lean/SwmmRdii/V6Option.lean"
+      ],
+      "does_not_show": "13 synthetic decks, not real models; deck L (K < 0) is deliberately unchanged."
+    },
+    {
+      "id": "C04",
+      "quote": "Option absent: for all 13 decks the `.out` SHA-256 prefix and the engine S from the patched engine equal those of the unpatched engine",
+      "evidence": [
+        "data/results_v6_patched_default.json",
+        "data/results_v6.json"
+      ],
+      "does_not_show": "Per-deck .rdii hashes are attached only for deck A and its repeat; the 13-deck .rdii and .rpt comparisons rest on the authoring session's run."
+    },
+    {
+      "id": "C05",
+      "quote": "**Not validated against flow data.** CONSERVING makes the volume equal `R` times the rain.",
+      "evidence": [
+        "data/results_v6_conserving.json"
+      ],
+      "does_not_show": "A volume-bookkeeping result, not a calibration or accuracy result; a model calibrated under MIDPOINT carries the factor S inside its R."
+    }
+  ],
+  "rerun": "python tools/submit.py lean papers/swmm6-rdii-conserving-option",
+  "self_check": {
+    "checked": [
+      "Every number in manuscript.md comes from the author's repository README (dickinsonre/swmm5-xsect-lean, rdii/) or from data/results_v6.json, data/results_v6_patched_default.json and data/results_v6_conserving.json; the 13-deck out-hash and engine-S equalities and the 0.255% continuity maximum were recomputed from those files by Claude on 2026-12-17.",
+      "The Lean files Defs, Sum, Engine, Examples and V6 are the ones whose 49 theorems compiled under leanprover/lean4:v4.36.0 in the companion submission's replay; Fix.lean and V6Option.lean are the author's 4.24.0 files with licence header comments added."
+    ],
+    "unsure": [
+      "Fix.lean and V6Option.lean (19 theorems) have not been compiled under 4.36.0 by the author; the Lean toolchain could not be downloaded in the submitting session.",
+      "The engine runs and the patch unit tests were not repeated in the submitting session; the results files are the ones from the 2026-12-08 authoring session.",
+      "The 1 + 4e-7 offset between engine and exact values was not traced."
+    ],
+    "read_by_author": null
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": true,
+    "statement": "Claude (Anthropic) read rdii.c and RDII.cpp, wrote the Lean definitions and proofs, the OpenSWMM 6 patch and its unit tests (tests first), the Python transcription, the test decks and the runner, built and ran both engines, and drafted the manuscript. The Lean kernel checked every theorem in the authoring session. Bob Dickinson chose the question, asked for OpenSWMM 6 to be checked first, and chose an option that is off by default as the place for the fix.",
+    "builder_families": [
+      "anthropic-claude"
+    ],
+    "builder_models": [
+      "claude-fable-5-2",
+      "claude-opus-5-5"
+    ]
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}
