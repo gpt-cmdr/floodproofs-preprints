@@ -1,0 +1,103 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "99cc12e7091fdbd5444b307fb17abcfcb54a437d",
+  "model_family": "openai-gpt",
+  "model_id": "gpt-6.2-sol",
+  "screened_at": "2026-12-15",
+  "submission_version": "v1",
+  "review_kind": "revision",
+  "decision": "FIX",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The one-pulse exact-rational midpoint sum with b = floor(tBase/h) has the stated peak and tail corrections. The claimed mapping of every positive input K and of monthly sets to that domain is too broad.",
+      "evidence": "lean/SwmmRdii/Engine.lean:129; lean/SwmmRdii/Sum.lean:106; code/run_check.py:16",
+      "supported": "partly"
+    },
+    {
+      "claim": "For the stated domain, alignment yields S = 1, and misalignment can give an excess, a deficit or exact cancellation. The (5, 20, 3) example sums to 1.",
+      "evidence": "lean/SwmmRdii/Engine.lean:139; lean/SwmmRdii/Sum.lean:147; lean/SwmmRdii/Examples.lean:15; lean/SwmmRdii/Examples.lean:24; lean/SwmmRdii/Examples.lean:54",
+      "supported": "yes"
+    },
+    {
+      "claim": "The zero-recession sum and the specific negative-K deck give 25/81 and 1/2 respectively.",
+      "evidence": "lean/SwmmRdii/Sum.lean:156; lean/SwmmRdii/Examples.lean:42; lean/SwmmRdii/Examples.lean:45",
+      "supported": "yes"
+    },
+    {
+      "claim": "For the modeled domain, the given bounds imply deviations of at most +1/576 and strictly above -1/288 when h <= 300 seconds and both limbs are at least 3600 seconds.",
+      "evidence": "lean/SwmmRdii/Engine.lean:158; manuscript.md:93",
+      "supported": "yes"
+    },
+    {
+      "claim": "Across the 13 synthetic decks, the recorded S is 0.3086421064 to 1.1111116064, with maximum absolute exact-to-recorded difference 4.9533e-7. Routing continuity is -0.539% to +0.193%, including cases with large volume deviations.",
+      "evidence": "data/results.json:2; data/results.json:52; data/results.json:192; data/results.json:200",
+      "supported": "yes"
+    },
+    {
+      "claim": "The OpenSWMM and EPA rational ordinate transcriptions agree for positive peak and base times, and the two attached tables agree across all 13 decks except for .out hashes. Deck A and its repeat share the reported RDII hash prefix.",
+      "evidence": "lean/SwmmRdii/V6.lean:48; lean/SwmmRdii/V6.lean:67; data/results.json:2; data/results_v6.json:2; data/results_v6.json:264",
+      "supported": "yes"
+    },
+    {
+      "claim": "There are 6,496 input pairs at each of four wet steps. The counts exceeding 5% absolute deviation are 0, 1, 41 and 310 at 60, 300, 900 and 3600 seconds respectively. All census fields were reproduced.",
+      "evidence": "code/census.py:19; data/census.json:2; data/census.json:15; data/census.json:28; data/census.json:41",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-exceeds-evidence",
+      "file": "manuscript.md",
+      "line": 11,
+      "problem": "The statement that K > 0 puts engine runs inside the proved domain confuses the input K with a positive recession limb after conversion to integer seconds. Under the submission's own conversion, T = 1 hour and K = 0.0001 give tPeak = tBase = 3600 seconds. The general Lean statement also requires a <= b and three ordinate-placement inequalities, which the file-level summary in Sum.lean omits.",
+      "fix": "State the engine result in terms of the stored times, requiring a positive peak and recession limb and 0 < h <= min(tPeak, tBase - tPeak), with the stated floor count. Name the separate case by stored equality tBase = tPeak and identify K = 0 as an example. Apply the same distinction in metadata.json and list the actual hypotheses in lean/SwmmRdii/Sum.lean's header."
+    },
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-exceeds-evidence",
+      "file": "manuscript.md",
+      "line": 100,
+      "problem": "The claim that uhSum_closed still applies with monthly sets is unconditional. Its type requires the last included midpoint to precede the base of the triangle being summed. A count driven by a longer month need not satisfy that requirement for a shorter month. Even an additional midpoint before the shorter base can contribute a nonzero term beyond the shorter month's floor count.",
+      "fix": "State that monthly engine behavior is outside the formalized engine result. If retaining a statement about uhSum_closed, make it conditional on the actual per-triangle count and all its midpoint hypotheses, without substituting the single-set floor count or modulo remainder for a shared count."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "scope-and-limits",
+      "file": "metadata.json",
+      "line": 8,
+      "problem": "The plain summary calls the aligned engine volume exactly R times rain, while the aligned deck measurements are slightly above 1. The manuscript and metadata also describe the signed deviations as a range of volumes, and the manuscript's calibration sentence reads as a general claim for calibrated models.",
+      "fix": "Use exact language for the rational model and approximate language for the aligned measurements. Report the observed volume as about 30.86% to 111.11% of R times the rain volume, or as deviations of about -69.14% to +11.11%. Present calibration absorption as an observation about a fixed multiplicative volume factor under the model assumptions."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "engine-reproducibility",
+      "file": "manuscript.md",
+      "line": 107,
+      "problem": "The rerun section documents the EPA run but gives no OpenSWMM build configuration or command. The included control evidence records matching truncated hashes, while full byte comparisons remain author-reported.",
+      "fix": "Add the OpenSWMM build and invocation at 03becde, including the midpoint method setting and build options. If the raw outputs are available, attach full per-deck RDII hashes or record the exact comparison command and label which checks the attached data support."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "human-verification",
+      "file": "metadata.json",
+      "line": 30,
+      "problem": "The declared tier is consistent with the described human direction and machine checks. The account says who chose the question and directed the work, while leaving the human review of scope and limits unspecified.",
+      "fix": "Briefly say what scope and limits a human reviewed if that occurred. Otherwise use the corresponding tier or omit the optional field."
+    }
+  ],
+  "lean_in_words": [
+    "uhSum_closed adds midpoint ordinates over the rationals. It requires 0 < tPeak < tBase, h > 0, a <= b, midpoint a at or before the peak, midpoint a + 1 strictly after it, and midpoint b before the base. The squared terms use the offsets from a*h and b*h. The hypotheses hold for tPeak = 450, tBase = 900, h = 300, a = 2 and b = 3, where the peak is exactly at midpoint 2 and the sum is 10/9.",
+    "engine_hyps and engine_sum derive those placements and the base remainder for natural-number seconds, with 0 < h <= tPeak, tPeak + h <= tBase, and the modeled count floor(tBase/h). engine_exact_of_dvd adds divisibility of both times by h. The bounds use a peak offset of magnitude at most h/2 and a base remainder in [0,h). The aligned control (3600, 10800, 300) satisfies these assumptions.",
+    "exact_iff is an algebraic equivalence for the closed-form expression when 0 < tPeak < tBase. The misaligned example has a = 2, b = 6, d = -1 and e = 2, making d^2*tBase and e^2*tPeak both 20. not_always_one refutes a universal claim even within the positive-limb domain, using the 10/9 example.",
+    "uhSum_K0 requires equality of the base and peak, a positive peak and interval, and the final midpoint strictly before the peak. The value is (b*h/tPeak)^2, giving 25/81 for (tPeak, h, b) = (540, 300, 1). ex_negK directly evaluates the transcribed loop at (3600, 1800, 300, 6) to 1/2.",
+    "uhOrd6_eq equates the rational ordinate definitions at every time for positive peak and base values. A falling-limb evaluation requires tPeak < t < tBase, so the added positive-recession guard is satisfied on that branch. uhSum6_eq gives equality for the same h and count, and the v6 engine sum, divisibility and bounds inherit their respective EPA hypotheses."
+  ],
+  "does_not_show": "The proof covers one fixed-parameter pulse in exact rational arithmetic. The engine evidence consists of 13 synthetic test decks, with no real-world calibration or accuracy result and no general result for monthly sets, longer storms, abstraction, cutoffs or native floating-point behavior.",
+  "not_checked": [
+    "Native engine executions, build flags, raw .rdii and .out bytes, and byte parity outside the submitted null-control summaries were not independently checked. All 13 exact deck results and both attached JSON tables were checked, and all seven listed SHA-256 digests matched.",
+    "The external upstream repositories, source line references, build-helper link and exact upstream NOTICE text were not fetched during the offline screening. The attached Apache-2.0 license and NOTICE, modification attribution and EPA public-domain credit were inspected.",
+    "The recorded sandboxed Lean replay was supplied with the task. The 49 theorem declarations and theorem statements were inspected without executing the submission. Consent and any human scope review beyond the submitted author account were not independently verified."
+  ]
+}

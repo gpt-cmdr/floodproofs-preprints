@@ -233,6 +233,24 @@
       "doi": null,
       "status": "current",
       "status_reason": null
+    },
+    {
+      "id": "FL-2026-0014",
+      "slug": "swmm5-rtk-unit-hydrograph-sum",
+      "version": "v1",
+      "type": "lean-proof",
+      "title": "The RTK unit hydrograph in EPA SWMM 5.2.4 and OpenSWMM 6 does not always return R",
+      "url": "https://floodproofs.com/papers/swmm5-rtk-unit-hydrograph-sum.html",
+      "source_repo": "gpt-cmdr/floodproofs-preprints",
+      "source_pr": 36,
+      "source_commit": "d69da444d92aaec04c551a2dbc53febefff68376",
+      "posted": "2026-12-16",
+      "posted_by": "panel",
+      "review_label": "posted",
+      "lean_label": "Lean compiles",
+      "doi": null,
+      "status": "current",
+      "status_reason": null
     }
   ]
 }

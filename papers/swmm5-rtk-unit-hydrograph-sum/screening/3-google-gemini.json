@@ -1,0 +1,74 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "d445b24e64384b07c85f26adb0bc2808a803650f",
+  "model_family": "google-gemini",
+  "model_id": "gemini-4-carbon",
+  "screened_at": "2026-12-15",
+  "submission_version": "v1",
+  "review_kind": "revision",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Over exact rationals for one unit pulse of rain on a single fixed-parameter RTK triangle, when integer seconds satisfy 0 < h <= tPeak and tPeak + h <= tBase with ordinate count b = floor(tBase / h), EPA SWMM 5.2.4's midpoint-sampled convolution loop returns R * S where S = 1 + d^2 / (tPeak * (tBase - tPeak)) - e^2 / (tBase * (tBase - tPeak)), d is the offset from tPeak to the nearest multiple of h, and e = tBase mod h.",
+      "evidence": "lean/SwmmRdii/Sum.lean:107-114; lean/SwmmRdii/Engine.lean:129-135",
+      "supported": "yes"
+    },
+    {
+      "claim": "Alignment (h dividing both tPeak and tBase) guarantees S = 1, while in general on the closed-form domain S = 1 iff d^2 * tBase = e^2 * tPeak (so misaligned inputs can over-count, under-count, or cancel exactly, as in tPeak = 5, tBase = 20, h = 3), refuting the universal sum-to-R conjecture.",
+      "evidence": "lean/SwmmRdii/Sum.lean:134-153; lean/SwmmRdii/Engine.lean:139-154; lean/SwmmRdii/Examples.lean:54-65",
+      "supported": "yes"
+    },
+    {
+      "claim": "On the engine_sum domain, S is strictly greater than 1 - h^2 / (tBase * (tBase - tPeak)) and at most 1 + (h / 2)^2 / (tPeak * (tBase - tPeak)) (-1/288 to +1/576, or -0.348% to +0.174% rounded outward, at h = 300 s and t1 = t2 = 3600 s); outside that domain, tBase = tPeak (K = 0) gives (b * h / tPeak)^2.",
+      "evidence": "lean/SwmmRdii/Engine.lean:158-165; lean/SwmmRdii/Sum.lean:157-162; manuscript.md:93",
+      "supported": "yes"
+    },
+    {
+      "claim": "Across 13 synthetic test decks run through stock EPA SWMM 5.2.4, measured RDII volume ratios from the binary .rdii interface file agree with the exact rational loop sums within 5e-7 (engine_S / exact_S = 1 + 4.1e-7 to 4.6e-7), spanning -69% (25/81 on deck I_K0) to +11% (10/9 on decks B and C) relative to R.",
+      "evidence": "data/results.json:3-270; lean/SwmmRdii/Examples.lean:12-51; manuscript.md:70-88",
+      "supported": "yes"
+    },
+    {
+      "claim": "Reported routing continuity error stays within +/-0.54% (-0.539% to +0.193%) across all 13 test decks, so routing continuity does not expose the RDII volume miscount.",
+      "evidence": "data/results.json:20-260; manuscript.md:17",
+      "supported": "yes"
+    },
+    {
+      "claim": "OpenSWMM 6.0.0-alpha.4's transcribed ordinate function uhOrd6 equals EPA SWMM 5.2.4's uhOrd for all times t whenever tPeak > 0 and tBase > 0, yielding identical rational loop sums and bounds, and data/results_v6.json matches data/results.json on every reported RDII metric across all 13 decks (and matches the deck A .rdii SHA-256 prefix 53327b9ad817fde6).",
+      "evidence": "lean/SwmmRdii/V6.lean:48-109; data/results_v6.json:3-270",
+      "supported": "yes"
+    },
+    {
+      "claim": "On a 6,496-point synthetic grid of (T, K) single-hydrograph inputs (T = 0.25..6.00 h by 0.05 h, K = 0.5..6.0 by 0.1) using IEEE-754 double truncation to integer seconds, a 1-hour wet step puts 310 inputs more than 5% off R.",
+      "evidence": "data/census.json:41-53; code/census.py:19-41",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "accurate-line-citations",
+      "file": "manuscript.md",
+      "line": 11,
+      "problem": "manuscript.md (lines 11 and 52) and metadata.json (lines 7 and 62) cite lean/SwmmRdii/Sum.lean lines 106-110 for uhSum_closed and its placement hypotheses, whereas line 106 is the end of the doc-comment and theorem uhSum_closed with its hypotheses spans lines 107-111 (with placement hypotheses hA1, hA2, hB on lines 109-111).",
+      "fix": "Update the Sum.lean line-range citation in manuscript.md and metadata.json from 106-110 to 107-111 (or 109-111 when citing the three placement hypotheses specifically)."
+    }
+  ],
+  "lean_in_words": [
+    "SwmmRdii.uhSum_closed (Sum.lean:107-114): For rational t1, tB, h with 0 < t1 < tB and 0 < h, and natural numbers a <= b whose midpoint sample times satisfy a*h - h/2 <= t1 < a*h + h/2 and b*h - h/2 < tB, the sum of the first b midpoint-sampled ordinates of the unit-area RTK triangle scaled by h/3600 equals 1 + (t1 - a*h)^2 / (t1 * (tB - t1)) - (tB - b*h)^2 / (tB * (tB - t1)). Hypotheses are jointly satisfiable (discharged generically by engine_hyps).",
+    "SwmmRdii.engine_sum (Engine.lean:129-133): For natural-number seconds t1, tB, h satisfying 0 < h, h <= t1, and t1 + h <= tB, evaluating b = tB / h (integer division) midpoint ordinates yields 1 + (t1 - nRise(t1, h)*h)^2 / (t1 * (tB - t1)) - (tB % h)^2 / (tB * (tB - t1)), where nRise(t1, h) = (2*t1 + h) / (2*h) rounds t1/h half-up so |t1 - nRise*h| is the distance from t1 to the nearest multiple of h. Jointly satisfiable for any h >= 1, t1 >= h, tB >= t1 + h.",
+    "SwmmRdii.uhSum_aligned (Sum.lean:134-135) and SwmmRdii.engine_exact_of_dvd (Engine.lean:139-141): When h > 0 divides both t1 and tB with 1 <= t1/h < tB/h (or 0 < h <= t1 and t1 + h <= tB in natural numbers), the sum of tB / h midpoint ordinates is identically 1.",
+    "SwmmRdii.exact_iff (Sum.lean:148-149) and SwmmRdii.ex_exact_misaligned (Examples.lean:54): For rational d, e, t1, tB with 0 < t1 < tB, the closed-form expression equals 1 if and only if d^2 * tB = e^2 * t1; kernel computation confirms uhSum 5 20 3 6 = 1 where 3 divides neither 5 nor 20.",
+    "SwmmRdii.engine_bounds (Engine.lean:158-160): Under 0 < h, h <= t1, and t1 + h <= tB in natural numbers, uhSum t1 tB h (tB / h) is strictly greater than 1 - h^2 / (tB * (tB - t1)) and at most 1 + (h/2)^2 / (t1 * (tB - t1)).",
+    "SwmmRdii.uhSum_K0 (Sum.lean:157-159): Outside the t1 < tB closed-form domain, when tB = t1 > 0, h > 0, and b*h - h/2 < t1, all b sampled midpoints fall on the rising limb and uhSum t1 t1 h b = (b*h / t1)^2.",
+    "SwmmRdii.not_always_one and SwmmRdii.ex_* (Examples.lean:12-65): Kernel-evaluated rational arithmetic gives exact uhSum values for all 13 test decks (including ex_K0 = 25/81 and ex_negK = 1/2 outside the closed-form domain) and disproves universal unit-sum conservation inside the engine_sum domain via counterexample (t1 = 450, tB = 900, h = 300) where uhSum = 10/9 != 1.",
+    "SwmmRdii.uhOrd6_eq, SwmmRdii.uhSum6_eq, SwmmRdii.v6_engine_sum, SwmmRdii.v6_exact_of_dvd, SwmmRdii.v6_bounds, and SwmmRdii.v6_ex_* (V6.lean:48-109): Whenever rational t1 > 0 and tB > 0 (including tB <= t1), OpenSWMM 6's transcribed ordinate uhOrd6 equals EPA SWMM 5.2.4's uhOrd at every time t, so OpenSWMM 6's single-pulse loop sum uhSum6 satisfies the identical closed form, divisibility exactness, bounds, and concrete deck evaluations."
+  ],
+  "does_not_show": "The Lean proofs operate over exact rationals for a single fixed-parameter RTK triangle and one rain-interval pulse, whereas IEEE-754 floating-point behavior, multi-interval storms, sub-wet-step intervals, and K < 0 are evaluated empirically on 13 synthetic decks rather than proved as general theorems. The work does not formalize monthly varying hydrograph sets, initial abstraction, ZERO_RDII cutoffs, or run-end truncation, and makes no accuracy claim about calibrated real-world sewershed models against observed flows.",
+  "not_checked": [
+    "Submitted Python scripts (code/*.py) were read-only inspected and never executed; all exact rational loop sums, closed-form identities, bounds, and the 6,496-point census.json counts were recomputed independently in memory with Python stdlib.",
+    "Stock EPA SWMM 5.2.4 (commit 7952ca8) and OpenSWMM Engine 6.0.0-alpha.4 (commit 03becde) binaries were not compiled or run during screening to regenerate data/results.json, data/results_v6.json, or the unattached per-deck .rdii/.out/.rpt files.",
+    "External upstream repositories (USEPA/Stormwater-Management-Model, HydroCouple/openswmm.engine, and dickinsonre/swmm5-xsect-lean) were not accessed over the network; quoted C/C++ line numbers and upstream NOTICE text were checked against the submission files."
+  ]
+}
