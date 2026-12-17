@@ -1,0 +1,92 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "5f2dfcf4f76befa137390506d5ed9467938b8948",
+  "model_family": "xai-grok",
+  "model_id": "grok-4.7",
+  "screened_at": "2026-12-16",
+  "submission_version": "v1",
+  "review_kind": "initial",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "For exact rationals with 0 < tPeak <= tBase and h > 0, once n*h >= tBase the patched period areas sum to exactly 1, with no alignment requirement.",
+      "evidence": "lean/SwmmRdii/V6Option.lean:84",
+      "supported": "yes"
+    },
+    {
+      "claim": "In integer seconds the patched count ceil(tBase/h) = (tBase + h - 1)/h periods sums to exactly 1 for any h > 0 and any 0 < tPeak <= tBase, including K = 0.",
+      "evidence": "lean/SwmmRdii/V6Option.lean:90",
+      "supported": "yes"
+    },
+    {
+      "claim": "uhPeriod equals the uhCum difference on every period, and on a period lying wholly on one limb that difference equals the legacy mid-point ordinate times h/3600.",
+      "evidence": "lean/SwmmRdii/V6Option.lean:44",
+      "supported": "partly"
+    },
+    {
+      "claim": "The legacy mid-point loop is not always 1. The 13-deck exact midpoint fractions are 1, 10/9, 28/27, 470/551, 6400/9401, 335977550/335858403, 1714860/1746901, 25/81 and 1/2, as listed.",
+      "evidence": "lean/SwmmRdii/Examples.lean:15",
+      "supported": "yes"
+    },
+    {
+      "claim": "On the 13 decks, CONSERVING engine S rounds to 1.0000004 for every triangle deck (K >= 0), matching the aligned controls at 7 decimals, and deck L (K < 0) stays 0.5000002.",
+      "evidence": "data/results_v6_conserving.json:13",
+      "supported": "yes"
+    },
+    {
+      "claim": "With the option absent, the patched engine's .out SHA-256 prefix and engine S equal the unpatched engine on all 13 decks. Under CONSERVING, decks A, A2, J, K and L keep that .out prefix, and deck A's repeated .rdii prefix 53327b9ad817fde6 matches EPA SWMM 5.2.4 and the unpatched engine.",
+      "evidence": "data/results_v6_patched_default.json:22",
+      "supported": "yes"
+    },
+    {
+      "claim": "The patch is 11 files, 411 lines added and 6 removed, against swmm6_rel commit 03becde. MIDPOINT is the default. K < 0 stays on the legacy ordinate and the legacy period count.",
+      "evidence": "code/rdii-uh-method-conserving.patch:143",
+      "supported": "yes"
+    },
+    {
+      "claim": "Reported RDII volumes in 10^6 L match R times the rain volume times the exact S, rounded to 0.001 (for example 10/9 to 11.111, 470/551 to 8.530, 25/81 to 3.086).",
+      "evidence": "manuscript.md:73",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "numeric-claim-scope",
+      "file": "manuscript.md",
+      "line": 95,
+      "problem": "Under CONSERVING, the largest absolute routing continuity error is 0.255% (deck K), so the stated +/-0.26% band matches that run. Deck I_K0 is -0.539% under MIDPOINT in data/results_v6.json and data/results_v6_patched_default.json, and switching it to CONSERVING changes the continuity error by +0.390 percentage points. metadata.json self_check calls 0.255% the continuity maximum recomputed from all three OpenSWMM result files; 0.255% is the CONSERVING maximum, not the maximum of every continuity value in those files.",
+      "fix": "Say the +/-0.26% band is the CONSERVING runs (maximum 0.255% on deck K), and note deck I's MIDPOINT continuity of -0.539% and the +0.390 point change. In metadata.json self_check, say 0.255% is the maximum absolute routing continuity error in data/results_v6_conserving.json."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "comment-overclaim",
+      "file": "code/rdii-uh-method-conserving.patch",
+      "line": 48,
+      "problem": "The RdiiUhMethod::CONSERVING one-line comment says the ordinates sum to R for any T, K and interval. The comment block immediately above, the uhPeriodOrdinate guard, and the manuscript exclude K < 0 (tBase < tPeak), which stays on MIDPOINT and is not conserved (deck L, S = 1/2).",
+      "fix": "Change that comment so CONSERVING sums to R for any T and interval with tPeak <= tBase (K >= 0), and state that K < 0 keeps the MIDPOINT ordinates."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "stale-comment",
+      "file": "code/gen_decks.py",
+      "line": 14,
+      "problem": "The G_typical note says tBase 12960. The double truncation documented in Examples.lean stores 12959 s, which is the tBase in data/results_v6.json. The midpoint sum at 12960 s is 31115/31104, not the table value 335977550/335858403 proved for 12959 s.",
+      "fix": "Change the G_typical note to tBase 12959, the value int(1.2*(1+2.0)*3600) stores."
+    }
+  ],
+  "lean_in_words": [
+    "uhSumCum_exact says that if 0 < tPeak <= tBase and n*h >= tBase, the sum of uhCum(p*h) - uhCum((p-1)*h) over the first n periods is exactly 1. Those hypotheses can hold together, including K = 0 (tPeak = tBase) and peaks that are not on an interval boundary. uhCum is defined as the piecewise running-area formula; Lean proves the branches meet at the peak when tPeak < tBase, and the write-up correctly says that uhCum being the integral of the legacy ordinate is hand calculus.",
+    "uhPeriod_eq says each CONSERVING period equals that uhCum difference. On a period that lies wholly on one limb, cons_eq_mid_rise and cons_eq_mid_fall say the difference equals the legacy mid-point ordinate times h/3600, so only the period that holds the peak and the period that holds the end of the base need the area branch.",
+    "uhSumPeriod_exact and v6_conserving_exact say the patched function, including the engine's ceil(tBase/h) periods in integer seconds, sums to exactly 1 for any h > 0 and any 0 < tPeak <= tBase. The period count (tBase + h - 1)/h is the usual ceiling for positive integers, and tBase <= n*h holds for that n. Six kernel theorems (decks B, C, E, F, H and I) evaluate that patched loop and get 1.",
+    "The legacy theorems say the mid-point loop returns 1 + d^2/(tPeak*t2) - e^2/(tBase*t2) when h <= tPeak and h <= tBase - tPeak, and not_always_one shows this is not always 1. uhOrd6_eq says OpenSWMM's ordinate equals EPA SWMM 5.2.4's whenever tPeak > 0 and tBase > 0, with no assumption on their order. Kernel values reproduce the manuscript fractions, including 10/9, 28/27, 470/551, 6400/9401, 25/81 and, for tBase < tPeak, 1/2. K < 0 is outside the conserving theorems, and the patch leaves it on the legacy path."
+  ],
+  "does_not_show": "The proofs cover exact rationals, one fixed-parameter hydrograph set, one rain pulse, and 0 < tPeak <= tBase; stored tBase < tPeak stays on the legacy path and is not conserved. They do not prove floating-point agreement, monthly hydrograph sets, initial abstraction, or storms longer than one rain interval, and the 13 decks are not a comparison with monitored flow.",
+  "not_checked": [
+    "The Lean 4.36.0 sandbox replay was not re-run. The supplied CI result was used: actions run 49954284957, toolchain leanprover/lean4:v4.36.0, 68 theorems, zero sorry, axioms only propext, Classical.choice and Quot.sound. No sorry or native_decide appears in the eight Lean files, and the theorem count is 68.",
+    "EPA SWMM 5.2.4 and OpenSWMM were not executed. .out and .rdii bytes beyond the recorded 16-hex SHA-256 prefixes are not in the folder. Per-deck .rdii hashes other than deck A, the .rpt text, and the unit-test logs are not attached, as the manuscript says.",
+    "Upstream RDII.cpp and the NOTICE file at HydroCouple/openswmm.engine commit 03becde were not fetched. The bundled Apache-2.0 text, the bundled NOTICE, and the patch hunks were read. The quoted legacy lines match the hunks at RDII.cpp:131 and RDII.cpp:710-712.",
+    "The manuscript's report that stock EPA SWMM 5.2.4 rejects RDII_UH_METHOD with ERROR 205 is not in the attached files and was not re-checked."
+  ]
+}

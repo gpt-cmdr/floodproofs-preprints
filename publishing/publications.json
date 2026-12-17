@@ -251,6 +251,24 @@
       "doi": null,
       "status": "current",
       "status_reason": null
+    },
+    {
+      "id": "FL-2026-0015",
+      "slug": "swmm6-rdii-conserving-option",
+      "version": "v1",
+      "type": "lean-proof",
+      "title": "An opt-in OpenSWMM 6 option, RDII_UH_METHOD CONSERVING, makes the RTK unit hydrograph sum to R",
+      "url": "https://floodproofs.com/papers/swmm6-rdii-conserving-option.html",
+      "source_repo": "gpt-cmdr/floodproofs-preprints",
+      "source_pr": 38,
+      "source_commit": "282a09173f3cb39b68d39f398f53ca90abd5b7a5",
+      "posted": "2026-12-17",
+      "posted_by": "panel",
+      "review_label": "posted",
+      "lean_label": "Lean compiles",
+      "doi": null,
+      "status": "current",
+      "status_reason": null
     }
   ]
 }
