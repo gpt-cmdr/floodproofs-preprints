@@ -1,0 +1,298 @@
+{
+  "schema": "floodlean-submission/1",
+  "slug": "converged-2d-cpu-parity-and-boundary-qa",
+  "version": "v1",
+  "type": "preprint",
+  "title": "When matching water levels hide closed outlets — CPU parity, step convergence and boundary checks for 2D flood models",
+  "abstract": "On a composite flood model, two programs agreed bit for bit on every saved cell stage while omitting 151 of 152 outlets. Opening the outlets preserved CPU stage agreement and changed the apparent speed advantage chiefly through native startup. We reanalyze quiet CPU measurements of fast-unsteady v0.7.0 against Linux HEC-RAS 7.0.2. The shipped solver policy finished sooner in 14/14 one-core settings and 22/23 eight-core settings with the outlet edit excluded. Across 13 paired comparisons, retrying unconverged steps added 4.70%–21.17% to elapsed time and left zero steps flagged as unconverged. Of 75 saved-stage comparisons, 69 passed the 0.01 ft test. Of 23 separate full reports, 20 reached L2. We give a procedure for auditing boundary routing, solver selection, stopped iterations and output coverage before interpreting a timing ratio.",
+  "plain_summary": "Two programs can calculate the same water level because both kept the same outlet closed. Check which lines actually carried water, then look at the first cells to get wet and the times when the calculation struggled. Time the whole job as well as the part that advances the flood. Otherwise a long startup can make a modest change in calculation speed look much larger.",
+  "does_not_show": "The cases are selected benchmark windows with limited repeats. Solver coverage differs, a successful run can remain unqualified, and many timings lack a paired full grade. The public tables support recomputation of the summaries. They omit the prepared decks, raw traces and full result files needed to rerun the hydraulics or independently inspect every face. Agreement between implementations cannot establish that the deck represents its intended watershed or that either prediction matches observations. Experimental, non-regulatory software with no P.E. seal or agency endorsement.",
+  "credit": "named",
+  "credit_name": null,
+  "authors": [
+    {
+      "name": "William M. Katzenmeyer, P.E., C.F.M.",
+      "github": "gpt-cmdr",
+      "orcid": "https://orcid.org/0009-0009-3288-8204",
+      "affiliation": "CLB Engineering Corporation",
+      "consent": "On 2026-12-30 William M. Katzenmeyer (@gpt-cmdr) directed and approved drafting and submission of this technical note under his named authorship. Full line-by-line human review is not attested."
+    }
+  ],
+  "contributors": [],
+  "human_verification": "human-directed-agent-verified",
+  "conflicts": "The author is President and Principal Engineer of CLB Engineering Corporation, which develops ras-commander-fast-unsteady and FloodProofs and provides commercial hydraulic and hydrologic engineering services.",
+  "topics": [
+    "2D hydraulics",
+    "CPU solver parity",
+    "step convergence",
+    "boundary conditions",
+    "HEC-DSS 7",
+    "benchmark methodology"
+  ],
+  "engines": [
+    {
+      "name": "ras-commander-fast-unsteady",
+      "version": "v0.7.0",
+      "commit": "e6fd5c8aa7b6b4181ac049bff0941779f5e54db2"
+    },
+    {
+      "name": "HEC-RAS",
+      "version": "7.0.2 (Linux)"
+    }
+  ],
+  "lean": {
+    "answer": "does-not-fit",
+    "reason": "Timing, compiled output comparisons and behavior of specific prepared inputs are empirical observations. A proof of the halving rule alone could not establish them."
+  },
+  "claims": [
+    {
+      "id": "C01",
+      "quote": "All 144/144 measured CPU processes wrote HDF and HEC-DSS 7 and returned exit code 0.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/dss-output.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-cli/src/dss_out.rs"
+      ],
+      "does_not_show": "Measured processes only. Five earlier loader failures are outside this set. Completion does not establish correct values."
+    },
+    {
+      "id": "C02",
+      "quote": "The release CI checks Windows and Linux executables in both oneMKL-only and combined release builds for FMA-family instructions [@gates].",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/.github/workflows/ci.yml",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/CHANGELOG.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-cli/src/main.rs"
+      ],
+      "does_not_show": "The checks inspect executable instructions. Dynamically loaded libraries and thread scheduling are outside that test."
+    },
+    {
+      "id": "C03",
+      "quote": "An explicit `--solver auto` request selects direct `faer` on eligible 2D-only builds with fewer than 8,000 physical cells across the areas.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-cli/src/main.rs",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv"
+      ],
+      "does_not_show": "Applies only to eligible builds and requests. The default SWE runs here used Jacobi-PCG."
+    },
+    {
+      "id": "C04",
+      "quote": "The shipped solver policy finished sooner in 14/14 one-core settings and 22/23 eight-core settings with the outlet edit excluded.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/single_storm.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/native.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/README.md"
+      ],
+      "does_not_show": "Arithmetic means within settings. The edited outlet control is excluded here. This is a timing comparison across selected windows."
+    },
+    {
+      "id": "C05",
+      "quote": "BaldEagle p19 was the only eight-core loss at 0.85×, compared with 2.72× on one core.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/single_storm.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/native.csv",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-2d/src/route.rs"
+      ],
+      "does_not_show": "The allocation and the CPU worker count differ. This exception does not determine a general mesh-size threshold."
+    },
+    {
+      "id": "C06",
+      "quote": "Forcing `--solver mkl` was slower than native in 12/22 eight-core settings.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/native.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/README.md"
+      ],
+      "does_not_show": "Only settings with that solver measured on this hardware. Unmeasured combinations receive no rank."
+    },
+    {
+      "id": "C07",
+      "quote": "The native Galveston `strace` spans 158.728 s (about 159 s), with 0.525 s between first and last DSS file activity, or 0.33%.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/dss.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/stage_c.py",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md"
+      ],
+      "does_not_show": "Elapsed file-activity span from a separate trace, including gaps. No incremental I/O cost can be inferred."
+    },
+    {
+      "id": "C08",
+      "quote": "For an eligible 2D event step, v0.7.0 discards the failed attempt and retries the interval in halves down to 1/16 of its original length.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-2d/src/pieces.rs",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/converged-steps.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-cli/src/main.rs"
+      ],
+      "does_not_show": "A last piece can still fail. Coupled reaches and warm-up follow the native policy."
+    },
+    {
+      "id": "C09",
+      "quote": "All 13 retry runs finished with zero unresolved steps, at an overhead of 4.70%–21.17%.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/convergence.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/converged-steps.md"
+      ],
+      "does_not_show": "First pairs at eight cores. Zero unresolved steps does not establish interval independence or parity."
+    },
+    {
+      "id": "C10",
+      "quote": "They report 0–11% overhead on benchmark plans, 49% on Spring DW at a 1 min step and about 2× total time on MIDG02 SWE at a 5 s step.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/CHANGELOG.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/converged-steps.md"
+      ],
+      "does_not_show": "A separate release test set with other step sizes and execution routes. These are observations, not bounds."
+    },
+    {
+      "id": "C11",
+      "quote": "Among 75 graded runs, 69 passed the stage test and 26 were bitwise equal.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/README.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md"
+      ],
+      "does_not_show": "Only graded cell-stage runs. The bitwise subset does not establish whole-file identity."
+    },
+    {
+      "id": "C12",
+      "quote": "Full L2 passed in 20/23 reports, with two `not at parity` verdicts and one `not graded`.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/harness/compare.py",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md"
+      ],
+      "does_not_show": "Separate full native files and faer subset. The ungraded comparison is outside the pass count."
+    },
+    {
+      "id": "C13",
+      "quote": "Both Jacobi-PCG runs missed by up to 5.56 ft.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md"
+      ],
+      "does_not_show": "The long unqualified breach has no full reference grade here. Its short window alone misses this behavior."
+    },
+    {
+      "id": "C14",
+      "quote": "Four pit-area cells exceeded tolerance with `faer` (3.01 ft maximum), three with oneMKL (1.24 ft).",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/known-gaps.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md"
+      ],
+      "does_not_show": "The local cause in these runs remains unresolved."
+    },
+    {
+      "id": "C15",
+      "quote": "With default loss rounding, both `faer` and oneMKL missed by 0.0121 ft in two cells each.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/known-gaps.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-cli/src/main.rs"
+      ],
+      "does_not_show": "The Linux rounding control concerns the faer CPU run only."
+    },
+    {
+      "id": "C16",
+      "quote": "The MIDG02 SWE full report records a maximum `Stage per Face` difference of 16.6 ft.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/harness/compare.py"
+      ],
+      "does_not_show": "The face-level diagnosis is reported by the companion and archive. The public tables omit face arrays."
+    },
+    {
+      "id": "C17",
+      "quote": "Only the first line identified that area, leaving 151 of 152 outlets closed.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/native-defects.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md",
+        "https://github.com/gpt-cmdr/floodproofs-preprints/blob/b66e810b5387a386b59cc06773731c32b6adb467/papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md"
+      ],
+      "does_not_show": "This one-based index applies to the compiled area, not every model. Outflow series require separate inspection."
+    },
+    {
+      "id": "C18",
+      "quote": "Both graded CPU runs matched their respective native stages bit for bit.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/guadalupe.csv",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/native-defects.md"
+      ],
+      "does_not_show": "One graded eight-core faer run per version. The edit lacks a full grade."
+    },
+    {
+      "id": "C19",
+      "quote": "Both default GPU comparisons exceeded 0.01 ft after the edit [@dwGPU] [@ensemble].",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md",
+        "https://github.com/gpt-cmdr/floodproofs-preprints/blob/b66e810b5387a386b59cc06773731c32b6adb467/papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md"
+      ],
+      "does_not_show": "These paired stage checks concern the edited input. Neither establishes individual outlet-flow accuracy."
+    },
+    {
+      "id": "C20",
+      "quote": "Of the 383.99 s increase in native wall time, 375.82 s came before the event loop.",
+      "evidence": [
+        "CLAIM_MAP.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/native.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/guadalupe.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv"
+      ],
+      "does_not_show": "The edited baseline has one phase-timed native observation. A separate wall-only control stays outside the mean."
+    }
+  ],
+  "rerun": "At gpt-cmdr/floodproofs commit 475c7cb88d95f0af3c3d5818ae155b05cb5a842e, run python papers/multi_storm_ensemble_batched_engine/verify_numbers.py. Apply the additional grouping and phase formulas in CLAIM_MAP.md to the pinned CSVs. A fresh hydraulic run requires inputs outside the extracts.",
+  "self_check": {
+    "checked": [
+      "The drafting agent recomputed the public timing, phase, convergence and grading summaries and checked the retained CPU records.",
+      "The agent checked the manuscript quotations, citation coverage, public file hashes and release code paths."
+    ],
+    "unsure": [
+      "The archived face diagnosis cannot be reconstructed from the public cell summaries.",
+      "The cause of the local MIDG02 DW differences in these runs remains open."
+    ],
+    "read_by_author": null
+  },
+  "about_work": null,
+  "maintainer_material": "none",
+  "ai_assistance": {
+    "used": true,
+    "statement": "Under human direction an OpenAI Codex agent drafted the text, inspected the release and archived evidence, wrote an audit script and checked the submitted files. See AI_DISCLOSURE.md.",
+    "builder_families": [
+      "OpenAI"
+    ],
+    "builder_models": [
+      "gpt-6.3-astra"
+    ]
+  },
+  "licenses": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "hold": []
+}
