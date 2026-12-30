@@ -1,0 +1,84 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "c48604d02fd50b15d3f414c366744d63abe5f001",
+  "model_family": "openai-gpt",
+  "model_id": "gpt-6.3-astra",
+  "screened_at": "2026-12-30",
+  "submission_version": "v1",
+  "review_kind": "revision",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Mode 2b advances staggered subgrid states with dyadic levels, active lists and device-side stopping. Each barrel initially caps both cell levels. Refinements and local-step retries tie raw levels and spread again.",
+      "evidence": "manuscript.md:66-125,141. At e6fd5c8a, ras2025_lts.cu:308-334,586-641,651-685,1023-1043,1092-1130,1434-1460,1476-1580,2005-2067, ras2025/gpu.rs:398-413, run.rs:188-205,219-245 and lines.rs:25-42. The new link points directly to BodyCulvertLevel at lines 1023-1032.",
+      "supported": "yes"
+    },
+    {
+      "claim": "Arithmetic order and compiler flags are controlled. The public extracts report identical numerical payloads in all 16 CPU/A10 pairs and 11 A10/A100 pairs.",
+      "evidence": "ras2025_lts.cu:627-641,679-716,724-752,1272-1300, weather.rs:331-346 and build_plugin.sh:115-146. At 475c7cb8, mode2_pairs.csv:2-28 matches mode2.csv:2-42 on all 27 payload pairs. Whole-file hashes agree only between GPUs. The PTX check depends on cuobjdump.",
+      "supported": "yes"
+    },
+    {
+      "claim": "The two L1 packs cover twelve theorems. Three model parts of the method. The interpretation of completed interior updates with both endpoints participating uses half a face period per Lean block for FBF.",
+      "evidence": "manuscript.md:162-193,201-206,218-225. At 475c7cb8, lts_drd_conservation/Challenge/Conservation.lean:80-93,129-138,295-309,377-394,410-423,435-449 and subgrid_fwave_conservation/Challenge/Conservation.lean:14-17,46-54,98-102,110-113,159-165,198-205. Both registry items at line 12 and certificates 20261227T001946Z-ce47fc32.json:3-25 and 20261226T235959Z-9fd6b39c.json:3-25 agree. Both trees match their receipt commits, all 16 manifest hashes and eight Table 4 entries match. Lts.lean:41-62 and ras2025_lts.cu:1666-1797 agree on the revised block interpretation. An independent integer check of 154 clock combinations across both fill orders gave equal integrated transfers.",
+      "supported": "yes"
+    },
+    {
+      "claim": "The development-build comparisons report close matches and misses. Scaling Berryessa inflow by 1.000000001 changes reference depths by up to 2 ft within 20 s. The shipped case has no grade after 160 s.",
+      "evidence": "docs/ras2025-explicit.md:288-305,322-342,345-396,403-435. manuscript.md:246-251,253-297, metadata.json:160-165 and CLAIM_MAP.md:19 distinguish input sensitivity from identical-input repeatability and identify finer archive-only values.",
+      "supported": "yes"
+    },
+    {
+      "claim": "Seven complete dry-start plans requesting three levels ran on both GPUs. The 5,365,818-cell total spans ten independent areas. The largest single mesh was 1,511,766 cells.",
+      "evidence": "mode2.csv:3-13,31-42, mode2_areas.csv:2-21 and Paper 2 manuscript.md:231-257. Each card has 11,797 accepted area steps and 6,372,432,884 nominal cell-steps for ten-area Guadalupe. The largest constituent area has 1,063,548 cells.",
+      "supported": "yes"
+    },
+    {
+      "claim": "MIDG02 rain cost 13.8 times as much per step on A10 and 8.7 times on A100 as inflow alone. Eight CPU threads beat the A10 on Tulsa and Iao.",
+      "evidence": "mode2.csv:2-42 and manuscript.md:333-390. The per-step ratios are 13.7678 and 8.6933. The Cummins CPU comparison uses a separate 16 s window.",
+      "supported": "yes"
+    },
+    {
+      "claim": "Table 9 compares recorded rain taken with native excess. The manuscript reports missed shares of 0.33% on Cummins and 0.09% on MIDG02 from archived receipts.",
+      "evidence": "manuscript.md:115,134,398-405, ras2025_lts.cu:883-889,1272-1285, mode2.rs:117-118 and docs/ras2025-explicit.md:227-232. mode2.csv:37-39 and native.csv:6-7,9-10 give 200124.94 and 29043.05 acre-feet after division by 43560, or 4.97885 and 2.72551 times native excess. All 254 numeric entries in Tables 6-9 agree at displayed precision. The single-area extract omits rain_not_taken_ft3, so the two missed percentages depend on the stated archive.",
+      "supported": "partly"
+    },
+    {
+      "claim": "Paper 2 is credited for the bit pairs, scaling data and cross-physics context. This paper reports no controlled LTS benefit or HEC-RAS 2025 GPU timing.",
+      "evidence": "manuscript.md:35-51,394-435, Paper 2 manuscript.md:231-264 and mode2.csv:2-42. All 19 metadata quotes occur exactly once on the lines in CLAIM_MAP.md:9-27. AI_DISCLOSURE.md:9-11 agrees with the omitted verification tier and null reading flag. Both Round 1 working files match the supplied originals byte for byte. Git normalizes CRLF to LF in the OpenAI record.",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "source-accuracy",
+      "file": "manuscript.md",
+      "line": 125,
+      "problem": "The revised rain exception says a cell already at the finest level forces immediate refusal. The test is on raw[c]. A neighbour can put a cell with raw level 2 at effective level 1, and that cell can still request a refinement (ras2025_lts.cu:1117-1130,1173-1185,2034-2048 and engine.rs:1228-1238).",
+      "fix": "Specify that an overdrawn cell whose raw level is already 1 forces immediate refusal in rain. Use raw level for the decrements in lines 123-125 as well."
+    }
+  ],
+  "lean_in_words": [
+    "lts_substep_mass_telescoping gives both endpoints the same integrated transfer for fixed admissible dyadic clocks, positive base time and a shared blockwise flux. Interior transfers cancel over a macro step. Zero flux gives zero change at each tick.",
+    "lts_halo_admissibility_and_work_bound shows that propagating minimum levels from cells to faces and back yields compatible clocks. Each cell needs 2^(top minus level) updates, with a strict saving over all-fine work if any final level is positive.",
+    "drd_srd_mass_conservation_and_operator_psd shows that positive storage and self-membership give normalized overlap weights. Both redistributions preserve the specified total volume change and the overlap matrix is symmetric positive semidefinite.",
+    "srd_equals_drd_plus_antisymmetric_exchange_and_blend expresses state redistribution as delta redistribution plus opposite pair transfers. Symmetric pair weights conserve volume. Separate cell weights can turn a total change of two into three.",
+    "drd_lake_at_rest_vs_srd_disturbance shows that zero increments leave every state unchanged under delta redistribution. State redistribution preserves constant states but can lower a shoreline stage below its bed.",
+    "srd_merged_volume_positivity_and_drd_nonpositivity_witness gives nonnegative state redistribution for nonnegative merged volumes under the cover assumptions. Delta redistribution can yield minus three fifths even from nonnegative provisional values.",
+    "subgrid_mass_telescoping cancels signed interior discharges at a common time step. Only net outward boundary discharge changes total volume.",
+    "secant_thrust_identity_and_bounds factors the thrust difference for an admissible profile into a stage difference and a symmetric mean area bounded by the endpoint areas.",
+    "multi_pond_c_property gives zero mass and pressure-corrected momentum residuals for a consistent still-state flux on shared admissible faces with equal stages or both sides dry.",
+    "hll_branch_free_positivity splits admissible HLL discharge into two nonnegative donor terms. Meeting the outgoing budget preserves nonnegative volume, with strict positivity when the budget has slack.",
+    "hll_vs_fwave_sonic_defect gives the HLL minus two-wave trace difference as a defect divided by the wave-speed gap. Equality holds exactly when the defect vanishes, including the two sonic limits.",
+    "switching_damped_energy_dissipation proves energy cannot increase for the specified fixed linear recurrence with step-dependent symmetric positive semidefinite damping. Coercivity also gives nonnegative energy."
+  ],
+  "does_not_show": "The exact-arithmetic results do not certify the compiled solver. Matching saved bits and measured times establish neither hydraulic accuracy on large plans nor a speed benefit from LTS or an advantage over HEC-RAS 2025.",
+  "not_checked": [
+    "The raw Cummins and MIDG02 receipts were unavailable in the reviewed extracts. I inspected the local verification formula and its reported pass but could not independently recompute 0.33% and 0.09% from the original missed and taken volumes.",
+    "I did not inspect private prepared inputs, raw HDF outputs, finer parity logs, the 57 archived rain pairs, retry counts, contraction scans, graph pilot, idle telemetry, full volume-error bound or C4 preflight.",
+    "No solver, compiler, proof replay, submission code or cloud job was run. The schedule check tested bookkeeping only. The theorem hypotheses admit simple examples such as two unit-storage cells sharing one face with equal wet stages, zero velocities and wave speeds of minus one and one, or a zero trajectory with zero damping.",
+    "All 12 bibliography keys are cited in the body. I checked local citation records and pinned source extracts without live DOI, paper, HEC website, release or remote PR checks. I did not independently confirm the private named-author approval or a human review of scope and limits."
+  ]
+}
