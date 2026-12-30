@@ -2,7 +2,7 @@
   "schema": "floodlean-submission/1",
   "slug": "gpu-local-time-stepping-explicit-subgrid-2d",
   "version": "v1",
-  "version_notes": "2026-12-30. First review draft.",
+  "version_notes": "2026-12-30. First review draft, revised after round 1 screening.",
   "type": "preprint",
   "title": "Bit-Reproducible Local Time Stepping on a GPU for an Explicit Subgrid Shallow-Water Solver: Kernel Architecture, Exact-Arithmetic Conservation Lemmas, and Scaling from 25 Thousand to 5.37 Million Cells",
   "abstract": "Local time stepping (LTS) lets a few small or fast cells take short steps while the rest of a flood mesh takes long ones. We describe a GPU implementation of LTS for an explicit, subgrid, staggered finite-volume shallow-water scheme, released as Mode 2b (--physics ras2025-explicit) of fast-unsteady v0.7.0. It follows the explicit scheme of the HEC-RAS 2025 development build 0.1.0.5048-dev, whose own documentation describes LTS as a CPU optimization. The device code uses up to four power-of-two levels, an active set of wet cells plus three rings, and a device-side stop flag for overdrawn cells. It does arithmetic in the same order as the CPU engine without contracted multiply-adds. In quiet cloud runs, 16 of 16 CPU–GPU pairs and 11 of 11 A10–A100 pairs had identical saved bits.\n\nTwo public Lean 4 packs state twelve exact-arithmetic theorems. Three of them model parts of this kernel: the level assignment, the interior volume bookkeeping under LTS and a single-step volume balance. The other nine concern flux, redistribution and energy results that the kernel does not use, and we say which. Archived comparisons with 0.1.0.5048-dev show close agreement on several example meshes, and also misses with rain, several levels and sloping cells. Seven complete plans from 25,462 to 5,365,818 cells ran on both GPUs. The largest is ten independent areas solved in turn, and the largest single connected mesh has 1,511,766 cells. Rain on a 507,853-cell mesh cost 8.7 to 13.8 times as much per step as an inflow-only case on the same mesh. The large runs have no hydraulic accuracy grade. We did not time LTS against global stepping, and a head-to-head timing against HEC-RAS 2025 on a cloud Windows GPU is deferred to v2.",
@@ -28,7 +28,6 @@
     }
   ],
   "contributors": [],
-  "human_verification": "human-directed-agent-verified",
   "conflicts": "William M. Katzenmeyer is President and Principal Engineer of CLB Engineering Corporation, which develops and maintains ras-commander, ras-commander-fast-unsteady, and FloodProofs and provides commercial hydraulic and hydrological engineering services. Neither the author nor CLB Engineering Corporation is affiliated with, sponsored by, or endorsed by USACE or HEC.",
   "topics": [
     "local time stepping",
@@ -95,7 +94,7 @@
     },
     {
       "id": "C04",
-      "quote": "A single area whose perimeter faces do not form one closed ring is refused with the message",
+      "quote": "If that ring closes and leaves other perimeter faces unused, the file is refused with the message",
       "evidence": [
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-swe-mode2/src/ras2025/lines.rs#L15-L44",
         "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/mode2.csv"
@@ -149,21 +148,21 @@
     },
     {
       "id": "C10",
-      "quote": "Of these, 99.9 % agree within 6.1e-5 ft, which is one single-precision step at that elevation.",
+      "quote": "Of these, 99.9 % agree within 6.1e-5 ft† (0.0001 ft in the documentation), which is one single-precision step at that elevation.",
       "evidence": [
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L331-L336",
         "CLAIM_MAP.md"
       ],
-      "does_not_show": "Muncie uses GlobalStepping and does not test LTS. Raw logs are archived and not public."
+      "does_not_show": "Muncie uses GlobalStepping and does not test LTS. The documentation gives the bound as 0.0001 ft, and the finer figure is from the archive. Raw logs are archived and not public."
     },
     {
       "id": "C11",
-      "quote": "Neither program gives a repeatable answer beyond that point.",
+      "quote": "When that inflow is scaled by 1.000000001, the reference parts from its own earlier run by up to 2 ft within 20 s.",
       "evidence": [
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L322-L329",
         "CLAIM_MAP.md"
       ],
-      "does_not_show": "The shipped example has no grade past 160 s. The modified start is a different problem. Raw logs are archived and not public."
+      "does_not_show": "It shows sensitivity to a changed input. It does not test whether either program repeats itself on identical input. The shipped example has no grade past 160 s. Raw logs are archived and not public."
     },
     {
       "id": "C12",
@@ -214,7 +213,7 @@
         "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/native.csv",
         "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/mode2.csv"
       ],
-      "does_not_show": "The machines, equations, steps and effective rain differ. The ratios do not support a general speed claim."
+      "does_not_show": "The machines, equations, steps and rain volumes differ. The volume ratio uses recorded rain, which leaves out rain that dry cells missed. The ratios do not support a general speed claim."
     },
     {
       "id": "C18",
@@ -244,7 +243,8 @@
     ],
     "unsure": [
       "No full reading by the author has been attested, and the author has not separately confirmed the scope and limits of this text.",
-      "No other AI model family and no independent person has screened this draft.",
+      "Two other AI model families screened the first draft. This revision has not been screened again, and no independent person has reviewed it.",
+      "Some Section 4 figures appear only in archived records. A dagger marks them.",
       "The parity grades come from development builds that were later merged. The released build was not graded again against HEC-RAS 2025.",
       "The mapping from the Lean schedule to the CUDA code is a reading of the source.",
       "The benefit of LTS and the number of cells at each level were not measured."

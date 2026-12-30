@@ -1,0 +1,172 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "5a6873d24f4d048da8a0ab39eadb8c35ffdc0e65",
+  "model_family": "openai-gpt",
+  "model_id": "gpt-6.3-astra",
+  "screened_at": "2026-12-30",
+  "submission_version": "v1",
+  "review_kind": "initial",
+  "decision": "FIX",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Mode 2b is an opt-in explicit staggered subgrid engine with up to four dyadic levels, active lists and an on-device stop. Some descriptions of level assignment and retries are too broad.",
+      "evidence": "v0.7.0 crates/fast-unsteady-cli/src/mode2.rs:23-101, crates/fast-unsteady-swe-mode2/src/ras2025/load.rs:326-373, crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu:586-641,1092-1130,1434-1580,1666-1797,2005-2067",
+      "supported": "partly"
+    },
+    {
+      "claim": "The implementation controls arithmetic order and disables contraction. The reported numerical payloads match for 16 CPU/A10 and 11 A10/A100 pairs.",
+      "evidence": "ras2025_lts.cu:627-641,679-716,724-752,1272-1299, cuda/build_plugin.sh:116-146, ras2025/engine.rs:1040-1070,1096-1126, ras2025/weather.rs:331-346, mode2_pairs.csv:2-28, mode2.csv:2-42. Whole-file hashes match only across the two GPUs.",
+      "supported": "yes"
+    },
+    {
+      "claim": "Two L1 packs have six certified statements each. Three model aspects of the algorithm. The schedule correspondence is a source interpretation.",
+      "evidence": "475c7cb8 domains/lts_drd_conservation/Challenge/Conservation.lean:80-93,129-138,295-309,377-394,410-423,435-449 and domains/subgrid_fwave_conservation/Challenge/Conservation.lean:14-17,46-54,98-102,110-113,159-165,198-205. Both registry items at line 12 and certificates 20261227T001946Z-ce47fc32.json:3-25 and 20261226T235959Z-9fd6b39c.json:3-25. Both receipt trees, all 16 manifest hashes and all eight Table 4 hashes match. Consistent examples include two unit-storage cells sharing a face, equal stages above a zero sill with area max(0,stage), unit areas and zero velocities with speeds -1 and 1, unit volume and time, and a constant recurrence with zero damping.",
+      "supported": "yes"
+    },
+    {
+      "claim": "The archived development-build comparisons show close examples and substantial misses. The Berryessa test establishes sensitivity to changed input only.",
+      "evidence": "docs/ras2025-explicit.md:288-342,345-401,403-435,504-508. The Tulsa table and main rain rows agree. Several finer figures rely on unavailable logs.",
+      "supported": "partly"
+    },
+    {
+      "claim": "Seven complete dry-start three-level plans ran on each GPU. The 5,365,818-cell result aggregates ten independent areas. The largest single area was 1,511,766 cells.",
+      "evidence": "mode2.csv:3-13,31-42, mode2_areas.csv:2-21, ras2025/multi_area.rs:462-495, Paper 2 manuscript.md:231-241. Each GPU has 11,797 summed steps and 6,372,432,884 nominal cell-steps on ten-area Guadalupe.",
+      "supported": "yes"
+    },
+    {
+      "claim": "MIDG02 rain took 13.8 and 8.7 times the solve time per step of the flow case. The A10 lost to eight CPU threads on Tulsa and Iao.",
+      "evidence": "mode2.csv:2-30,37-42. Per-step ratios are 13.7678 and 8.6933. The Cummins CPU comparison uses the separate 16 s window.",
+      "supported": "yes"
+    },
+    {
+      "claim": "The native comparisons provide timing context. The applied-to-excess volume ratios are reproducible, but complete uptake of prescribed rain is unestablished.",
+      "evidence": "native.csv:6-7,9-10,14-16,18-19, mode2.csv:37-39, ras2025_lts.cu:883-889, crates/fast-unsteady-cli/src/mode2.rs:117-118. All 254 numeric fields checked in Tables 6-9 agree at displayed precision.",
+      "supported": "partly"
+    },
+    {
+      "claim": "The paper reports neither a controlled LTS gain nor a timed HEC-RAS 2025 GPU comparison. The new material centers on kernel design and proof interpretation, reusing earlier scaling results.",
+      "evidence": "manuscript.md:35-44,312-318,410-426, Paper 1 b66e810b manuscript.md:15-19, Paper 2 475c7cb8 manuscript.md:231-264, Paper 4 b382e8f5 manuscript.md:7-15, mode2.csv:2-42",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "rule": "human-verification",
+      "file": "metadata.json",
+      "line": 31,
+      "problem": "SCREENING.md:74 includes a human review of scope and limits in this tier. Line 246 leaves that review unconfirmed. The named submission consent at line 27 and AI_DISCLOSURE.md:9 establish reported direction and authorization only. A null reading flag is appropriate.",
+      "fix": "Omit the optional tier and update AI_DISCLOSURE.md:11 consistently, or retain it after confirming and accurately recording the author's review of scope and limits. Keep read_by_author null absent a reading attestation."
+    },
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-exceeds-evidence",
+      "file": "manuscript.md",
+      "line": 268,
+      "problem": "C11 attributes nonrepeatability to both programs. Scaling inflow by 1.000000001 changes the input. The cited reference experiment demonstrates sensitivity in one program. Neither that experiment nor disagreement between programs demonstrates same-input variability in either one (docs/ras2025-explicit.md:322-329).",
+      "fix": "Replace the claim with the observed change in reference depth under the specified perturbation and state that no grade is assigned after 160 s. Update metadata.json:161 and CLAIM_MAP.md:19. Retain a repeatability claim only with repeated identical-input runs for each program."
+    },
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-exceeds-evidence",
+      "file": "manuscript.md",
+      "line": 128,
+      "problem": "Lines 128 and 396 conflate evaluating rain everywhere with applying all prescribed rain. Only cells with a marked face take rain. Dry starts can miss the first step (ras2025_lts.cu:883-889, weather.rs:451-473, docs/ras2025-explicit.md:227-232, tests/ras2025.rs:489-504). The single-area extract gives rain_ft3 without rain_not_taken_ft3. The ratios themselves check out.",
+      "fix": "Describe the marked-face condition and distinguish missed rain from infiltration. At line 396 compare recorded rain_ft3 divided by 43,560 with native excess_acft. Remove the full-uptake assertion unless the two matching receipts show zero rain_not_taken_ft3."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "source-accuracy",
+      "file": "manuscript.md",
+      "line": 78,
+      "problem": "The equations are an interior schematic. The stored velocity also depends on donor wetness and keep, and fill_one sums stored face discharges plus culvert flow. Prescribed edge discharges can differ from area times velocity (ras2025_lts.cu:308-334,621-632,669-676).",
+      "fix": "Label Eq. 1 as the provisional interior velocity, state the dry-donor and damping rules, and write Eq. 2 with signed stored q and a separate net barrel term. Mention the mixing limit and outflow floor at line 94."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "source-accuracy",
+      "file": "manuscript.md",
+      "line": 97,
+      "problem": "On the first attempt each barrel imposes the finer raw endpoint level as an upper bound. Other faces can make one endpoint finer. The explicit tie and re-spread occur on retries (ras2025_lts.cu:1023-1043,2014-2021,2046 and engine.rs:852-860).",
+      "fix": "Distinguish the initial bound from retry tying here and at line 184. Include culvert ends among always-active seeds at line 113 (gpu.rs:398-413)."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "source-accuracy",
+      "file": "manuscript.md",
+      "line": 101,
+      "problem": "run.rs:188-205,219-245 uses a minimum growth allowance of one tick and integer division near each base-step boundary. For example 11 ticks can split into 5 and 6. Output may span multiple base steps (gpu.rs:979-985).",
+      "fix": "Give the growth allowance as max(1, floor(previous ticks / 20)) and describe nearly equal remaining steps within each base step, subject to recalculated limits."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "source-accuracy",
+      "file": "manuscript.md",
+      "line": 121,
+      "problem": "The three-attempt limit applies to counted refinements. A sleeping rain cell can decrement its raw level above the top without incrementing that counter. A shortest-level overdraw in rain can force immediate refusal (ras2025_lts.cu:1170-1186,2034-2048 and engine.rs:1218-1239).",
+      "fix": "Say up to three counted refinements, describe the rain exceptions, and distinguish the receipt count from the local cap."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "source-accuracy",
+      "file": "manuscript.md",
+      "line": 135,
+      "problem": "The holes diagnostic specifically follows a closed traversal that leaves perimeter faces unused. Open, absent and self-touching perimeters have other diagnostics (lines.rs:25-42).",
+      "fix": "Limit the diagnostic to a closed ring that omits other perimeter faces, including disjoint rings. Update C04 at metadata.json:98 to quote the narrower claim."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "source-accuracy",
+      "file": "manuscript.md",
+      "line": 142,
+      "problem": "Rain sums also reduce floating-point values across cells in parallel using a fixed tree (ras2025_lts.cu:1272-1299,1649-1663). The PTX check on line 143 is conditional on cuobjdump (build_plugin.sh:138-145).",
+      "fix": "Restrict the minima-only statement to time-step selection, distinguish fixed-order sums and qualify the PTX check by tool availability. At line 141 scope single-writer language to hydraulic state because integer level and flag writes are shared."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "lean-scope",
+      "file": "manuscript.md",
+      "line": 183,
+      "problem": "The aligned Lean block length for FBF needs an explicit definition. For a one-tick face the two halves of a physical period can carry different flows. Lts.lean:41-61 aligns held blocks at zero. CUDA refreshes at odd multiples of the half-period (ras2025_lts.cu:1737-1791).",
+      "fix": "Use one half of the finest executed tick as dt, subtract lowest from cell and face levels and set Lean top to kernel top minus lowest plus one. Use one half-face-period per Lean block, repeating the same q across adjacent blocks as needed. Restrict the correspondence to completed interior updates with both endpoints participating."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "evidence-provenance",
+      "file": "manuscript.md",
+      "line": 239,
+      "problem": "The public summary is coarser than several figures in lines 266-268 and does not give the terrain hold-out every-cell count of 25 at line 286 (docs/ras2025-explicit.md:322-336,369-372). The 429.4 MiB baseline at line 353 is absent from mode2.csv.",
+      "fix": "Mark the finer Muncie and Berryessa values, hold-out counts unavailable publicly and idle baseline as archive-only at point of use, or supply a public extract."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "evidence-provenance",
+      "file": "manuscript.md",
+      "line": 40,
+      "problem": "Paper 2 manuscript.md:231-264 already reports the Mode 2b bit pairs, large-plan scaling and cross-physics timing comparisons. The scope table credits the extracts but assigns the scaling analysis solely to Paper 3.",
+      "fix": "Credit Paper 2 for those published comparisons. Identify the kernel explanation, Lean mapping and expanded per-step and CPU analysis as the focus here."
+    }
+  ],
+  "lean_in_words": [
+    "lts_substep_mass_telescoping — With positive base time, fixed admissible dyadic clocks and a common blockwise face flux, both endpoints integrate the same transfer. Interior changes cancel at synchronization and zero held flows yield zero tick changes.",
+    "lts_halo_admissibility_and_work_bound — Taking minima from bounded raw levels to faces and back to cells gives admissible clocks. Work is the sum of 2^(top minus cell level), strictly less than all-fine work when some final level is positive.",
+    "drd_srd_mass_conservation_and_operator_psd — Positive storage and self-membership make the overlap weights a partition. State and delta redistribution preserve the prescribed total change and the overlap operator is symmetric positive semidefinite.",
+    "srd_equals_drd_plus_antisymmetric_exchange_and_blend — State redistribution adds opposite pair exchanges to delta redistribution. Symmetric weights preserve the net change. Independent cell weights can turn a change of two into three.",
+    "drd_lake_at_rest_vs_srd_disturbance — With zero increments delta redistribution preserves any state. State redistribution preserves constant states but can average shoreline stages one and three to two, below the higher bed.",
+    "srd_merged_volume_positivity_and_drd_nonpositivity_witness — With a valid cover and nonnegative merged volumes, state redistribution gives nonnegative values. Delta redistribution can give minus three fifths even with nonnegative provisional values.",
+    "subgrid_mass_telescoping — At one common time step, signed internal face contributions cancel. Only net outward boundary flux changes total volume.",
+    "secant_thrust_identity_and_bounds — For nonnegative monotone area vanishing at the sill, thrust change equals stage change times a symmetric mean area between the endpoint areas.",
+    "multi_pond_c_property — With shared admissible profiles, equal stages or both sides dry, and a consistent still-state flux, mass and pressure-corrected momentum residuals vanish.",
+    "hll_branch_free_positivity — For nonnegative areas and admissible speeds the HLL discharge is a difference of nonnegative donors. A nonnegative step within the outgoing budget preserves nonnegative volume, strictly positive with slack.",
+    "hll_vs_fwave_sonic_defect — For distinct speeds straddling zero the HLL and specified two-wave trace differ by the defect divided by the speed gap. Equality requires zero defect. Both sonic endpoints are covered.",
+    "switching_damped_energy_dissipation — For the specified fixed linear recurrence, symmetric positive semidefinite damping can vary by step and energy cannot increase. Nonnegativity of the energy additionally follows under coercivity."
+  ],
+  "does_not_show": "These exact-arithmetic models do not certify the compiled solver. Saved-bit agreement and timing data establish neither hydraulic accuracy on the large plans nor an isolated benefit from local stepping or a speed advantage over HEC-RAS 2025.",
+  "not_checked": [
+    "Offline screening used the supplied checkouts. All 12 bibliography keys are cited in the body. No live DOI, external article, HEC manual quotation, release download, public availability or remote PR status was independently verified. Paper 4 was compared using the local draft at b382e8f5.",
+    "No solver, compiler, Lean gate or cloud job was run. Receipts and source were inspected. A separate rational check of 100 admissible dyadic face schedules covered the two fill orders only.",
+    "Unavailable raw HDFs, prepared inputs, parity and timing logs, finer Section 4 statistics, 57 archived rain pairs, Iao retry counts, full volume-error bound, contraction scans, graph pilot, idle telemetry, and C4 preflight were not independently verified.",
+    "Named consent is reported indirectly. No independent confirmation of private approval or human scope review was supplied. All 19 quotes match once at their mapped lines. No private client or reviewer names, credentials, internal hosts or private paths were evident. External personal names do appear in scholarly citations and the bibliography."
+  ]
+}

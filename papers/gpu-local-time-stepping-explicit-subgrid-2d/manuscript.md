@@ -4,7 +4,7 @@
 
 > **UNANNOUNCED LIVING PREPRINT — REVIEW DRAFT (v1, 2026-12-30)**
 >
-> Live on GitHub for technical review and not announced. It has not been peer reviewed.
+> Live on GitHub for technical review and not announced. It has not been peer reviewed. Two AI model families screened the first draft, and their reports are in [`screening/`](screening/). This revision responds to them and has not been screened again.
 >
 > **Experimental. Not for regulatory use.** `ras-commander-fast-unsteady` is **not** HEC-RAS. It is not affiliated with, reviewed by or endorsed by the U.S. Army Corps of Engineers Hydrologic Engineering Center (USACE HEC). It carries no P.E. seal and is not recognized for FEMA flood studies, permitting or any submittal that requires official HEC-RAS. The solver mode studied here is off by default and needs an explicit opt-in flag.
 >
@@ -37,8 +37,8 @@ Four related reports use the same software. This table shows which one owns whic
 | Report | Scope |
 | :--- | :--- |
 | Paper 1 [@paper1dw] | Single-plan, semi-implicit 2D diffusion wave with algebraic multigrid on the GPU, compared with HEC-RAS 7.0.2 (Mode 1) |
-| Paper 2 [@paper2ensemble] | Multi-storm batches on one GPU, ensemble cost and shared-preconditioner theory. It first published the timing extracts reused in Section 5 |
-| **Paper 3 (this paper)** | Mode 2b: GPU LTS design, explicit subgrid kernels, the LTS and conservation lemmas, agreement with HEC-RAS 2025 `0.1.0.5048-dev`, and the scaling analysis |
+| Paper 2 [@paper2ensemble] | Multi-storm batches on one GPU, ensemble cost and shared-preconditioner theory. It first published the Mode 2b timing data, the CPU–GPU and A10–A100 bit pairs, the large-plan scaling results and the HEC-RAS 7.0.2 timing context that Section 5 reuses |
+| **Paper 3 (this paper)** | Mode 2b: GPU LTS design, explicit subgrid kernels, the LTS and conservation lemmas, agreement with HEC-RAS 2025 `0.1.0.5048-dev`, and a closer per-step and CPU analysis of the Paper 2 runs |
 | Paper 4 (separate draft, in review) | A technical note on CPU parity and boundary checks for the semi-implicit solver. It is not part of the published set yet and is not cited as evidence here |
 
 Mode 1 and Mode 2b answer different questions. Mode 1 solves semi-implicit equations and is graded against HEC-RAS 7.0.2. Mode 2b solves an explicit scheme, is graded only against one HEC-RAS 2025 development build, and [claims nothing about HEC-RAS 6.x or 7.0.2](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L3-L7). It handles one storm on one device. Batching storms belongs to Paper 2.
@@ -48,7 +48,7 @@ Mode 1 and Mode 2b answer different questions. Mode 1 solves semi-implicit equat
 1. A description of a released GPU LTS design, anchored to source lines, that keeps the CPU's operation order (Section 2).
 2. A plain-language reading of two public Lean 4 packs, with a statement for every theorem of whether the shipped kernel uses it (Section 3).
 3. A summary of archived agreement and disagreement with HEC-RAS 2025 `0.1.0.5048-dev` (Section 4).
-4. A scaling analysis on two GPUs that separates nominal throughput, solve time and process time (Section 5).
+4. A closer look at the Mode 2b runs first reported in Paper 2, by step, by GPU and against the CPU engine (Section 5). It adds no new runs.
 
 ---
 
@@ -63,19 +63,21 @@ Cells hold a water volume and faces hold a normal velocity `u`. Stage and wetted
 1. **Face stage** is the stage of the upstream cell. When `u = 0` it is the higher of the two.
 2. **Cell velocity** is a weighted least-squares fit to the cell's face velocities.
 3. **Advection** is an upwind balance of momentum inflow, in the manner of conservative staggered schemes [@kramer2008].
-4. **Velocity step** treats friction implicitly at the face:
+4. **Velocity step** treats friction implicitly. For an interior face it gives a provisional velocity:
 
 ```text
 u' = (u - dt*g*Δη/d + dt*(C1 - (1-θ)*C0*u)) / (1 + dt*K*|V|/X^(4/3) + dt*θ*C0)        (Eq. 1)
 ```
 
-5. **Volume step** adds the signed sum of `A*u` over the cell's faces:
+5. **Volume step** adds sources and rain and takes out the net flow through faces and culverts:
 
 ```text
-Vol_i' = Vol_i + dt_i * (S_i - Σ_f s_{i,f} * A_f * u_f)                              (Eq. 2)
+Vol_i' = Vol_i + dt_i * (S_i + R_i - Σ_f s_{i,f} * q_f - B_i)                         (Eq. 2)
 ```
 
-Here `Δη` is the stage difference, `d` the distance between centres along the face normal, `C0` and `C1` the water and momentum inflow per unit of water at the face, `θ` the plan's implicit share of advection, `V` the speed at the face, and `K` and `X` the friction constant and the friction measure. `S_i` collects sources and rain and `s_{i,f}` is the outward sign of face `f`. Eq. 1 is [`velocity_one`](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L586-L625) and Eq. 2 is [`fill_one`](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L627-L641).
+Here `Δη` is the stage difference, `d` the distance between centres along the face normal, `C0` and `C1` the water and momentum inflow per unit of water at the face, `θ` the plan's implicit share of advection, `V` the speed at the face, and `K` and `X` the friction constant and the friction measure. `S_i` is the source flow, `R_i` the rain the cell takes, `s_{i,f}` the outward sign of face `f` and `B_i` the net outflow through culvert barrels. `q_f` is the [stored face discharge](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L308-L334). It equals `A_f*u_f` at interior faces and stage lines. Inflow and normal-depth lines set it directly.
+
+Two rules finish the velocity step. A face whose donor cell is dry gets zero velocity. Otherwise the velocity is multiplied by a damping factor, which is 1 unless the plan sets a least outflow step (Section 2.2). Eq. 1 is [`velocity_one`](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L586-L625) and Eq. 2 is [`fill_one`](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L627-L641).
 
 **This is not an f-wave or HLL scheme.** The kernel never forms a Riemann flux. That matters when reading Section 3.
 
@@ -91,14 +93,14 @@ dt_l = g / 2^(L - l),     l = 1, ..., L                                         
 
 Levels are set in four passes.
 
-1. **Limits.** Each active cell gets a [wave limit and an outflow limit](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L651-L677). The smaller, times the plan's safety factor, is the longest step the cell allows.
+1. **Limits.** Each active cell gets a [wave limit and an outflow limit](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L651-L677). The smaller, times the plan's safety factor, is the longest step the cell allows. If the plan sets a least outflow step, a cell that is only slightly wet gets a floor under its outflow limit, and the velocities that drain it are damped by the same ratio. With diffusion on, a mixing limit also bounds the global step, but not the levels.
 2. **Raw level.** Each cell takes the [coarsest level its own limit allows](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1092-L1106).
 3. **Face level.** Each face takes the [finer level of its two cells](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1117-L1130).
-4. **Cell level.** Each cell takes the finest level among its faces. The cells at the two ends of an active culvert barrel are [tied to one level](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1567-L1572) as well.
+4. **Cell level.** Each cell takes the finest level among its faces. Each culvert barrel also [caps both of its end cells](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1023-L1032) at the finer of their two raw levels. On the first attempt other faces can still make one end finer than the other. When a step is refined or retaken, the kernel [ties the two raw levels](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1033-L1043) to the finer level reached and spreads the levels again.
 
 After pass 4, a cell never steps more coarsely than any of its faces. Every cell therefore sees the same flow at a shared face that its neighbour sees. Section 3.2 connects this rule to a proved statement.
 
-The global step is limited by the most restricted cell at the finest level, times `2^(L-1)`. It [grows by at most 5 %](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-swe-mode2/src/ras2025/run.rs#L188-L206) from one step to the next, and the last eight or fewer steps before an output boundary are made equal. Time is counted in whole ticks of 100 ns, so saved rows fall exactly on output times.
+The global step is limited by the most restricted cell at the finest level, times `2^(L-1)`. Time is counted in whole ticks of 100 ns. From one step to the next the length [may grow](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-swe-mode2/src/ras2025/run.rs#L188-L206) by a twentieth, rounded down to whole ticks, and always by at least one tick. When eight or fewer steps remain in a base time step, the rest is divided into nearly equal whole-tick steps. For example, 11 ticks at a stable step of 10 become 5 and 6. The limits are computed again before each step. Base steps end on whole ticks, so saved rows fall exactly on output times.
 
 **Table 1.** One global step with three levels and `Use FBF` off. `V` marks a volume update.
 
@@ -110,7 +112,7 @@ The global step is limited by the most restricted cell at the finest level, time
 
 ### 2.3 Work only where there is water
 
-A run without rain computes the wet cells, the cells at boundaries and sources, and [three rings of neighbours](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1476-L1519). The device finds them with three passes over the mesh and compacts the flags into sorted index lists. The release documentation states that [this filter changes no bit of a result](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L82-L83). A plan with rain computes every cell, because any cell may become wet. Section 5.3 shows how much that costs.
+A run without rain computes the wet cells, the cells at boundaries, sources and culvert ends, the cells beside faces that start open, and [three rings of neighbours](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1476-L1519). The device finds them with three passes over the mesh and compacts the flags into sorted index lists. The release documentation states that [this filter changes no bit of a result](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L82-L83). A plan with rain processes every cell, because any cell may become wet. Processing a cell does not mean that it takes rain (Section 2.5). Section 5.3 shows how much that costs.
 
 Cells and faces are then [sorted by level with a counting sort](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1521-L1565), so that each kernel launch covers one level. The step lengths sit in device memory. [One launch sequence](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1666-L1797) covers a whole global step with no host synchronization inside it.
 
@@ -118,29 +120,33 @@ Cells and faces are then [sorted by level with a counting sort](https://github.c
 
 An explicit step can ask a cell for more water than it holds. The CPU engine stops at the first local step where this happens, so the GPU must stop at the same place to keep the same bits. The fill kernel raises a flag, a one-thread kernel arms a stop, and [every later kernel of the step returns at once](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1434-L1460). The host reads one flag when the sequence ends.
 
-[The step logic](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L2005-L2067) then restores the saved state, moves each short cell one level finer and tries again, at most three times. If that fails, if any stage moved more than 0.25 m, or if any value is not finite, the step is refused and retaken at half its length. The receipts count both events. On the Iao example the receipts show 78,444 refinements and 7,059 refusals over 124,330 accepted steps, so this path is far from rare (archived receipts).
+[The step logic](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L2005-L2067) then restores the saved state, moves each short cell one level finer and tries again. At most three refinements count in one step. If a cell is still overdrawn after that, if any stage moved more than 0.25 m, or if any value is not finite, the step is refused and retaken at half its length.
+
+Rain changes the count. A dry cell that takes no part of its own starts [two levels above the coarsest](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1092-L1106). Moving it down to the coarsest level [does not count](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1173-L1186) toward the three. Making it finer than that does. In a plan with rain, a step that overdraws a cell already at the finest level is refused at once.
+
+The receipts report every repeated attempt as `refined_steps`, whether or not it counted toward the three, and every refusal as `refused_steps`. On the Iao example they show 78,444 refined attempts and 7,059 refusals over 124,330 accepted steps, so this path is far from rare (archived receipts).
 
 ### 2.5 Forcing and physics
 
 | Feature | What the release does | Source |
 | :--- | :--- | :--- |
 | Culverts | One flow per barrel from precomputed HDS-5 inlet and outlet-control tables. The same number leaves one cell and enters the other. Box and circular barrels with ten listed openings | [docs](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L167-L212), [kernel](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L361-L465) |
-| Rain | Constant or gridded rates in inches per hour, on every cell, with no loss | [docs](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L214-L243) |
+| Rain | Constant or gridded rates in inches per hour, with no infiltration. A cell takes rain only if one of its faces is marked as able to carry water. Rain that starts on dry ground can miss cells for one global step, and the run records it as `rain_not_taken_ft3` | [docs](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L214-L243), [kernel](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L863-L889) |
 | Turbulent diffusion | Smagorinsky-type viscosity with longitudinal and transverse terms | [docs](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L91-L110), [kernel](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L754-L860) |
 | Stage boundaries | A prescribed stage outside a line of faces, with flow in either direction | [docs](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L137-L155), [kernel](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L561-L584) |
 | Infiltration | None. A file that names a loss is refused | [source](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-swe-mode2/src/ras2025/infiltration.rs) |
 
 **Independent areas.** A file may hold several unconnected 2D areas. Each gets its own clock, levels, retries and volume ledger. The GPU [solves them one after another](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-swe-mode2/src/ras2025/multi_area.rs#L484-L495) and frees one area before the next, so peak memory follows the largest area and not the sum.
 
-**Refusals.** The loader rejects unsupported inputs before it writes output. One case matters in Section 5. A single area whose perimeter faces do not form one closed ring is refused with the message ["the area has holes"](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-swe-mode2/src/ras2025/lines.rs#L15-L44). The same message appears when one "area" is really several disjoint pieces. The solver stops and does not guess.
+**Refusals.** The loader rejects unsupported inputs before it writes output. One case matters in Section 5. The loader follows the perimeter faces of an area around one closed ring. If that ring closes and leaves other perimeter faces unused, the file is refused with the message ["the area has holes"](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-swe-mode2/src/ras2025/lines.rs#L15-L44). A true hole causes this, and so does one "area" made of several disjoint pieces. Open and self-touching perimeters have messages of their own. The solver stops and does not guess.
 
 ### 2.6 How the bits stay the same
 
 Four rules make a GPU run save the bits of a CPU run.
 
-- **One writer.** A kernel writes only its own cell or face. A cell sums its faces in list order inside one thread. No floating-point sum uses atomics.
-- **Order-free reductions.** The only parallel floating-point reductions across cells are [minima](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L679-L716), whose result does not depend on the order. The [volume ledger](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L724-L752) is added by one device thread in mesh order. Rain is summed in fixed blocks of 256 on both engines.
-- **No contraction.** The [build script](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/build_plugin.sh#L115-L146) compiles the plugin with `-fmad=false` and host code with `-ffp-contract=off`. It fails if the PTX holds a contracted `fma.rn.f64`.
+- **One writer for hydraulic state.** A thread writes the volume, stage, velocity or flow of its own cell or face only. A cell sums its faces in list order inside one thread. Threads do share some integer levels and flags through atomics, but no floating-point sum does.
+- **Reductions that do not depend on timing.** The time-step search reduces with [minima only](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L679-L716), whose result does not depend on order. Rain totals are floating-point sums across cells, so both engines add them over the same [fixed tree of 256-entry blocks](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L1272-L1300). The [boundary and source ledger](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu#L724-L752) is added by one device thread in mesh order.
+- **No contraction.** The [build script](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-gpu-dw-cuda/cuda/build_plugin.sh#L115-L146) compiles the plugin with `-fmad=false` and host code with `-ffp-contract=off`. If `cuobjdump` is installed, the script also inspects the PTX and fails on a contracted `fma.rn.f64`. Without that tool it skips the inspection.
 - **Binary64 state.** Volumes, stages, velocities and flows are computed in double precision. Depths, velocities and flows are saved in single precision.
 
 For the cloud builds in Section 5, the archived scans found zero fused multiply-adds in user and library PTX and zero in the host code of the plugin and the program. **The GPU machine code is not free of fused instructions.** The scanner counted 1,452 on the A10 build and 1,476 on the A100 build and attributes them to the hardware sequences for division and square root. The claim is about contraction in the PTX and host code only.
@@ -162,7 +168,7 @@ Two public proof packs in the FloodProofs repository [@floodproofs] are relevant
 | [`lts_drd_conservation`](https://github.com/gpt-cmdr/floodproofs/tree/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/domains/lts_drd_conservation) | 6 | [L1](https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/registry/items/thm-lts-drd-conservation.json) | [Pass, 2026-12-27](https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/registry/certificates/20261227T001946Z-ce47fc32.json), commit `0e2a0cda` |
 | [`subgrid_fwave_conservation`](https://github.com/gpt-cmdr/floodproofs/tree/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/domains/subgrid_fwave_conservation) | 6 | [L1](https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/registry/items/thm-subgrid-fwave-conservation.json) | [Pass, 2026-12-26](https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/registry/certificates/20261226T235959Z-9fd6b39c.json), commit `b3cd457b` |
 
-Both receipts record tier A, Lean 4.36.0, a `bubblewrap` sandbox and paranoid mode. The Git tree of each pack at `475c7cb8` is identical to the tree at its receipt commit. Each pack's README was written before its run and still describes the result as pending. The [repository README](https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/README.md) records the later pass. We rechecked file hashes for this paper. We did not rerun the proofs.
+Both receipts record tier A, Lean 4.36.0, a `bubblewrap` sandbox and paranoid mode. The Git tree of each pack at `475c7cb8` is identical to the tree at its receipt commit. Both pack READMEs predate these receipts. The one for `lts_drd_conservation` still says "pending Tier A attestation". The one for `subgrid_fwave_conservation` calls itself a draft and defers its status to the repository's receipts. The [repository README](https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/README.md) records the later pass. We rechecked file hashes for this paper. We did not rerun the proofs.
 
 ### 3.2 Local time stepping and redistribution
 
@@ -180,8 +186,9 @@ Both receipts record tier A, Lean 4.36.0, a `bubblewrap` sandbox and paranoid mo
 **How the first two map to the kernel.** This mapping is our reading of the source. It is not a Lean theorem.
 
 - With `Use FBF` off, a face renews its flow at the start of each of its own periods and each cell fills at the end of its period. That is the schedule in the first theorem, except that Lean books a cell's volume at the start of the interval and the kernel at the end. The totals are the same.
-- With `Use FBF` on, faces renew their flow in the middle of their period. Count in half ticks instead. Every flow then stays constant over aligned blocks of one face period, and every cell still fills over intervals that divide those blocks. The theorem applies with the half tick as its base step.
-- The second theorem covers the plain halo rule. The kernel also treats cells outside the active set as coarsest, ties culvert ends together and lets dry cells in rain start above the coarsest level. Those additions are outside the theorem.
+- With `Use FBF` on, faces renew their flow in the middle of their period, and each cell fills twice per period with half its step. Take half of the finest step in use as Lean's base step `dt`. Let `m` be the finest level in use and `M` the coarsest. A cell or face at kernel level `l` gets Lean level `l - m`, and Lean's `top` is `M - m + 1`. One Lean block then lasts **half a face period**. The kernel renews a flow only at odd multiples of that half period, so the flow is constant on every block, and neighbouring blocks may repeat the same value. Each half-step fill covers one Lean cell period.
+- Both readings cover completed steps only, on interior faces whose two cells take part.
+- The second theorem covers the plain halo rule. The kernel also treats cells outside the active set as coarsest, applies the culvert rules of Section 2.2 and lets dry cells in rain start above the coarsest level. Those additions are outside the theorem.
 
 The work bound counts cell updates in the model. **It is not a statement about run time on a GPU.**
 
@@ -236,7 +243,7 @@ A still lake does stay still in Mode 2b, for a simpler reason. If `u = 0` everyw
 
 ### 4.1 What kind of evidence this is
 
-The reference is a development build of HEC-RAS 2025, run as a black box on a workstation. The [release documentation](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L288-L435) publishes the results. The raw logs are an **archived record that is not public**, and we checked the figures below against it. Four limits apply to everything in this section.
+The reference is a development build of HEC-RAS 2025, run as a black box on a workstation. The [release documentation](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/ras2025-explicit.md#L288-L435) publishes the results. The raw logs are an **archived record that is not public**, and we checked the figures below against it. **A dagger (†) marks a figure that appears only in the archive.** Where the documentation gives a rounded bound instead, we quote that too. Four limits apply to everything in this section.
 
 - The grades were made on development branches that were later merged into the release. The merged code was checked against CPU references for identical bits. It was not graded again against HEC-RAS 2025.
 - Most grades came from CPU runs. They carry over to the GPU only through the bit comparisons in Section 4.5.
@@ -263,9 +270,9 @@ Our result lies about as far from each reference run as those runs lie from each
 
 **Neither of these examples tests LTS.** Both request `GlobalStepping`.
 
-**Muncie** (7,257 cells, 24 h, stage lines and diffusion) gave 69,861 wet depths. Of these, 99.9 % agree within 6.1e-5 ft, which is one single-precision step at that elevation. The largest difference is 0.080 ft, in cells that are just getting wet, and it is gone by the next hour. Every cell is wet or dry alike at every hour. Refused steps numbered 38 here and 34 in the reference.
+**Muncie** (7,257 cells, 24 h, stage lines and diffusion) gave 69,861 wet depths. Of these, 99.9 % agree within 6.1e-5 ft† (0.0001 ft in the documentation), which is one single-precision step at that elevation. The largest difference is 0.080 ft, in cells that are just getting wet, and it is gone by the next hour. Every cell is wet or dry alike at every hour. Refused steps numbered 38 here and 34 in the reference.
 
-**Berryessa** (45,971 cells) cannot be graded as shipped past 160 s. The reference run saves rows to 180 s and then stops with "Could not honor Courant condition". Up to 160 s, with at most 19 wet cells, depths agree within 9.2e-5 ft. Between 160 s and 180 s they part by up to 0.80 ft. The shipped inflow enters over dry faces at an implied velocity above 400,000 ft/s. When that inflow is scaled by 1.000000001, the reference parts from its own earlier run by up to 2 ft within 20 s. Neither program gives a repeatable answer beyond that point. A modified start, with water standing 20 ft over the inflow, is well behaved. Over 1 h all 318,646 wet depths agree within 1.5e-5 ft.
+**Berryessa** (45,971 cells) cannot be graded as shipped past 160 s. The reference run saves rows to 180 s† and then stops with "Could not honor Courant condition". Up to 160 s, with at most 19 wet cells, depths agree within 9.2e-5 ft† (0.0001 ft in the documentation). Between 160 s and 180 s they part by up to 0.80 ft†. The shipped inflow enters over dry faces at an implied velocity above 400,000 ft/s. When that inflow is scaled by 1.000000001, the reference parts from its own earlier run by up to 2 ft within 20 s. Under the same change our own result moves by about 0.2 ft† over that time and by about 1 ft† later. These runs show how sensitive the results are to a tiny change of input. They do not test whether either program repeats itself on identical input. We give no grade past 160 s. A modified start, with water standing 20 ft over the inflow, is well behaved. Over 1 h all 318,646 wet depths agree within 1.5e-5 ft† (0.00002 ft in the documentation).
 
 On made-up 15-cell meshes, hold-out cases matched within 0.0001 ft in 114 of 115 stage-line cases and 156 of 160 diffusion cases.
 
@@ -282,12 +289,12 @@ On made-up 15-cell meshes, hold-out cases matched within 0.0001 ft in 114 of 115
 | Tulsa without culverts, 1 / 2 / 3 levels | 72 / 80 / 96 | 72 / 80 / 85 | 71 / 66 / 45 |
 | Iao, 1 / 2 / 3 levels | 66 / 39 / 39 | 66 / 33 / 30 | 62 / 22 / 16 |
 | Escondida Creek, 1 / 2 / 3 levels | 101 / 35 / 35 | 89 / 25 / 26 | 50 / 10 / 10 |
-| *Hold-out, random cells (in the first two rows)* | 60 | 57 | 57 |
-| *Hold-out, Iao and Escondida Creek (in their rows)* | 60 | 46 | 25 |
+| *Hold-out, random cells (in the first two rows)* | 60 | 57† | 57 |
+| *Hold-out, Iao and Escondida Creek (in their rows)* | 60 | 46 | 25† |
 
 **The misses grow with the number of levels.** With three levels, only 45 of 96 Tulsa cases, 16 of 39 Iao cases and 10 of 35 Escondida Creek cases match in every cell. Sloping cells also miss: 30 of 141 random cases, of which 27 involve a trickle of inflow and miss without rain too. Escondida Creek stages are saved in steps of about 0.0005 ft. If that step is allowed for, 56 of the 60 terrain hold-out cases agree at 99 %.
 
-Longer three-level runs drift further, by up to 0.05 ft at 99 % and about 0.6 ft in a single cell. On Tulsa, with three levels and 2 in/hr or gridded rain, the reference moves by a similar amount when its own rain changes by one part in a million. With light rain or one level it hardly moves, so there the difference is ours. Five long reference runs did not finish and have no grade.
+Longer three-level runs drift further, by up to 0.05 ft at 99 % and about 0.6 ft in a single cell. On Tulsa, with three levels and 2 in/hr or gridded rain, the reference moves by a similar amount when its own rain changes by one part in a million. With light rain or one level it hardly moves, so there the difference is ours. Five long reference runs† did not finish and have no grade.
 
 **Infiltration is refused.** Build `0.1.0.5048-dev` has no loss input, so there is nothing to compare. A user who needs losses must subtract them first and supply the remainder as gridded rain.
 
@@ -344,13 +351,13 @@ The runs come from the public Stage C data [@paper2ensemble], in [`mode2.csv`](h
 
 ### 5.3 What the numbers show
 
-**Rain costs more than mesh size.** MIDG02 ran with the same 507,853 cells under two forcings, for 8,633 steps with rain and 8,640 with inflow only. The rain case took 13.8× as long per step on the A10 and 8.7× on the A100. Rain activates every cell. The inflow case starts dry and can skip cells that water has not reached, so its higher nominal rate probably reflects skipped cells. The receipts do not record active-cell counts. Forcing and flow both differ between the two cases, so the ratio does not measure the filter alone.
+**Rain costs more than mesh size.** MIDG02 ran with the same 507,853 cells under two forcings, for 8,633 steps with rain and 8,640 with inflow only. The rain case took 13.8× as long per step on the A10 and 8.7× on the A100. With rain the kernel processes every cell. The inflow case starts dry and can skip cells that water has not reached, so its higher nominal rate probably reflects skipped cells. The receipts do not record active-cell counts. Forcing and flow both differ between the two cases, so the ratio does not measure the filter alone.
 
-**The faster card helps when there is work to do.** The A100 solved the rain and hotspot cases 2.2 to 2.5 times as fast as the A10: 2.28× on MIDG02 rain, 2.22× on Galveston and 2.52× on Cummins. On Tuolumne and Kalamazoo the gain was only 1.15× and 1.07×. A likely reason is that small active sets leave time dominated by launches and synchronization, which a larger device does not shorten. We did not profile it.
+**The faster card helps when there is work to do.** The A100 solved the three large rain cases 2.2 to 2.5 times as fast as the A10: 2.28× on MIDG02 rain, 2.22× on Galveston and 2.52× on Cummins. On Tuolumne and Kalamazoo the gain was only 1.15× and 1.07×. A likely reason is that small active sets leave time dominated by launches and synchronization, which a larger device does not shorten. We did not profile it.
 
 **File handling can dominate.** On the ten-area Guadalupe plan the A100 solved in 16.83 s but the process took 56.77 s. Its wall time was slightly longer than the A10's, although its solve was 1.45 times as fast.
 
-**Memory is modest.** Peak device use stayed below 3,633 MiB in every run in Table 6, idle baseline included. For Cummins on the A10, use above the 429.4 MiB baseline comes to about 2.0 kB per cell.
+**Memory is modest.** Peak device use stayed below 3,633 MiB in every run in Table 6, idle baseline included. For Cummins on the A10, use above the idle baseline comes to about 2.0 kB per cell. The baseline, 429.4 MiB, comes from archived telemetry and is not in the public extract.
 
 ### 5.4 Small controls and CPU comparison
 
@@ -388,12 +395,14 @@ HEC-RAS 7.0.2 [@hecras702] solves different equations with a different method, s
 
 **Table 9.** Rain-on-grid cases with the same window, a dry start and zero warm-up in both programs.
 
-| Case | Native wall (s) | Native loop (s) | Mode 2b wall (s) | Mode 2b solve (s) | Wall ratio | Loop to solve ratio | Rain applied / native excess (ac-ft) |
+| Case | Native wall (s) | Native loop (s) | Mode 2b wall (s) | Mode 2b solve (s) | Wall ratio | Loop to solve ratio | Rain taken / native excess (ac-ft) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Cummins, 600 s | 591.32 | 565.63 | 25.64 | 14.27 | 23.1× | 39.6× | 200,125 / 40,195 |
 | MIDG02, 2,160 s | 398.12 | 386.64 | 85.83 | 81.67 | 4.64× | 4.73× | 29,043 / 10,656 |
 
-**The rain volumes do not match either.** Mode 2b applied the full rain. The native plans subtract curve-number losses. Mode 2b therefore carried 5.0× the native rainfall excess on Cummins and 2.73× on MIDG02. A solver with more water usually has more wet cells and faster flow, but we have no run that isolates the effect.
+Mode 2b times round directly from `mode2.csv`. Native times are means of two runs in `native.csv`. All ratios use the unrounded values.
+
+**The rain volumes do not match either.** The table compares the rain that Mode 2b recorded as taken (`rain_ft3`) with the native rainfall excess after curve-number losses. The Mode 2b volume is 5.0× the native excess on Cummins and 2.73× on MIDG02. Mode 2b has no infiltration, but it did not take all the prescribed rain either. The archived receipts show that 0.33 % of it was missed on Cummins and 0.09 % on MIDG02. The public extract does not carry that field. A solver with more water usually has more wet cells and faster flow, but we have no run that isolates the effect.
 
 Other plans support less.
 

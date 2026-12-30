@@ -8,7 +8,7 @@
 
 The author directed the work and approved drafting and submission under named authorship on 2026-12-30. The drafting agent received that approval through a coordinating AI session and holds no public link to it.
 
-**No full line-by-line reading by the author has been attested.** `read_by_author` is therefore `null`, and the verification category is `human-directed-agent-verified`. No human audit of the calculations and no peer review is claimed.
+**No full line-by-line reading by the author has been attested.** The author's own review of the scope and limits has not been confirmed either. `read_by_author` is therefore `null`, and the optional `human_verification` field is left out of the metadata. No human audit of the calculations and no peer review is claimed.
 
 ## What AI did in this paper
 
@@ -26,4 +26,6 @@ The solver, the Lean packs and the earlier benchmark campaigns were also develop
 
 ## Screening
 
-No other AI model family has screened this draft, and no independent person has reviewed it. Any later screening will be recorded beside the paper.
+Two other AI model families screened the first draft (commit `5a6873d2`) in round 1. [Google Gemini](screening/1-google-gemini.json) returned `POST` with no blockers. [OpenAI GPT](screening/1-openai-gpt.json) returned `FIX` with three: an unconfirmed human-verification tier, a repeatability claim about Berryessa that the test did not support, and wording that treated all prescribed rain as taken. This revision addresses all three and the suggestions. Claude made the changes.
+
+The records are kept word for word and refer to the first draft. They do not evaluate this revision. No independent person has reviewed the paper.
