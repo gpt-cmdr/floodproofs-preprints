@@ -639,6 +639,10 @@ compute-sanitizer --tool racecheck --racecheck-report all --error-exitcode 1 ./c
 
 ---
 
+## Acknowledgments
+
+We thank two independent domain reviewers (names and affiliations withheld pending written permission; invited to be credited as contributors or in acknowledgments upon review) whose candid critiques shaped the solver, verification, and companion benchmark work: Reviewer 1 for mathematical and computational-hydraulics scrutiny of Krylov mass conservation, drying-cell volume balance, explicit-versus-semi-implicit GPU continuity, and subgrid-table perturbation analysis; and Reviewer 2 for open-source engineering guidance on benchmark I/O and DSS attribution, conservative finite-volume (`f-wave`) verification oracles, and Rust/Python concurrency design. Acknowledgment of critical review does not imply endorsement.
+
 ## CRediT Authorship Contribution Statement
 
 **William M. Katzenmeyer:** Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Resources, Data curation, Writing – original draft, Writing – review & editing, Visualization, Supervision, Project administration.
