@@ -1,0 +1,99 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "682e7fa5e530d39785904e89baf8d0258f8b663e",
+  "model_family": "google-gemini",
+  "model_id": "gemini-4-neon",
+  "screened_at": "2026-12-30",
+  "submission_version": "v2",
+  "review_kind": "version-update",
+  "decision": "FIX",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "In fast-unsteady v0.7.0 (e6fd5c8), the full-VRAM Mode 1 solver (--solver gpu-amg-vram) ran real DW plans from 3,439 to 5,365,818 cells after fixing vram_dw.rs:499 and adding gridded rainfall and Courant streaming support, while CPU --solver amg still refuses SWE-ELM with solver.amg_route_unqualified and GPU paths remain tier unqualified.",
+      "evidence": "manuscript.md:19, manuscript.md:49, manuscript.md:53, ras-commander-fast-unsteady@e6fd5c8/crates/fast-unsteady-2d/src/model/vram_dw.rs:2748, ras-commander-fast-unsteady@e6fd5c8/crates/fast-unsteady-2d/src/route/admission.rs:823, floodproofs/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+      "supported": "yes"
+    },
+    {
+      "claim": "At eight requested cores, the v0.7.0 default CPU solver beat native HEC-RAS 7.0.2 in 23 of 24 settings (losing only on Bald Eagle p19 DW at 0.847x); A10 passed stage in 20 of 23 corpus settings and A100 SXM4 in 10 of 13; all 144/144 measured OCI CPU runs exited 0 and wrote HDF and DSS.",
+      "evidence": "manuscript.md:586, manuscript.md:642, manuscript.md:691, floodproofs/papers/multi_storm_ensemble_batched_engine/data/single_storm.csv, floodproofs/papers/multi_storm_ensemble_batched_engine/data/mode1.csv, floodproofs/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+      "supported": "yes"
+    },
+    {
+      "claim": "On unedited Guadalupe (5,365,818 cells), native took 500.93 s, CPU took 147.72 s (3.391x), and A10 took 59.79 s (8.38x) with bitwise stage agreement (0.0 ft) and 9.23x A10 event-loop ratio; opening all 152 outlets raised native init from 82.244 s to 458.067 s, retained CPU bitwise stage agreement, and yielded 0.191833 ft series / 0.122498 ft peak stage differences on both GPUs.",
+      "evidence": "manuscript.md:19, manuscript.md:600, manuscript.md:646, manuscript.md:648, manuscript.md:667, manuscript.md:687, floodproofs/papers/multi_storm_ensemble_batched_engine/data/guadalupe.csv, floodproofs/papers/multi_storm_ensemble_batched_engine/data/mode1.csv, floodproofs/papers/multi_storm_ensemble_batched_engine/data/native.csv",
+      "supported": "partly"
+    },
+    {
+      "claim": "On MIDG02 DW both GPUs reached 1.913483 ft max series difference despite 0.008545 ft max peak difference, and on UPGU3 DW both GPUs failed stage at 0.021362 ft; across 13 paired CPU runs, default step-halving retries cost 5-21% (4.70-21.17%) more wall time and left 0 unsettled steps.",
+      "evidence": "manuscript.md:644, manuscript.md:689, floodproofs/papers/multi_storm_ensemble_batched_engine/data/mode1.csv, floodproofs/papers/multi_storm_ensemble_batched_engine/data/convergence.csv",
+      "supported": "yes"
+    },
+    {
+      "claim": "On Kalamazoo SWE-ELM, native initialization took 329.17 s of 346.17 s (6 h ramp at 2 s = 10,800 nominal intervals); both GPUs took 10,799 warm-up advances (per area_warmup_steps) and 900 event steps, and A100 SXM4 took 78.04 s session (78.175 s setup) and 2.35 s loop (4.21x setup, 7.15x loop, 4.28x wall).",
+      "evidence": "manuscript.md:672, manuscript.md:685, ras-commander-fast-unsteady@e6fd5c8/crates/fast-unsteady-2d/src/model.rs:4993, floodproofs/papers/multi_storm_ensemble_batched_engine/data/native.csv, floodproofs/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+      "supported": "yes"
+    },
+    {
+      "claim": "All 24 rows of Tables 12A (wall times and ratios), 12B (peak RSS, VRAM, stage and full faer grades), and 12C (setup/ramp-up and event-loop phase timings and ratios) match the Stage C CSV extracts (with Table 12C phase columns verified against the expanded Stage C CSVs in the companion checkout).",
+      "evidence": "manuscript.md:586, manuscript.md:618, manuscript.md:654, floodproofs/papers/multi_storm_ensemble_batched_engine/data/single_storm.csv, floodproofs/papers/multi_storm_ensemble_batched_engine/data/native.csv, floodproofs/papers/multi_storm_ensemble_batched_engine/data/cpu.csv, floodproofs/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+      "supported": "yes"
+    },
+    {
+      "claim": "In v0.7.0, FAST_UNSTEADY_GPU_DW_VRAM=force cannot replace explicit --solver gpu-amg-vram selection and --allow-unqualified-feature opt-in; deterministic reductions (PR #24), HTAB audit (PR #25), and strict volume mode (PR #28) shipped, while BF16 (PR #26) did not; CUDA plugins built with -fmad=false / -ffp-contract=off report 0 user-kernel PTX FMAs and 0 host FMAs (39 libdevice PTX FMAs counted separately).",
+      "evidence": "manuscript.md:724, manuscript.md:784, manuscript.md:786, ras-commander-fast-unsteady@e6fd5c8/crates/fast-unsteady-cli/src/solver_env.rs:10, ras-commander-fast-unsteady@e6fd5c8/crates/fast-unsteady-cli/src/dispatch.rs:747, ras-commander-fast-unsteady@e6fd5c8/scripts/check-cuda-no-fma.py:1",
+      "supported": "partly"
+    },
+    {
+      "claim": "The companion preprint (@ensembleStageC) reports USD 9.62/100 MIDG02 storms on A10, projected USD 6.25/100 on A100 (without DSS), 1,077x real time on 24 h Tuolumne Mode 2b, and a 47.9x wall-time ratio on Kalamazoo against eight-core native 7.0.2 SWE-ELM.",
+      "evidence": "manuscript.md:693, manuscript.md:685, floodproofs/papers/multi_storm_ensemble_batched_engine/data/midg02_campaign.csv, floodproofs/papers/multi_storm_ensemble_batched_engine/data/mode2.csv",
+      "supported": "no"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "rule": "contradictory-unmatched-speedup-ratio",
+      "file": "manuscript.md",
+      "line": 693,
+      "problem": "Section 5.8 (Related work) reports 'a 47.9x wall-time ratio on Kalamazoo against eight-core native 7.0.2 SWE-ELM, a cross-physics comparison with no parity implication' (echoing the older ac9c4327 companion draft). However, 47.9x divides native's ramp-inclusive wall time (346.173 s, of which 329.17 s / 95.1% is a 6 h ramp) by Mode 2b's dry-start zero-warmup wall time (7.224 s; warm_up_steps = 0, start_volume_ft3 = 0.0, inflow 1,111.2 ac-ft vs. native 1,329.0 ac-ft start / 82.64 ac-ft inflow). Presenting 47.9x merely as 'a cross-physics comparison' omits that Mode 2b skipped 95% of native's work (the event-loop-to-solve ratio is 16.815 / 6.702 = 2.51x), directly contradicting this manuscript's own warning eight lines earlier at manuscript.md:685 ('Dividing the native process time by the GPU loop alone would omit most of the work') and conflicting with the updated companion draft in the Stage C checkout, which withdrew the 47.9x overall speedup for this exact reason.",
+      "fix": "Edit manuscript.md:693 to remove 'and a 47.9x wall-time ratio on Kalamazoo against eight-core native 7.0.2 SWE-ELM'. Instead report 249x real time on 30 min dry-start Kalamazoo (noting that Mode 2b skipped the 6 h / 329.17 s ramp, so no overall wall-time speedup against native is claimed and the event-loop-to-solve timing ratio is 2.51x under different initial conditions and physics, with no parity implication), or cite the companion's matched zero-warmup rain-on-grid cross-physics comparisons (23.1x overall on Cummins and 4.64x on MIDG02 against eight-core native SWE-ELM)."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "companion-pin-sync",
+      "file": "CLAIM_MAP.md",
+      "line": 63,
+      "problem": "At pinned companion commit ac9c4327, native.csv omits time_loop_s and cpu.csv/mode1.csv omit setup_s, loop_s, and session_s, so CLAIM_MAP.md:63 and manuscript.md:683 accurately describe ac9c4327; however, the updated companion CSVs in the Stage C checkout already include all of those columns and allow full independent reconstruction of all 24 rows of Table 12C and the Kalamazoo ramp counts with zero mismatches. Separately, 'Session time includes setup' in metadata.json:255 and CLAIM_MAP.md:49 can be misread against Table 12C's Setup column (setup_s = 78.175 s includes session_s = 78.039 s plus CLI startup/geometry/model build).",
+      "fix": "Once the updated companion preprint and expanded CSVs are committed, repin the ac9c4327 links across manuscript.md, CLAIM_MAP.md, metadata.json, AI_DISCLOSURE.md, and references.bib to the new commit and update CLAIM_MAP.md:63 and manuscript.md:683 to note that Table 12C reconstructs directly from native.csv, cpu.csv, and mode1.csv (leaving only finer sub-phases inside setup_s, post-loop I/O, and raw receipts in the unpublished archives). Clarify metadata.json:255 and CLAIM_MAP.md:49 that session_s (78.04 s) covers solver/device session setup and ramp-up inside total setup_s (78.175 s)."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "archive-only-detail-disclosure",
+      "file": "CLAIM_MAP.md",
+      "line": 43,
+      "problem": "manuscript.md:19, 646, and 648 report that 151 of 152 Guadalupe outlets were closed with no native outflow and that opening all 152 outlets raised native outflow to 5.77 acre-ft. While 152 boundary lines appears in the companion manuscript and stage_c.py, neither the 151-of-152 count nor the 0 -> 5.77 acre-ft native outflow balance is present in guadalupe.csv, native.csv, or mode1.csv; they rely on the unpublished native balance records.",
+      "fix": "Note in CLAIM_MAP.md (rows C13-C14 or the Table 12A/12B reconstruction note) and manuscript.md:646-648 that the 151-of-152 closed-outlet count and 0 -> 5.77 acre-ft native outflow volumes come from unpublished native balance records outside the public CSV extracts."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "version-consent-tracking",
+      "file": "metadata.json",
+      "line": 27,
+      "problem": "authors[0].consent records author approval for v1 on 2026-12-12 and self_check.read_by_author is null, which is honest for an unannounced review draft (matching AI_DISCLOSURE.md:13 and manuscript.md:5-7) but should be updated once the human author signs off on v2.",
+      "fix": "After William M. Katzenmeyer reviews and approves the revised v2 commit, update authors[0].consent in metadata.json to record v2 approval with date, set self_check.read_by_author to true, and remove the pending-author-review draft notes."
+    }
+  ],
+  "lean_in_words": [
+    "No Lean files are attached in this submission folder; the v2 update adds no new Lean proofs and preserves the v1 private-archive disclosure for 207 exact-arithmetic Lean 4 v4.36.0 theorems (RasFormal.*, private commit 4b08f665, tree 5c15571d, not publicly readable).",
+    "As summarized in v1 Sections 2.2 and 3.2-3.3 and Table 2, those exact-arithmetic theorems cover two-level boolean Galerkin diagonal refresh (T1) and edge-weight/mass closure (B1), parallel vs. serial summation-tree equivalence (T2), a pre-clamp volume-defect split including dry cells (T3), energy non-increase at theta = 1 with a theta = 0.5 counterexample (T4), a storage-independent first-pass pair-quality bound (T5), edge-weight SPD perturbation vs. entrywise rounding loss of SPD (T6), conditional exact-solve monotone Newton convergence (T7), a Jacobi-equilibration weak-approximation lower bound spread(a, q) / sum(m_i) and 3-cell weak-diagonal-dominance counterexample (T8), a rational HTAB convexity/reach checker (T9), a safeguarded inexact Newton lift invariant (T10), and binned hypsometric volume bounds (HypsometricBridge).",
+    "As explicitly bounded in Table 2, none of these exact-arithmetic statements prove IEEE-754 floating-point accuracy, compiled Rust or CUDA correctness, GPU memory-race freedom, multi-level AMG contraction rates, or HEC-RAS parity."
+  ],
+  "does_not_show": "This v2 update does not show regulatory fitness, physical field validation, full-HDF GPU parity (no full GPU L2 grades exist, and MIDG02 DW, UPGU3 DW, and open-outlet Guadalupe failed GPU stage parity), isolated GPU-only acceleration across differing cloud hosts, or a matched 47.9x Mode 2b speedup on Kalamazoo (Mode 2b skipped the 6 h / 329.17 s ramp); v1 private logs, unpublished sweep drivers, and the 207-theorem Lean archive also remain unreplayable from this submission.",
+  "not_checked": [
+    "No hydraulic simulations, Rust/CUDA builds, or GPU benchmarks were compiled or executed.",
+    "Unpublished Stage C original archives: native balance .bco records backing the Guadalupe 151-of-152 closed-outlet count and 0 -> 5.77 acre-ft outflow figures, raw JSON receipts for sub-components inside setup_s and post-loop teardown/I/O, pre-release candidate ff3c4e3b test logs (1,914 workspace tests, 87 GPU tests, 18 ignored device tests), and Lambda plugin disassembly logs (0 user PTX / 0 host / 39 libdevice PTX FMAs).",
+    "Unpublished v1 artifacts already outside the submission folder: the 50 SHA-256-hashed GTX 1660 Ti logs, 19 internal evidence records, dw_500k.bin, unpublished Table 8-9/10B/10C drivers, and the private 207-theorem Lean 4 archive (commit 4b08f665).",
+    "Live network verification of external DOIs and URLs in references.bib (key consistency across manuscript.md, references.bib, and the References section was verified locally: 69/69 keys matched)."
+  ]
+}

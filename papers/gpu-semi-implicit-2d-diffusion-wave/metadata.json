@@ -28,9 +28,10 @@
         "Writing – review & editing",
         "Project administration"
       ],
-      "consent": "Confirmed by William M. Katzenmeyer (@gpt-cmdr) on 2026-12-12 for named authorship and submission of v1 to FloodProofs."
+      "consent": "William M. Katzenmeyer (@gpt-cmdr) approved named authorship and submission of v1 on 2026-12-12 and confirmed named authorship and posting of v2 on 2026-12-30."
     }
   ],
+  "human_verification": "human-directed-agent-verified",
   "conflicts": "William M. Katzenmeyer is President and Principal Engineer of CLB Engineering Corporation, which develops and maintains ras-commander, ras-commander-fast-unsteady, and FloodProofs and provides commercial hydraulic and hydrological engineering services. Neither the author nor CLB Engineering Corporation is affiliated with, sponsored by, or endorsed by USACE or HEC.",
   "topics": [
     "2D diffusion wave",
@@ -149,7 +150,7 @@
       "quote": "The full-VRAM Mode 1 solver (`--solver gpu-amg-vram`) ran real DW plans from 3,439 to 5,365,818 cells.",
       "evidence": [
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/releases/tag/v0.7.0",
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-2d/src/model/vram_dw.rs",
         "CLAIM_MAP.md"
       ],
@@ -160,7 +161,7 @@
       "quote": "In v0.7.0, CPU `--solver amg` still refuses SWE-ELM with `solver.amg_route_unqualified`.",
       "evidence": [
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-2d/src/route/admission.rs",
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
         "CLAIM_MAP.md"
       ],
       "does_not_show": "The CPU restriction does not prohibit opt-in standalone GPU SWE-ELM."
@@ -169,8 +170,8 @@
       "id": "C11",
       "quote": "The default CPU beat native in 23 of 24 settings at eight requested cores.",
       "evidence": [
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/single_storm.csv",
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/single_storm.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
         "CLAIM_MAP.md"
       ],
       "does_not_show": "This includes the edited outlet control and does not imply a win on every mesh."
@@ -179,8 +180,8 @@
       "id": "C12",
       "quote": "A10 passed stage in 20 of 23 settings and A100 SXM4 in 10 of 13.",
       "evidence": [
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/single_storm.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/single_storm.csv",
         "CLAIM_MAP.md"
       ],
       "does_not_show": "Only the measured default-policy subset of each card was tested. Full GPU grades are unavailable."
@@ -189,29 +190,32 @@
       "id": "C13",
       "quote": "On this input the CPU took 147.72 s and the A10 took 59.79 s (8.38×).",
       "evidence": [
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/guadalupe.csv",
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/manuscript.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/guadalupe.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/native-defects.md",
         "CLAIM_MAP.md"
       ],
-      "does_not_show": "The unedited outlets were mostly inactive. Bitwise stage agreement cannot verify the intended boundaries."
+      "does_not_show": "The closed-outlet count and native balance come from archived records outside the public CSVs. Bitwise agreement cannot verify intended boundaries."
     },
     {
       "id": "C14",
       "quote": "Both GPUs reached a maximum series difference of 0.191833 ft (0.192 ft) and a peak difference of 0.122498 ft.",
       "evidence": [
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/guadalupe.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/guadalupe.csv",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/native-defects.md",
         "CLAIM_MAP.md"
       ],
-      "does_not_show": "The open deck lacks a full grade. The cause of this difference remains unresolved."
+      "does_not_show": "The edited outflow is from the unpublished native balance. The open deck lacks a full grade. The cause of the stage difference remains unresolved."
     },
     {
       "id": "C15",
       "quote": "Across 13 paired CPU runs, retrying cost 5–21% more wall time and left 0 unsettled steps.",
       "evidence": [
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/convergence.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/convergence.csv",
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/converged-steps.md",
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/CHANGELOG.md",
         "CLAIM_MAP.md"
       ],
       "does_not_show": "Other plans can exhaust the subdivision limit. Retrying may change the stage history."
@@ -220,7 +224,7 @@
       "id": "C16",
       "quote": "All measured OCI CPU runs (144/144) exited 0 and wrote HDF and HEC-DSS 7 using the pure-Rust DSS writer.",
       "evidence": [
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/CHANGELOG.md",
         "CLAIM_MAP.md"
       ],
@@ -231,7 +235,7 @@
       "quote": "With `-fmad=false` and `-ffp-contract=off`, each Lambda multigrid plugin had 0 user-kernel PTX FMAs and 0 host FMAs.",
       "evidence": [
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/CHANGELOG.md",
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/manuscript.md",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md",
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/scripts/check-cuda-no-fma.py",
         "CLAIM_MAP.md"
       ],
@@ -241,7 +245,7 @@
       "id": "C18",
       "quote": "On MIDG02 DW the maximum GPU series difference was 1.913483 ft even though the maximum peak difference was only 0.008545 ft.",
       "evidence": [
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
         "CLAIM_MAP.md"
       ],
       "does_not_show": "This is a comparison against native output. The mechanism of the difference has not been isolated."
@@ -253,18 +257,21 @@
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-2d/src/phases.rs",
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-cli/src/timing.rs",
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-2d/src/model.rs",
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/native.csv",
         "CLAIM_MAP.md"
       ],
-      "does_not_show": "Session time includes setup. The original phase records are outside the public extract."
+      "does_not_show": "The 78.04 s session_s covers solver and device initialization and ramp-up within the 78.175 s total setup_s. It does not isolate the ramp alone."
     },
     {
       "id": "C20",
       "quote": "On the unedited input the A10 loop ran 9.23× faster than native and the process ran 8.38× faster.",
       "evidence": [
-        "https://github.com/gpt-cmdr/floodproofs/blob/ac9c43277f5b6c25ceeb17c053a806b74dc47c8f/papers/multi_storm_ensemble_batched_engine/data/guadalupe.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/guadalupe.csv",
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-cli/src/timing.rs",
         "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/crates/fast-unsteady-2d/src/phases.rs",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/native.csv",
+        "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/mode1.csv",
         "CLAIM_MAP.md"
       ],
       "does_not_show": "The open-outlet deck changes native initialization time and fails GPU stage parity."
@@ -283,12 +290,13 @@
   "rerun": "v2 DW example (Bash). Set CPU_BIN and PLAN as in Section 7.2. Use a fresh directory for each version.\ngit clone --branch v0.7.0 --depth 1 https://github.com/gpt-cmdr/ras-commander-fast-unsteady.git\ncd ras-commander-fast-unsteady\ngit rev-parse HEAD\n\"$CPU_BIN\" solve \"$PLAN\" --out cpu.hdf --threads 8 --solver faer --faer-threads 8\ncargo build --locked --release -p ras-commander-fast-unsteady-cli --features release,gpu-amg\ncu=crates/fast-unsteady-gpu-dw-cuda/cuda\nCUDA_ARCH=sm_86 bash \"$cu/build_plugin.sh\"\nexport FAST_UNSTEADY_GPU_AMG_LIB=\"$PWD/$cu/libfast_unsteady_gpu_agmg.so\"\ntarget/release/fast-unsteady solve \"$PLAN\" --out gpu.hdf --threads 4 --solver gpu-amg-vram --allow-unqualified-feature solver.gpu_dw_vram\n\nv1 public components only, in a separate directory\ngit clone https://github.com/gpt-cmdr/ras-commander-fast-unsteady.git && cd ras-commander-fast-unsteady && git checkout ab9d56c8fb8865e42949e31392d6aa3f6a5b4c16 && cargo run --release -p ras-commander-fast-unsteady-linalg --features faer --example amg_scaling && cargo run --release -p ras-commander-fast-unsteady-2d --example dw_step_bench && bash crates/fast-unsteady-gpu-dw-cuda/cuda/build_plugin.sh && ./crates/fast-unsteady-gpu-dw-cuda/cuda/test_c_abi && ./crates/fast-unsteady-gpu-dw-cuda/cuda/test_dw_vram",
   "self_check": {
     "checked": [
-      "Matched the v2 tables and numerical claims to the pinned companion extracts and archived native, CPU, GPU and cutover evidence. Used only quiet-cloud times for release ratios. Paired setup and event loops by case and run tag using archived phase clocks.",
+      "Checked the v2 tables against public companion data and the original archived records. Matched case, solver, window and run tags for setup and event-loop comparisons. Removed an overall comparison that mixed dry and ramped starts.",
       "Checked the stage and full-grade distinctions, verbatim claim quotations, bibliography keys, live citation lookup and publication hygiene. OpenAI Codex wrote and ran the separate numerical audit.",
-      "Kept the original screening records unchanged. Restricted reviewer thanks to an anonymous invitation for credit pending written permission."
+      "Kept the original screening records unchanged. Restricted reviewer thanks to an anonymous invitation for credit pending written permission.",
+      "The author directed the work, reviewed scope and limits, and approved named authorship and posting. AI agents drafted and checked the update. The two independent screening reports apply to the previous draft."
     ],
     "unsure": [
-      "Reviewer feedback and author review of this revision remain pending.",
+      "Author approval covers scope, limits and posting. A separate attestation of reading the entire revision is unavailable. Independent screening of these corrections and domain reviewer feedback remain pending.",
       "Full GPU grades and the cause of the edited Guadalupe discrepancy are unavailable. The original run records, plans and private v1 Lean archive are outside this folder. Some v1 sweep drivers remain unpublished."
     ],
     "read_by_author": null
@@ -297,7 +305,7 @@
   "maintainer_material": "none",
   "ai_assistance": {
     "used": true,
-    "statement": "Anthropic Claude and Google Gemini assisted with v1 solver engineering, Lean proofs, review and drafting. OpenAI Codex prepared the v2 text, derived the tables and checked claims against archived evidence. No simulations were rerun for this revision. The human author retains responsibility. See AI_DISCLOSURE.md.",
+    "statement": "Anthropic Claude and Google Gemini assisted with v1 solver engineering, Lean proofs, review and drafting. OpenAI Codex drafted v2 and verified figures against public data and archived evidence. Claude and Gemini independently screened the first draft of the update and requested changes. No simulations were rerun. The human author directed the revision, reviewed its scope and limits, and approved posting. See AI_DISCLOSURE.md.",
     "builder_families": [
       "Anthropic Claude",
       "Google Gemini",
