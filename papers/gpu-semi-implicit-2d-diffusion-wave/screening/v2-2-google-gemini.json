@@ -1,0 +1,68 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "6cef5abd2fcb8249ad5c04a219107e9fde379605",
+  "model_family": "google-gemini",
+  "model_id": "gemini-4-neon",
+  "screened_at": "2026-12-30",
+  "submission_version": "v2",
+  "review_kind": "version-update",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "In fast-unsteady v0.7.0 (e6fd5c8), the full-VRAM Mode 1 solver (--solver gpu-amg-vram) ran real DW plans from 3,439 to 5,365,818 cells, and every row of Tables 12A (wall times/ratios), 12B (peak RSS, VRAM, stage and full faer verdicts), and 12C (setup/ramp-up and event-loop phase timings and ratios) reconstructs with zero mismatches from the public companion CSVs pinned at 475c7cb8.",
+      "evidence": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md:19, 586-683; companion 475c7cb8 data/single_storm.csv, data/native.csv, data/cpu.csv, data/mode1.csv, data/guadalupe.csv (recomputed across all 24 rows of Tables 12A-12C)",
+      "supported": "yes"
+    },
+    {
+      "claim": "At eight requested cores, the default CPU beat native HEC-RAS 7.0.2 in 23 of 24 settings (22 of 23 excluding the edited Guadalupe control; Bald Eagle p19 DW lost at 0.847x); A10 passed stage in 20 of 23 settings (faster than native in 19 of 23; slower than default CPU in 9 of 23) and A100 SXM4 passed stage in 10 of 13 (slower than default CPU in 1 of 13); all 144/144 measured OCI CPU runs exited 0 and wrote HDF and HEC-DSS 7.",
+      "evidence": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md:642, 691; companion 475c7cb8 data/single_storm.csv, data/cpu.csv, data/mode1.csv (all tallies recounted)",
+      "supported": "yes"
+    },
+    {
+      "claim": "On unedited Guadalupe (5,365,818 cells), CPU took 147.72 s (3.391x) and A10 took 59.79 s (8.38x overall; 9.23x loop) with bitwise stage agreement (0.0 ft); opening all 152 outlets raised native init from 82.244 s to 458.067 s, retained CPU bitwise stage agreement, and yielded 0.191833 ft series / 0.122498 ft peak stage differences on both GPUs; the 151-of-152 closed-outlet count and 0 -> 5.77 acre-ft native outflow volumes are disclosed as coming from unpublished native records outside the public CSVs.",
+      "evidence": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md:19, 646-648, 667, 687; CLAIM_MAP.md:43-44, 55; companion 475c7cb8 data/guadalupe.csv, data/native.csv, data/mode1.csv (timing/stage verified; closed-outlet count and outflow volumes disclosed as unpublished native records)",
+      "supported": "partly"
+    },
+    {
+      "claim": "On MIDG02 DW both GPUs reached 1.913483 ft max series difference despite 0.008545 ft max peak difference, UPGU3 DW failed GPU stage at 0.021362 ft, and CPU failed the 72 h Bald Eagle breach run at 5.56 ft; across 13 paired CPU runs, default step-halving retries cost 5-21% (4.70-21.17%) more wall time and left 0 unsettled steps.",
+      "evidence": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md:644, 689; companion 475c7cb8 data/mode1.csv, data/cpu.csv, data/convergence.csv (recomputed)",
+      "supported": "yes"
+    },
+    {
+      "claim": "On Kalamazoo SWE-ELM, native initialization took 329.17 s of 346.17 s (6 h ramp at 2 s = 10,800 nominal intervals); both GPUs recorded 10,799 warm-up advances and 900 event steps; A100 SXM4 took 78.04 s session_s inside 78.175 s total setup_s and 2.35 s loop_s (4.21x setup, 7.15x loop, 4.28x end-to-end).",
+      "evidence": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md:672, 685; CLAIM_MAP.md:49, 65; companion 475c7cb8 data/native.csv, data/mode1.csv (recomputed: 11699 - 900 = 10799)",
+      "supported": "yes"
+    },
+    {
+      "claim": "In Section 5.8 Related work (companion @ensembleStageC pinned at 475c7cb8), MIDG02 compute cost is estimated at USD 9.62/100 storms (A10 campaign) and projected at USD 6.25/100 (10-storm A100 sample, DSS omitted); experimental A100 Mode 2b reached 1,077x real time on 24 h Tuolumne and 249x on 30 min dry-start Kalamazoo (reporting only the 2.51x native event-loop-to-solve ratio because Mode 2b skipped the 6 h / 329.17 s ramp), and on matched zero-warm-up dry-start rain windows reached 23.1x overall (39.6x loop-to-solve) on Cummins and 4.64x overall (4.73x loop-to-solve) on MIDG02 under different physics with no parity implication.",
+      "evidence": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md:693; CLAIM_MAP.md:60; companion 475c7cb8 data/midg02_campaign.csv, data/midg02_batches.csv, data/mode2.csv, data/native.csv (all ratios recomputed)",
+      "supported": "yes"
+    },
+    {
+      "claim": "The v2 submission records named-author confirmation and posting approval by William M. Katzenmeyer on 2026-12-30 under human_verification = human-directed-agent-verified, leaving self_check.read_by_author unset (null) with matching disclosures across metadata.json, manuscript.md, and AI_DISCLOSURE.md.",
+      "evidence": "papers/gpu-semi-implicit-2d-diffusion-wave/metadata.json:31, 34, 296-302; manuscript.md:10, 820; AI_DISCLOSURE.md:5, 13-15, 35",
+      "supported": "yes"
+    },
+    {
+      "claim": "Retained v1 claims (2.19x dry-start slowdown, 27 clean sanitizer runs, 207 private Lean 4 exact-arithmetic theorems) and v0.7.0 pre-release ff3c4e3b test counts (1,914 workspace tests, 87 GPU tests) and Lambda FMA disassembly counts (0 user PTX / 0 host / 39 libdevice PTX FMAs) rest on privately archived logs and records outside this submission and are explicitly disclosed as such.",
+      "evidence": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md:116, 344, 489, 784-786; CLAIM_MAP.md:9, 47, 59; metadata.json:55-120, 232-243",
+      "supported": "not checkable"
+    }
+  ],
+  "findings": [],
+  "lean_in_words": [
+    "No Lean files are attached in this submission folder; the v2 update adds no new Lean proofs and preserves the v1 private-archive disclosure for 207 exact-arithmetic Lean 4 v4.36.0 theorems (RasFormal.*, private archive commit 4b08f665, tree 5c15571d, not publicly readable).",
+    "As summarized in v1 Sections 2.2 and 3.2-3.3 and Tables 1-2, those exact-arithmetic theorems model two-level boolean Galerkin diagonal refresh (T1) and edge-weight/mass closure (B1), parallel vs. serial summation-tree equivalence (T2), a pre-clamp volume-defect split including dry cells (T3), energy non-increase at theta = 1 with a theta = 0.5 counterexample (T4), a storage-independent first-pass pair-quality bound (T5), edge-weight SPD perturbation vs. entrywise rounding loss of SPD (T6), conditional exact-solve monotone Newton convergence (T7), a Jacobi-equilibration weak-approximation lower bound spread(a, q) / sum(m_i) and 3-cell weak-diagonal-dominance counterexample (T8), a rational HTAB convexity/reach checker (T9), a safeguarded inexact Newton lift invariant (T10), and binned hypsometric volume bounds (HypsometricBridge).",
+    "As explicitly bounded in Table 2 and Section 6.2, none of these exact-arithmetic statements prove IEEE-754 floating-point accuracy, compiled Rust or CUDA correctness, GPU memory-race freedom, multi-level AMG contraction rates, or HEC-RAS parity."
+  ],
+  "does_not_show": "This v2 preprint does not show regulatory fitness, physical field validation, full-HDF GPU parity (no full GPU L2 grades exist, GPU routes remain unqualified, and MIDG02 DW, UPGU3 DW, and open-outlet Guadalupe failed GPU stage parity), or isolated GPU-only acceleration across different cloud hosts; Mode 2b explicit comparisons use different physics and imply no hydraulic parity, and private v1 logs, unpublished sweep drivers, unpublished native balance records, and the 207-theorem Lean archive remain unreplayable from this submission.",
+  "not_checked": [
+    "Independence caveat: this screener is from the Google Gemini family. While independent of the OpenAI Codex v2 drafting agent, Google Gemini also assisted with v1 engineering, Lean proofs, and conversion, so this is not an independent cross-family check of the retained v1 content.",
+    "No hydraulic simulations, Rust/CUDA builds, GPU benchmarks, or Lean replays were executed.",
+    "The engine source repository (ras-commander-fast-unsteady at v0.7.0 / e6fd5c8) was not re-opened locally in this Round 2 session; source-line anchors cited in manuscript.md and CLAIM_MAP.md (including ND-5, CHANGELOG.md retry percentages, known-gaps.md, and admission.rs/dispatch.rs) were checked for internal consistency and disclosure rather than re-read from the engine checkout.",
+    "Unpublished Stage C original archives: native balance records backing the Guadalupe 151-of-152 closed-outlet count and 0 -> 5.77 acre-ft outflow figures, raw JSON receipts for finer sub-phases inside setup_s and post-loop teardown, pre-release ff3c4e3b cutover test logs (1,914 workspace tests, 87 GPU tests), and Lambda plugin disassembly logs (0 user PTX / 0 host / 39 libdevice PTX FMAs).",
+    "Unpublished v1 artifacts outside the submission folder: the 50 SHA-256-hashed GTX 1660 Ti logs, 19 internal evidence records, dw_500k.bin, unpublished Table 8-9/10B/10C drivers, and the private 207-theorem Lean 4 archive (commit 4b08f665).",
+    "Live network verification of external DOIs and URLs in references.bib (local key consistency across manuscript.md and references.bib was verified: 69/69 keys matched, and tools/submit.py check passed with 0 blockers)."
+  ]
+}

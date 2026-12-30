@@ -1,0 +1,110 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "6cef5abd2fcb8249ad5c04a219107e9fde379605",
+  "model_family": "anthropic-claude",
+  "model_id": "claude-opus-5-6",
+  "screened_at": "2026-12-30",
+  "submission_version": "v2",
+  "review_kind": "version-update",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Tables 12A, 12B and 12C: wall time, peak memory, setup and event-loop times and ratios for 24 settings.",
+      "evidence": "manuscript.md:580-681; companion native.csv, cpu.csv, mode1.csv at 475c7cb8. 576 numeric entries recomputed with 0 mismatches; all stage and full-grade verdicts also match.",
+      "supported": "yes"
+    },
+    {
+      "claim": "The default CPU beat native in 23 of 24 settings (22 of 23 without the edited Guadalupe row). A10 beat native in 19 of 23 and lost to the default CPU in 9 of 23; A100 lost to it in 1 of 13. Stage passes: 20 of 23 on A10, 10 of 13 on A100.",
+      "evidence": "manuscript.md:642; recounted from the same public files",
+      "supported": "yes"
+    },
+    {
+      "claim": "On Kalamazoo, Mode 2b ran at 249x real time and only the 2.51x event-loop-to-solve ratio is given against native, because the explicit run started dry, had different inflow and skipped the 6 h ramp.",
+      "evidence": "manuscript.md:693; companion mode2.csv and native.csv: 1800/7.224 = 249.2 and 16.815/6.702 = 2.509; ramp_steps 10800 native against warm_up_steps 0",
+      "supported": "yes"
+    },
+    {
+      "claim": "On rain windows matched for duration, dry start and zero warm-up, Mode 2b against eight-core native SWE-ELM gave 23.1x overall and 39.6x loop to solve on Cummins, and 4.64x and 4.73x on MIDG02, with different physics and no parity implied.",
+      "evidence": "manuscript.md:693; recomputed 23.06, 39.64, 4.639 and 4.734. Both sides have zero start volume and zero ramp steps, with equal durations of 600 s and 2160 s. Rain volumes differ, see findings.",
+      "supported": "yes"
+    },
+    {
+      "claim": "On unedited Guadalupe the A10 took 59.79 s against 500.93 s native (8.38x) with bitwise stages and 151 of 152 outlets shut. With all outlets open, both GPUs miss stage by 0.191833 ft and the CPU stays bitwise.",
+      "evidence": "manuscript.md:646-648; companion mode1.csv, cpu.csv, guadalupe.csv; engine docs/native-defects.md:51-60. The 0 and 5.77 acre-ft outflows are disclosed as unpublished.",
+      "supported": "partly"
+    },
+    {
+      "claim": "Step-halving retries cost 5-21% across 13 paired CPU runs with 0 unsettled steps, and all 144 measured CPU runs exited 0 and wrote HDF and DSS.",
+      "evidence": "manuscript.md:689-691; companion convergence.csv (1.047 to 1.212) and cpu.csv",
+      "supported": "yes"
+    },
+    {
+      "claim": "CPU amg refuses SWE-ELM, while the hybrid and resident GPU routes admit it by opt-in; two release texts predate these results.",
+      "evidence": "manuscript.md:53; engine e6fd5c8 admission.rs:425-465, known-gaps.md:1251-1258, dispatch.rs:754-756",
+      "supported": "yes"
+    },
+    {
+      "claim": "v1 results are retained: a 2.19x dry-start slowdown, 27 clean sanitizer runs and 207 private Lean theorems on exact-arithmetic models.",
+      "evidence": "manuscript.md:489, manuscript.md:356, manuscript.md:718; private logs and archive, disclosed as such",
+      "supported": "not checkable"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "scope-of-claim",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 693,
+      "problem": "The rain comparison is described as matched for duration, dry start and zero warm-up, but the water volumes are not matched. Mode 2b received about 200,125 acre-ft on Cummins against 40,195 acre-ft of native excess (5.0x), and 29,043 against 10,656 on MIDG02 (2.73x). The text says rain was applied without infiltration but not how large the difference is. The companion gives both factors.",
+      "fix": "After 'without infiltration on the rain cases', add: 'so it received 5.0 times the native rainfall excess on Cummins and 2.73 times on MIDG02'."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "human-verification-wording",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 820,
+      "problem": "metadata.json and AI_DISCLOSURE.md both say that a full reading of v2 by the author is not attested. The manuscript says only that no manual re-derivation is claimed. The three do not conflict, but someone who reads only the manuscript will miss the point.",
+      "fix": "Add here: 'A full line-by-line reading of v2 by the author has not been attested.'"
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "evidence-link",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 646,
+      "problem": "The 151 closed outlets are attributed to unpublished native records. The ND-5 text cited one sentence earlier already states publicly that HEC-RAS writes one of the 152 lines and that the engine leaves out the same 151. Only the outflow volumes lack a public source.",
+      "fix": "Credit ND-5 for the 151 of 152 count, and keep the 'unpublished' label for the 0 and 5.77 acre-ft volumes. Make the same change in CLAIM_MAP.md and in claims C13 and C14 of metadata.json."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "selective-reporting",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 689,
+      "problem": "The new sentence cites the release notes for the larger retry costs (49% and about 2x). The same passage also reports 0-11% on its benchmark runs, which differs from the 5-21% measured here.",
+      "fix": "Add that the same notes report 0-11% overhead on the release benchmark runs, a different set from these 13 pairs."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "screening-record-sync",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/AI_DISCLOSURE.md",
+      "line": 33,
+      "problem": "Section 4 and metadata.json:299 describe only the first v2 screening round and call screening of the corrections pending. Both will be out of date once round 2 records are filed.",
+      "fix": "When the round 2 records are added, name them in Section 4 and drop the pending-screening wording from metadata.json. Leave all earlier records unchanged."
+    }
+  ],
+  "lean_in_words": [
+    "No Lean file is attached, so no theorem statement could be read. v2 adds no Lean claim, and the 207 theorems remain in a private archive.",
+    "As the paper describes them, they concern exact-arithmetic models: coarse-matrix update identities, a lower bound showing how rescaling before aggregation can hurt, and conditional Newton, energy and volume results. They do not cover rounding, compiled code, GPU races or agreement with HEC-RAS."
+  ],
+  "does_not_show": "A stage pass on these plans does not establish full hydraulic parity, agreement with observations or fitness for regulatory use, and the GPU path stays unqualified. Timings compare whole systems on different hosts, and the explicit Mode 2b ratios compare different physics and rain volumes in ungraded runs.",
+  "not_checked": [
+    "Independence: this screener is from the Anthropic Claude family. OpenAI Codex drafted v2, but Claude helped build and review v1 and also screened v2 round 1, so this is not an independent check of the retained v1 content.",
+    "The author's 2026-12-30 approval was read as recorded in the submission. It was not confirmed with the author or against a signed statement.",
+    "Nothing was built or run: no engine, CUDA plugin, HEC-RAS or Lean replay. Engine statements were checked by reading selected files at e6fd5c8.",
+    "The original run archives were not opened. Recomputation used the public companion CSVs at 475c7cb8, so it shows that the paper matches those extracts, not that the extracts match the raw runs.",
+    "The companion cost figures (USD 9.62 and 6.25 per 100 storms) were matched to midg02_campaign.csv but not derived again from batch records.",
+    "The Guadalupe outflow volumes, the ff3c4e3b test counts, the plugin disassembly counts and the five loader failures rest on private or companion statements.",
+    "The private v1 logs, unpublished drivers, dw_500k.bin and the Lean archive. Unchanged v1 sections were not re-derived.",
+    "References were not looked up individually. All 69 bibliography keys are cited and defined, and the pull request's reference check reports success."
+  ]
+}

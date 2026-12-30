@@ -1,0 +1,149 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "682e7fa5e530d39785904e89baf8d0258f8b663e",
+  "model_family": "anthropic-claude",
+  "model_id": "claude-opus-5-6",
+  "screened_at": "2026-12-30",
+  "submission_version": "v2",
+  "review_kind": "version-update",
+  "decision": "FIX",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The full-VRAM solver ran real DW plans from 3,439 to 5,365,818 cells; A10 passed stage in 20 of 23 settings and A100 SXM4 in 10 of 13.",
+      "evidence": "manuscript.md:19, manuscript.md:642; companion data/mode1.csv at ac9c4327 (group=corpus), recounted",
+      "supported": "yes"
+    },
+    {
+      "claim": "The default CPU beat native in 23 of 24 settings at eight requested cores.",
+      "evidence": "manuscript.md:642; companion data/single_storm.csv, recounted (22 of 23 without the edited Guadalupe row)",
+      "supported": "yes"
+    },
+    {
+      "claim": "On unedited Guadalupe the A10 took 59.79 s against 500.93 s native (8.38x), with 151 of 152 outlets closed; with all open, both GPUs differ by 0.191833 ft and the CPU stays bitwise.",
+      "evidence": "manuscript.md:646, manuscript.md:648; companion data/guadalupe.csv, mode1.csv, cpu.csv; engine docs/native-defects.md ND-5. The 5.77 acre-ft outflow has no public source.",
+      "supported": "partly"
+    },
+    {
+      "claim": "Setup including ramp-up and event-loop times and ratios for 24 settings (Table 12C), including Kalamazoo 4.21x setup, 7.15x loop and 4.28x overall.",
+      "evidence": "manuscript.md:654-685; every cell matches the companion working copy, but the pinned public extracts at ac9c4327 lack the loop and setup columns",
+      "supported": "partly"
+    },
+    {
+      "claim": "Explicit Mode 2b reached a 47.9x wall-time ratio on Kalamazoo against eight-core native 7.0.2 SWE-ELM.",
+      "evidence": "manuscript.md:693; contradicted as a like-for-like ratio by manuscript.md:685 and companion data/native.csv (init_s about 329.17 of 346.17 s)",
+      "supported": "no"
+    },
+    {
+      "claim": "v0.7.0 fixes the Chippewa fixed-step output rejection, supports gridded rain on admitted DW plans, streams large DW output, and halves failed 2D steps down to 1/16.",
+      "evidence": "manuscript.md:43, manuscript.md:689; engine e6fd5c8 vram_dw.rs:2748-2755 and 2383, capability.rs:1563, docs/streaming-output.md, docs/converged-steps.md",
+      "supported": "yes"
+    },
+    {
+      "claim": "CPU amg still refuses SWE-ELM; the resident GPU path admits standalone DW, SWE-ELM and SWE-LIA by explicit opt-in and reports an unqualified tier.",
+      "evidence": "manuscript.md:53; engine admission.rs:823-899, solver_env.rs:129-150, dispatch.rs:748-756",
+      "supported": "yes"
+    },
+    {
+      "claim": "v1 results are retained: a 2.19x dry-start slowdown, 27 clean sanitizer runs, and 207 private Lean theorems on exact-arithmetic models.",
+      "evidence": "manuscript.md:489, manuscript.md:344, manuscript.md:116; private logs and archive, disclosed as such",
+      "supported": "not checkable"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-beyond-evidence",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 693,
+      "problem": "The 47.9x Kalamazoo ratio compares unequal work. The native 346.17 s includes about 329.17 s of initialization with a 6 h ramp (companion native.csv; also manuscript.md:685). The Mode 2b run covered only the 30 min window: 7.22 s wall, no warm-up, dry start. The event loop was 16.82 s native against a 6.70 s Mode 2b solve, about 2.5x. The 'cross-physics' caveat does not disclose this, and line 685 warns against the same kind of ratio.",
+      "fix": "Delete 'and a 47.9x wall-time ratio on Kalamazoo against eight-core native 7.0.2 SWE-ELM, a cross-physics comparison with no parity implication'. End the sentence at 'reached 1,077x real time on 24 h Tuolumne', then add: 'It uses different physics and implies no parity.' If Kalamazoo is kept, give only the 16.82 s native loop and 6.70 s Mode 2b solve, and state that Mode 2b started dry, skipped the 6 h ramp and used different inflow."
+    },
+    {
+      "severity": "BLOCKER",
+      "rule": "named-author-agreement",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/metadata.json",
+      "line": 31,
+      "problem": "The only named author's recorded consent covers v1 only. v2 adds new performance and accuracy claims, sets read_by_author to null (line 294; it was true in v1), says author review is pending (line 291), and AI_DISCLOSURE.md:13 disclaims author sign-off. SCREENING.md returns work whose named author may not have agreed until that is settled.",
+      "fix": "Ask William M. Katzenmeyer to read v2. Once he confirms, change the consent text to name v2 and the actual confirmation date, set self_check.read_by_author to true, and update metadata.json:291, manuscript.md:820 and AI_DISCLOSURE.md:13 to match. Do not record the confirmation before it happens."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "evidence-link",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 683,
+      "problem": "Table 12C and claims C19 and C20 use loop and setup times that are absent from the public extracts at the pinned commit ac9c4327. The gap is disclosed in general terms here and in CLAIM_MAP.md:63, but a reader cannot recompute the table. The companion working copy already has native time_loop_s and engine session_s, loop_s and setup_s, and all Table 12C cells match them.",
+      "fix": "When the companion extracts with those columns are merged, re-pin every ac9c4327 link to that commit and drop the statement that they are missing. Until then, add to does_not_show for C20 that the loop times are not in guadalupe.csv."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "evidence-link",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 646,
+      "problem": "The outlet count carries no citation, although the release documents it in docs/native-defects.md, ND-5. The statements that native reported no outflow and then 5.77 acre-ft are in neither the public extracts nor that document.",
+      "fix": "Link ND-5 at e6fd5c8 for the 151 of 152 outlets. Mark the zero and 5.77 acre-ft outflows as read from archived native records, or add them to the public extract."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "selective-reporting",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 642,
+      "problem": "The prose omits less favorable counts visible in Table 12A. A10 was faster than native in 19 of 23 settings, losing also on Chippewa and Muncie SWE-ELM. A10 was slower than this engine's own default CPU in 9 of 23 settings, and A100 in 1 of 13. The 23 of 24 CPU count includes the edited Guadalupe row, whose native time is mostly startup.",
+      "fix": "Add: 'A10 was faster than native in 19 of 23 settings and slower than the default CPU in 9 of 23. Without the edited Guadalupe row, the CPU count is 22 of 23.'"
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "evidence-link",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 784,
+      "problem": "The 1,914 workspace tests, 87 GPU tests and the bitwise streamed-output test at ff3c4e3b have no public log. CLAIM_MAP.md:36 says the cutover logs are outside the submission, but this paragraph does not.",
+      "fix": "Add 'The logs of these checks are archived privately' here, or link public CI runs."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "scope-of-claim",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 689,
+      "problem": "The 5-21% retry cost is correct for the 13 pairs, but the release CHANGELOG reports 49% on Spring with a one-minute step and about 2x on MIDG02 with a five-second step.",
+      "fix": "Add one sentence giving those two release-note figures and noting that they come from separate runs."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "source-conflict",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 53,
+      "problem": "Two cited release texts conflict with this paragraph. docs/known-gaps.md:1251-1260 says gpu-amg is refused on SWE-ELM, while the cited routing tests admit it. dispatch.rs:754-756 says no HEC-RAS result has been compared on the resident path, which this paper does.",
+      "fix": "Add: 'Two release texts predate these results: known-gaps.md still lists gpu-amg as refused on SWE-ELM, and the resident-path message says no HEC-RAS comparison exists.'"
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "stale-scope",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 710,
+      "problem": "This limitation still describes only the v1 comparison: one-core native on five plan files. v2 adds stage checks against eight-core native.",
+      "fix": "Prefix the sentence with 'In v1,' and add that the v2 stage checks likewise measure agreement with a reference program, not physical validation."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "reference-credit",
+      "file": "papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md",
+      "line": 851,
+      "problem": "The Iber+ entry omits its authors and tells readers to follow a link, although references.bib lists them. v2 renamed the key from garciafeal2018 to iber2018.",
+      "fix": "Restore the author list from references.bib: Garcia-Feal, Gonzalez-Cao, Gomez-Gesteira, Cea, Dominguez and Formella (2018), with the original accents."
+    }
+  ],
+  "lean_in_words": [
+    "No Lean file is attached, so no theorem statement could be read. The paper reports 207 theorems in a private archive; the v2 additions make no new Lean claim.",
+    "As the paper describes them, they cover exact-arithmetic models: coarse-matrix update identities, a lower bound showing how rescaling before aggregation can hurt, and conditional Newton, energy and volume results. They do not cover rounding, compiled code, GPU races or agreement with HEC-RAS."
+  ],
+  "does_not_show": "A stage pass on these plans does not establish full hydraulic parity, agreement with observations or fitness for regulatory use, and the GPU path stays unqualified. The timings compare whole systems on different hosts, so they do not isolate the GPU's contribution.",
+  "not_checked": [
+    "Independence: this screener is from the Anthropic Claude family. That is independent of the OpenAI Codex v2 author, but Claude also helped build and review v1, so this is not a cross-family check of the retained v1 content.",
+    "Nothing was built or run: no engine, CUDA plugin, HEC-RAS or Lean replay. Engine claims were checked by reading e6fd5c8.",
+    "The original run archives were not opened. Tables 12A and 12B were recomputed from the pinned extracts. Table 12C was recomputed from uncommitted columns in the companion working copy; all columns present at the pin are unchanged there.",
+    "The Mode 2b zero warm-up and dry start, the 6.70 s comparison and the different inflow rest on that working copy or on the supplied numbers audit, not on the pinned extracts alone.",
+    "The private v1 logs, unpublished drivers, dw_500k.bin and the Lean archive. Retained v1 sections were read for consistency, not re-derived.",
+    "The Guadalupe outflow volumes, the ff3c4e3b test counts and its difference from the tag, the disassembly counts and the five loader failures, which rest on archived or companion statements.",
+    "Individual references were not re-verified. All 69 bibliography keys are cited and resolve locally, and the pull request's automatic reference check reports a pass."
+  ]
+}
