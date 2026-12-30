@@ -1,0 +1,81 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "b382e8f592a35c45989477b23f1be10f2d7ad0f4",
+  "model_family": "google-gemini",
+  "model_id": "gemini-4-neon",
+  "screened_at": "2026-12-30",
+  "submission_version": "v1",
+  "review_kind": "initial",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "All 144/144 measured CPU processes in cpu.csv exited 0 with DSS written; explicit --solver auto selects direct faer on eligible 2D-only builds with fewer than 8,000 physical cells, whereas omitting it runs Jacobi-PCG on 354-cell Chippewa SWE-ELM.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:27-29; CLAIM_MAP.md:13-15; cpu.csv (144 rows); main.rs:617-621,1338-1347; route.rs:4192",
+      "supported": "yes"
+    },
+    {
+      "claim": "Release CI checks Windows and Linux executables in both oneMKL-only and combined release builds for FMA-family instructions (requiring a zero objdump count on Linux), and the CLI warns that threaded Linux oneMKL 2D DW results are not bitwise equal to single-thread results.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:31; CLAIM_MAP.md:15; .github/workflows/ci.yml:301-317; main.rs:351-353",
+      "supported": "yes"
+    },
+    {
+      "claim": "Shipped CPU policy beat native in 14/14 one-core settings (median 2.58x, 1.79x-5.11x) and 22/23 unedited eight-core settings (median 2.24x; 23/24 and 2.37x with outlet edit); BaldEagle p19 was the sole eight-core loss (0.85x with 4 DW workers vs 2.72x on 1 core); forced --solver mkl was slower in 12/22 eight-core settings (median 0.97x); and phase tables match recomputed means.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:35-69; CLAIM_MAP.md:17-22; native.csv, cpu.csv, single_storm.csv; route.rs:3598-3611",
+      "supported": "yes"
+    },
+    {
+      "claim": "The CLI prepares DSS series in memory, writes HDF first, then writes HEC-DSS 7 via a temporary file (starting its timer inside dss_out::write, preserving unrelated records, and reporting omissions with exit 4); the native Galveston strace spans 158.728 s with 0.525 s (0.33%) between first and last DSS file activity.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:73-75; CLAIM_MAP.md:26; dss.csv; main.rs:2449,3469-3470,3646; dss_out.rs:60-108,182-213,250-339; docs/dss-output.md",
+      "supported": "yes"
+    },
+    {
+      "claim": "For eligible 2D event steps, v0.7.0 retries unconverged steps in halves down to 1/16 (REDO_HALVINGS=4), keeps the worst-piece iteration row, and caps accuracy_tier at unqualified (steps.redone); across 13 matched 8-core SWE pairs, retries added 4.70%-21.17% wall time and left 0 unresolved steps; release docs separately report 0-11% on benchmark plans, 49% on Spring DW 1 min (171 vs 254 s, volume error 60.0 to 11.5 acre-ft, 861 peaks >0.1 ft vs 2 s), and ~2x on MIDG02 SWE 5 s.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:81-103; CLAIM_MAP.md:27-28; convergence.csv, cpu.csv; pieces.rs:17,189-215; main.rs:3073-3081,3632; docs/converged-steps.md:51-77; CHANGELOG.md:14-18",
+      "supported": "yes"
+    },
+    {
+      "claim": "Of 75 compact stage-graded CPU runs, 69 passed at 0.01 ft tolerance (30/32 faer, 15/17 Jacobi-PCG, 24/26 oneMKL) and 26 were bitwise equal (14, 3, 9); of 23 separate 8-core faer full reports against Lambda native references, 20 reached L2, 2 were not at parity, and 1 was not graded.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:109-119; CLAIM_MAP.md:30-33; cpu.csv; harness/compare.py:1-46",
+      "supported": "yes"
+    },
+    {
+      "claim": "All six compact stage misses and key controls are accurately reported: BaldEagle p01 72 h Jacobi-PCG missed by up to 5.56 ft (9,560 cells with retries vs 2,340 follow mode; both unqualified; 1 h passed); MIDG02 DW missed in 4 cells with faer (3.01 ft, full not at parity) and 3 with oneMKL (1.24 ft); UPGU3 DW default loss rounding missed by 0.0121 ft in 2 cells each (faer full not at parity) while --cn-loss-mode linux matched stage bitwise; MIDG02 SWE with retries passed cell stage (0.0073 ft) but full report was not graded while follow mode reached L2.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:123-134; CLAIM_MAP.md:30-33; cpu.csv; docs/known-gaps.md:771-784; main.rs:387-391",
+      "supported": "yes"
+    },
+    {
+      "claim": "On the 5,365,818-cell Guadalupe composite, sequential Node Index 1..152 left 151 of 152 outlets closed under ND-5 while native and CPU matched stages bit for bit; setting Node Index = 1 opened all 152 lines, preserved 0.0 ft CPU stage parity while default A10 and A100 GPUs rose from 0.0 ft to 0.192 ft (>0.01 ft), and shifted native/CPU wall ratio from 3.39x to 5.92x mainly because native initialization increased by 375.82 s of the 383.99 s wall increase (~98%, event-loop ratio 3.42x vs 3.44x, single phase-timed edited native run corroborated by an 882.51 s wall-only control).",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:138-162; CLAIM_MAP.md:35-40; native.csv, cpu.csv, guadalupe.csv, mode1.csv; docs/native-defects.md:30,46-56",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "reproducibility-archived-auxiliary-metrics",
+      "file": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md",
+      "line": 75,
+      "problem": "Three auxiliary numerical figures in the prose—the 2.67 ms mean CPU dss_out::write timer on Galveston (manuscript.md:75), the 0.0012 ft follow-mode peak-stage max on BaldEagle p01 72 h (manuscript.md:130), and the 16.6 ft / 914 zero-flow faces diagnostic on MIDG02 SWE (manuscript.md:134)—come from unpublished archived receipts/reports rather than the public Stage C CSVs. CLAIM_MAP.md and Section 5 disclose this honestly, so it is not a blocker, but readers cannot recompute those three values from the public CSVs alone.",
+      "fix": "In a future v2 update, either publish a small auxiliary summary extract (e.g., Galveston CPU DSS receipt timings and archived exception peak/face summary rows) alongside the public extracts, or add a brief inline phrase at manuscript.md:75 noting that the 2.67 ms writer timer is outside cpu.csv/dss.csv."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "citation-hardware-context",
+      "file": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md",
+      "line": 103,
+      "problem": "The release-note overhead figures cited at manuscript.md:103 (0-11% on benchmark plans, 49% on Spring DW at 1 min, ~2x on MIDG02 SWE at 5 s) accurately reflect CHANGELOG.md and docs/converged-steps.md and are clearly separated from Stage C pairs, but docs/converged-steps.md:51-77 ran Spring DW on 4-core CPU faer (171 vs 254 s, +48.5%) whereas MIDG02 SWE 5 s (125 vs 261 s) ran on GTX 1660 Ti gpu-amg-vram.",
+      "fix": "In a future v2 update, note in manuscript.md:103 or CLAIM_MAP.md:28 that the Spring release test was 4-core CPU faer while the MIDG02 5 s release test was GTX 1660 Ti GPU, so readers do not conflate the two hardware routes."
+    }
+  ],
+  "lean_in_words": [
+    "No Lean proofs supplied (metadata.json sets lean.answer to 'does-not-fit' because timing, compiled output comparisons, and prepared-deck behavior are empirical observations)."
+  ],
+  "does_not_show": "This technical note reanalyzes selected Stage C benchmark windows with limited repeats and does not establish field accuracy against physical observations, regulatory approval, P.E. certification, or individual outlet-discharge parity on the edited Guadalupe deck. Prepared input decks, raw execution logs, full HDF/DSS outputs, and archived receipt/face diagnostics are unpublished, so the hydraulic runs themselves cannot be re-executed from the public CSV extracts alone.",
+  "not_checked": [
+    "Unpublished raw Stage C archive artifacts outside the public CSV extracts: the two archived Galveston 8-core CPU receipts for the 2.67 ms dss_out::write mean (manuscript.md:75), the archived BaldEagle p01 72 h follow-mode compact report for the 0.0012 ft peak-stage difference (manuscript.md:130), the archived MIDG02 SWE full report for the 16.6 ft Stage per Face difference and 914 zero-flow faces count (manuscript.md:134), HDF output byte counts and the 5 preliminary libgomp1 loader-failure logs (manuscript.md:27), and OCI disassembly logs for the 0-FMA check on the two measured binaries (manuscript.md:31); cross-checked only via stage_c.py assertions and Paper 2 text.",
+    "Re-execution of hydraulic simulations, native HEC-RAS 7.0.2 runs, or CI workflows (read-only audit; prepared decks and HEC-RAS binaries are unpublished).",
+    "Live network resolution of external GitHub URLs (all 23 pinned GitHub repository paths in metadata.json, CLAIM_MAP.md, and references.bib were verified locally against the pinned checkouts at e6fd5c8, 475c7cb8, and b66e810b).",
+    "Independent re-execution of the separate v0.7.0 release test runs on Spring DW and MIDG02 5 s SWE cited from CHANGELOG.md and docs/converged-steps.md."
+  ]
+}

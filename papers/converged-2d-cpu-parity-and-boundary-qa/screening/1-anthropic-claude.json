@@ -1,0 +1,135 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "b382e8f592a35c45989477b23f1be10f2d7ad0f4",
+  "model_family": "anthropic-claude",
+  "model_id": "claude-opus-5-6",
+  "screened_at": "2026-12-30",
+  "submission_version": "v1",
+  "review_kind": "initial",
+  "decision": "FIX",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "The shipped CPU solver policy was faster than native in 14/14 one-core settings and 22/23 eight-core settings without the outlet edit (medians 2.58x and 2.24x). Forced oneMKL was slower in 12/22.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:39-47; floodproofs@475c7cb8 data/cpu.csv, native.csv, single_storm.csv (recomputed, all values match)",
+      "supported": "yes"
+    },
+    {
+      "claim": "Setup, event loop, remainder and wall times separate as tabulated, and 375.82 s of the 383.99 s native increase on edited Guadalupe precedes the event loop.",
+      "evidence": "manuscript.md:53-67 and 148-161; data/native.csv, cpu.csv, guadalupe.csv (recomputed, all values match)",
+      "supported": "yes"
+    },
+    {
+      "claim": "All 13 retry runs ended with zero unresolved steps at 4.70%-21.17% extra wall time. The retry rule halves down to 1/16 and skips warm-up and 1D-coupled steps.",
+      "evidence": "manuscript.md:83-101; data/convergence.csv joined to cpu.csv; ras-commander-fast-unsteady@e6fd5c8 crates/fast-unsteady-2d/src/pieces.rs:1-15 (REDO_HALVINGS = 4), docs/converged-steps.md",
+      "supported": "yes"
+    },
+    {
+      "claim": "69 of 75 saved-stage comparisons passed 0.01 ft and 26 were bitwise. Full L2 passed in 20 of 23 reports, with two not at parity and one not graded.",
+      "evidence": "manuscript.md:109-117; data/cpu.csv (recomputed overall and by solver, all values match)",
+      "supported": "yes"
+    },
+    {
+      "claim": "On the 72 h BaldEagle p01 breach, comparing peaks alone would have hidden the 5.56 ft time-series miss.",
+      "evidence": "manuscript.md:130. The retained compact reports show this for follow mode only (peak difference 0.00116 ft, 0 cells over). The default retry run differs in peak by up to 2.03 ft in 30 cells.",
+      "supported": "partly"
+    },
+    {
+      "claim": "Native and CPU agreed bit for bit on all saved stages of Guadalupe while 151 of 152 lines were inactive. CPU agreement survived matching the indices, and both default GPU runs then missed by 0.192 ft.",
+      "evidence": "manuscript.md:142-159; ras-commander-fast-unsteady@e6fd5c8 docs/native-defects.md:33 and 51-62 (ND-5); data/cpu.csv; data/mode1.csv (0.191833 ft on both devices)",
+      "supported": "yes"
+    },
+    {
+      "claim": "The release CI requires zero FMA-family instructions in the oneMKL-only and combined release executables on Windows and Linux.",
+      "evidence": "manuscript.md:31; ras-commander-fast-unsteady@e6fd5c8 .github/workflows/ci.yml:300-317",
+      "supported": "yes"
+    },
+    {
+      "claim": "The native Galveston trace shows a 0.525 s DSS file-activity span in 158.728 s (0.33%). The CPU DSS writer timer averages 2.67 ms, and the two clocks are not comparable.",
+      "evidence": "manuscript.md:75; data/dss.csv; crates/fast-unsteady-cli/src/dss_out.rs (timer starts inside write, after prepare). The 2.67 ms value was confirmed only in the unpublished receipts (3.002 and 2.344 ms).",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "rule": "claim-beyond-evidence",
+      "file": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md",
+      "line": 130,
+      "problem": "The paragraph reports only the follow-mode peak-stage difference (0.0012 ft) and concludes that comparing peaks alone would have hidden the breach difference. The retained compact report for the default retry run, which is the shipped policy and the timed run, records a peak-stage difference of up to 2.03 ft with 30 cells over 0.01 ft. The same archived summary sentence gives both numbers. The text omits the unfavourable one, so a reader will infer that peak stages also agree under the default. The conclusion holds for follow mode only and is false for the shipped policy. Peak stage is a safety-relevant output.",
+      "fix": "Replace the second and third sentences with: 'Over the long window the follow-mode peak-stage difference was only 0.0012 ft at worst in the archived compact report, despite the 5.56 ft time-series miss. Comparing follow-mode peaks alone would have hidden a major timing or trajectory difference around the breach. With the default retries, peak stage also missed, by up to 2.03 ft, with 30 cells over 0.01 ft.' In CLAIM_MAP.md line 34, state that both the follow-mode and default-mode peak statistics come from the retained compact reports and are absent from the public CSVs. Add the default-run peak miss to the does_not_show text of claim C13 in metadata.json."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "limits-stated",
+      "file": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md",
+      "line": 45,
+      "problem": "The timing counts are not tied to the parity results. Three of the 22 unedited eight-core wins come from runs that failed the stage test (BaldEagle p01 72 h, MIDG02 DW and UPGU3 DW). In cpu.csv only Kalamazoo DW, Muncie DW and Tuolumne DW carry an L2 accuracy tier. Every other setting is unqualified. Only one of the 14 one-core settings has a stage grade in the public table (BaldEagle p06).",
+      "fix": "After the ratio ranges, add: 'Three of the 22 unedited eight-core wins failed the stage test (BaldEagle p01 72 h, MIDG02 DW and UPGU3 DW). The release tier is L2 only for Kalamazoo, Muncie and Tuolumne DW and unqualified elsewhere. Only one one-core setting was graded directly.'"
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "numeric-accuracy",
+      "file": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md",
+      "line": 159,
+      "problem": "'Both graded CPU runs' undercounts. cpu.csv has five graded Guadalupe CPU runs: faer at 8 and 16 cores on the original input, and faer at 8 and 16 cores plus oneMKL at 8 cores on the edited input. All five are bitwise equal. The sentence is correct only for the eight-core faer rows in the table above it.",
+      "fix": "Write 'Both graded eight-core faer runs matched their respective native stages bit for bit, as did the two sixteen-core faer controls and the eight-core oneMKL run on the edited input.' Update the C18 quote in metadata.json to match verbatim."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "limits-stated",
+      "file": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md",
+      "line": 132,
+      "problem": "The cited known-gaps entry also reports that HEC-RAS 7.0.2 does not repeat itself at the MIDG02 DW pit. One-core and eight-core native runs differ there by 3.228 ft and 3.290 ft, and two eight-core native runs on different processors by 0.751 ft. Without this, readers cannot weigh the 3.01 ft and 1.24 ft misses against the variation of the reference itself.",
+      "fix": "Add after the first sentence: 'In those tests native one-core and eight-core runs differed from each other by up to 3.29 ft at the pit [@gaps].' Keep the existing statement that this does not identify the cause of the Stage C differences."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "limits-stated",
+      "file": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md",
+      "line": 25,
+      "problem": "The text does not say that the native baseline and CPU runs were made in separate sessions (native 2026-12-28/29, CPU 2026-12-30 in the data README), or that the eight-core CPU jobs ran on one cache of a larger allocation. Cache placement matters: the unpublished campaign summary records native slowing by 1.3x-1.6x when its cores were split over two caches, and four native controls on the final placement within 0.8% of the baseline.",
+      "fix": "Add one sentence: 'The native baseline was measured on 2026-12-28/29 and the CPU runs on 2026-12-30 on separate instances. Eight-core CPU jobs used one shared cache of a larger allocation, and native controls checked that placement [@ensemble].'"
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "companion-consistency",
+      "file": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md",
+      "line": 159,
+      "problem": "The note says that only the discharge history shows whether water left, but gives no outflow evidence for its own example. Paper 1 at b66e810b (manuscript lines 646-648) reports native outflow rising from 0 to 5.77 acre-ft after the edit.",
+      "fix": "Add: 'Paper 1 reports native outflow of 0 acre-ft on the original input and 5.77 acre-ft after the edit [@dwGPU]. Those volumes come from unpublished native records.'"
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "clarity",
+      "file": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md",
+      "line": 15,
+      "problem": "L2 is used in the abstract and in Section 3 without a definition. A stage-only pass is recorded as L2 in the public compact-grade column, while a full L2 also needs flow, volume and wet/dry checks. A reader joining this note to cpu.csv could confuse the two.",
+      "fix": "In the abstract write '20 met the full 0.01 ft and flow, volume and wet/dry criteria (L2)'. In Section 3.1 note that the compact column also uses the label L2 for a stage-only pass. Mirror the abstract change in metadata.json."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "scope-of-cited-figures",
+      "file": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md",
+      "line": 103,
+      "problem": "In a CPU paper, 'other configurations' does not tell readers that the MIDG02 5 s figure and the full-momentum benchmark-plan figures in docs/converged-steps.md were measured on a desktop GPU with gpu-amg-vram. Only the Spring runs are CPU runs, on four cores.",
+      "fix": "Write 'The full-momentum figures, including MIDG02 at 5 s, were measured on a desktop GPU. Spring ran on four CPU cores.'"
+    }
+  ],
+  "lean_in_words": [
+    "No Lean is supplied. metadata.json answers 'does-not-fit' because timings, compiled-output comparisons and the behaviour of prepared inputs are empirical. The manuscript makes no formal-proof claim, so nothing is overstated."
+  ],
+  "does_not_show": "These are timings and output comparisons between two programs on selected benchmark windows. They do not show that either program matches observed floods, that the unqualified runs are safe to use, or that a user could rerun the hydraulics from the public files.",
+  "not_checked": [
+    "No solver was run and no timing was reproduced. The public CSVs support recalculation only. The prepared models and full result files are unpublished.",
+    "Four archived-only statements were checked read-only in the unpublished CPU campaign archive, whose manifest SHA-256 matches sources.csv: the 2.67 ms writer mean, the 0.0012 ft follow-mode peak difference, the 16.6 ft face-stage maximum and the zero-FMA result on both machines. A reader of the public files cannot repeat these checks. The blocker also rests on that archive.",
+    "The 914-face, zero-native-flow diagnosis was found in the archived summary and Paper 2 but was not recomputed from face arrays.",
+    "The original Guadalupe boundary table and the outflow volumes were not opened. The 1/152 and 152/152 counts rest on docs/native-defects.md and the companion papers.",
+    "The CI workflow was read, not executed, and its run history was not inspected. The Windows check script harness/check_no_fma.ps1 was not read.",
+    "The companion verify_numbers.py was not run. The tables were recomputed independently from the CSVs.",
+    "Author consent was checked as a statement in metadata.json and AI_DISCLOSURE.md. It was not confirmed with the author. human-directed-agent-verified and read_by_author null are consistent with the disclosure.",
+    "Companion Papers 1 and 2 were read for overlap and contradiction only and were not re-screened. No numerical contradiction was found in the shared results.",
+    "Upstream publishers and licences of the benchmark models remain unresolved, as the companion data README says.",
+    "This review used read-only tools, network access and the private archive, unlike the no-tools setup in prompts/screening-v1.md."
+  ]
+}
