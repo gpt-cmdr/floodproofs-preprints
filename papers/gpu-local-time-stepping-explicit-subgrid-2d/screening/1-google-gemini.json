@@ -1,0 +1,111 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "5a6873d24f4d048da8a0ab39eadb8c35ffdc0e65",
+  "model_family": "google-gemini",
+  "model_id": "gemini-4-neon",
+  "screened_at": "2026-12-30",
+  "submission_version": "v1",
+  "review_kind": "initial",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Mode 2b (--physics ras2025-explicit) implements a GPU multi-level LTS scheme (up to 4 power-of-two levels, 3-ring active set, device-side overdraft early-exit stop flag, no Riemann flux, no PTX/host FMA contraction) whose pass-4 halo rule guarantees no cell steps more coarsely than its incident faces.",
+      "evidence": "crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu:586-641,1092-1130,1434-1565,1666-1797,2005-2067; crates/fast-unsteady-gpu-dw-cuda/cuda/build_plugin.sh:115-146; crates/fast-unsteady-swe-mode2/src/ras2025/run.rs:188-206",
+      "supported": "yes"
+    },
+    {
+      "claim": "Two public FloodProofs Lean 4 packs at commit 475c7cb8 (lts_drd_conservation and subgrid_fwave_conservation) hold 12 L1 exact-arithmetic theorems with passing Tier A receipts; 3 model parts of Mode 2b's schedule and single-step interior volume balance (by source reading, not machine-checked), while the other 9 cover redistribution, thrust, HLL, f-wave, and IMEX energy results not used by Mode 2b.",
+      "evidence": "domains/lts_drd_conservation/Challenge/Conservation.lean:80-449; domains/subgrid_fwave_conservation/Challenge/Conservation.lean:14-205; registry/certificates/20261227T001946Z-ce47fc32.json:1-26; registry/certificates/20261226T235959Z-9fd6b39c.json:1-26",
+      "supported": "yes"
+    },
+    {
+      "claim": "In quiet cloud Stage C runs, 16 of 16 CPU-GPU pairs (8 inputs at 1 and 8 threads) and 11 of 11 A10-A100 pairs produced bitwise-identical saved datasets, numeric attributes, step counts, and volume ledgers (with whole-HDF hashes identical between GPUs and differing between CPU and GPU only in engine provenance).",
+      "evidence": "papers/multi_storm_ensemble_batched_engine/data/mode2_pairs.csv:1-28",
+      "supported": "yes"
+    },
+    {
+      "claim": "Archived comparisons against HEC-RAS 2025 build 0.1.0.5048-dev show close agreement on several base/culvert/stage-line/diffusion cases (e.g., Tulsa, Escondida, Tuolumne within 0.0001 ft at 99% wet depths; Muncie 99.9% within 0.0001 ft in public docs / 6.1e-5 ft in archived logs) alongside substantial misses on Iao (0.27 ft at 99%, 1.65 ft max), Berryessa past 160 s, and multi-level rain (45/96 Tulsa, 16/39 Iao, 10/35 Escondida every-cell matches at 3 levels).",
+      "evidence": "docs/ras2025-explicit.md:288-435; papers/gpu-local-time-stepping-explicit-subgrid-2d/CLAIM_MAP.md:14-18",
+      "supported": "partly"
+    },
+    {
+      "claim": "Seven complete plans from 25,462 to 5,365,818 cells ran on A10 and A100 with peak VRAM under 3,633 MiB; the largest single connected mesh is Cummins (1,511,766 cells), while the 5,365,818-cell Guadalupe plan solves 10 independent areas sequentially (largest area 1,063,548 cells) after the single-area file was refused ('the area has holes').",
+      "evidence": "papers/multi_storm_ensemble_batched_engine/data/mode2.csv:1-42; papers/multi_storm_ensemble_batched_engine/data/mode2_areas.csv:1-21; crates/fast-unsteady-swe-mode2/src/ras2025/lines.rs:15-44",
+      "supported": "yes"
+    },
+    {
+      "claim": "On MIDG02 (507,853 cells), the rain-on-grid case took 13.8x as long per step on A10 and 8.7x on A100 as the inflow-only case on the same mesh, and A100 beat A10 by 2.22x-2.52x on large rain cases versus 1.07x-1.15x on Tuolumne and Kalamazoo.",
+      "evidence": "papers/multi_storm_ensemble_batched_engine/data/mode2.csv:1-42",
+      "supported": "yes"
+    },
+    {
+      "claim": "Against the same engine on the A10 host CPU, the A10 GPU was slower than 8 CPU threads on Tulsa (0.42x) and Iao (0.75x), level on Muncie (1.03x), and peaked at 3.15x on MIDG02 rain.",
+      "evidence": "papers/multi_storm_ensemble_batched_engine/data/mode2.csv:1-42",
+      "supported": "yes"
+    },
+    {
+      "claim": "HEC-RAS 7.0.2 timings provide cross-physics context only (different equations, machine, and effective rainfall: Mode 2b applied 5.0x native rainfall excess on Cummins and 2.73x on MIDG02), no timing comparison against official HEC-RAS 2025 exists in v1 (deferred to v2 Track C4), and no LTS-vs-global-stepping ablation was run.",
+      "evidence": "papers/multi_storm_ensemble_batched_engine/data/native.csv:1-61; papers/multi_storm_ensemble_batched_engine/data/mode2.csv:1-42",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "code-precision",
+      "file": "papers/gpu-local-time-stepping-explicit-subgrid-2d/manuscript.md",
+      "line": 97,
+      "problem": "Pass 4 states that the cells at the two ends of an active culvert barrel are tied to one level and links ras2025_lts.cu#L1567-L1572 (tie_levels). In the source (ras2025_lts.cu:1012-1020, 1526-1530, 2016, 2044; engine.rs:832-860), spread_levels runs BodyCulvertLevel on every barrel (without checking culvert_idle) to cap both endpoint levels at min(raw[a], raw[z]), while tie_levels ties raw[a] and raw[z] to min(level[a], level[z]) and re-spreads only before refined or retried steps, not on the initial attempt.",
+      "fix": "Link BodyCulvertLevel (ras2025_lts.cu#L1012-L1020) for pass 4's minimum-level propagation across barrel endpoints, and clarify that tie_levels (ras2025_lts.cu#L1567-L1572) ties both endpoints' raw levels to the finer achieved level on refinements and retries."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "evidence-attribution",
+      "file": "papers/gpu-local-time-stepping-explicit-subgrid-2d/manuscript.md",
+      "line": 266,
+      "problem": "Several Section 4 numbers are tighter or more detailed than the cited public summary in docs/ras2025-explicit.md: Muncie 6.1e-5 ft and 0.080 ft (docs: 0.0001 ft and 0.08 ft), Berryessa 9.2e-5 ft, 180 s / 0.80 ft, and 1.5e-5 ft (docs: 0.0001 ft and 0.00002 ft, lines 266-268), Table 5's 25 every-cell hold-out matches on Iao/Escondida (line 286), and the count of five unfinished long reference runs (line 290). Section 4.1 and CLAIM_MAP.md disclose that raw logs are archived, but readers clicking the docs/ras2025-explicit.md links for C10-C12 may not immediately see why these exact values differ from the rounded public doc bounds.",
+      "fix": "Add a brief inline note on lines 266, 268, 286, and 290 (or in the C10-C12 descriptions) stating that the tighter figures come from the archived parity logs while docs/ras2025-explicit.md publishes the rounded upper bounds (0.0001 ft and 0.00002 ft)."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "documentation-accuracy",
+      "file": "papers/gpu-local-time-stepping-explicit-subgrid-2d/manuscript.md",
+      "line": 162,
+      "problem": "Section 3.1 states that 'Each pack's README was written before its run and still describes the result as pending.' That is literal for domains/lts_drd_conservation/README.md:67 ('pending Tier A attestation'), whereas domains/subgrid_fwave_conservation/README.md:113-114 calls itself a draft and says 'Formal publication status follows the repository's verification receipts' without calling the run pending.",
+      "fix": "Revise line 162 to say that both pack READMEs predate the Tier A receipts (lts_drd_conservation still says pending Tier A attestation, and subgrid_fwave_conservation defers status to the repository receipts)."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "terminology-clarity",
+      "file": "papers/gpu-local-time-stepping-explicit-subgrid-2d/manuscript.md",
+      "line": 349,
+      "problem": "Section 5.3 refers to 'the rain and hotspot cases' when introducing MIDG02 rain, Galveston, and Cummins, but all three are rain-driven runs in Table 6 and 'hotspot' is never defined in the manuscript.",
+      "fix": "Replace 'the rain and hotspot cases' with 'the three large rain cases' (or define 'hotspot' explicitly)."
+    },
+    {
+      "severity": "SUGGESTION",
+      "rule": "reproducibility-note",
+      "file": "papers/gpu-local-time-stepping-explicit-subgrid-2d/manuscript.md",
+      "line": 395,
+      "problem": "Table 9 displays Mode 2b solve times using direct rounding from mode2.csv (81.67 s for MIDG02, 18.82 s for Galveston in Table 6), whereas Paper 2's data/README.md notes that Paper 2's cross-physics notes double-rounded those two displayed numbers to 81.68 s and 18.83 s while computing ratios from unrounded timings.",
+      "fix": "Add a one-sentence note under Table 9 stating that all displayed times round directly from mode2.csv and all ratios use unrounded CSV values."
+    }
+  ],
+  "lean_in_words": [
+    "lts_drd_conservation.lts_substep_mass_telescoping (Challenge/Conservation.lean:80-93): On any finite mesh with fixed nonnegative integer levels satisfying cell(left f) <= face(f), cell(right f) <= face(f), and face(f) <= top (dyadic periods 2^l) and base step dt > 0, if each face holds a constant signed flux over each block of 2^(face f) base ticks and each cell books its full 2^(cell c)*dt flux at tick m whenever m mod 2^(cell c) = 0, then over one macro-step of 2^top ticks both endpoints of every interior face book the exact same volume integral, every cell's macro-step change equals the signed sum of those face integrals, total interior volume change sums to zero, and zero fluxes leave every cell unchanged at every tick. Hypotheses are non-vacuous (admissible_witness in Witness/Conservation.lean:15-26). The paper accurately scopes this as an L1 model of Mode 2b's interior volume bookkeeping (for Use FBF off directly, and for Use FBF on by counting in half-ticks) while explicitly noting it is a source reading, not a proof about CUDA/Rust or about boundaries, rain, culverts, or retries.",
+    "lts_drd_conservation.lts_halo_admissibility_and_work_bound (Challenge/Conservation.lean:129-138): Given raw cell levels bounded by top, setting each face level to min(raw(left f), raw(right f)) and each cell level to the minimum of its incident face levels (keeping raw for isolated cells) produces an admissible level assignment with cell c <= raw c, exact cell-update count sum_c 2^(top - cell c) <= |C| * 2^top, and strict savings whenever at least one cell has final level >= 1. Non-vacuous via boundedLevels_witness (Witness/Conservation.lean:30-42). The paper accurately notes this models passes 3-4 of Section 2.2 on interior faces (excluding active-set margins, culvert tying, and rain sleeping levels) and explicitly warns that the model update count is not a GPU runtime claim.",
+    "lts_drd_conservation (4 remaining redistribution theorems, Challenge/Conservation.lean:295-449): drd_srd_mass_conservation_and_operator_psd proves mass conservation of SRD and DRD and symmetry/PSD of the overlap operator A = P diag(1/S_hat) P^T under positive storage and self-inclusion; srd_equals_drd_plus_antisymmetric_exchange_and_blend decomposes SRD as DRD plus an antisymmetric old-state exchange, proves symmetric pair weights conserve mass, and exhibits a 2-cell non-conservative cell-wise blend; drd_lake_at_rest_vs_srd_disturbance shows DRD preserves zero-increment states while SRD disturbs a 2-cell wet/dry shoreline below bed elevation; srd_merged_volume_positivity_and_drd_nonpositivity_witness shows nonnegative merged volumes imply nonnegative SRD depths while a 2-cell withdrawal drives DRD to -3/5. All hypothesis bundles are witnessed (Witness/Conservation.lean:45-85). The paper correctly states that Mode 2b does not use redistribution and claims none of these 4 theorems for the kernel.",
+    "subgrid_fwave_conservation.subgrid_mass_telescoping (Challenge/Conservation.lean:98-102): With no physical premise, summing signed interior face fluxes (out of left, into right) over all cells cancels to zero, so after one uniform-dt update total mesh volume changes solely by -dt times the sum of cell boundary terms. The paper accurately describes this as an L1 model of a single common-step volume update.",
+    "subgrid_fwave_conservation (5 remaining theorems, Challenge/Conservation.lean:14-54,110-205): secant_thrust_identity_and_bounds proves that for a monotone nonnegative face area vanishing at a sill, thrust difference equals interval-mean area times stage difference, bounded by endpoint areas; multi_pond_c_property proves wet-equal or both-dry sill rest states give zero mass flux and balanced static thrust for any consistent two-state flux; hll_branch_free_positivity splits an HLL flux into nonnegative left/right donors and proves volume nonnegativity under a donor-sum budget; hll_vs_fwave_sonic_defect gives the exact algebraic difference between HLL and an incoming two-wave f-wave trace across straddling wave speeds including both sonic endpoints; switching_damped_energy_dissipation proves non-increasing quadratic energy for a fixed linear IMEX recurrence under arbitrary step-varying symmetric PSD damping (nonnegative under Coercive). All hypothesis bundles are witnessed (Witness/Conservation.lean:19-71). The paper explicitly and accurately states that Mode 2b uses none of these 5 theorems (no Riemann/HLL/f-wave flux, no thrust-form pressure, no IMEX recurrence)."
+  ],
+  "does_not_show": "This paper describes experimental, non-regulatory software (not HEC-RAS, no USACE/HEC endorsement, no P.E. seal) and does not establish physical flood accuracy, hydraulic accuracy for the large 25k-5.37M cell GPU runs, speedup over HEC-RAS 2025/InfoWorks ICM/TUFLOW, or whether LTS is faster than global stepping on the GPU. The Lean 4 theorems verify exact-arithmetic mathematical models rather than the compiled CUDA/Rust code, and multi-level rain shows clear misses against HEC-RAS 2025 build 0.1.0.5048-dev.",
+  "not_checked": [
+    "Archived non-public parity logs behind Section 4 (including the tighter Muncie 6.1e-5 ft and Berryessa 9.2e-5 ft / 180 s / 0.80 ft / 1.5e-5 ft values, Table 5's 25 every-cell hold-out matches on Iao/Escondida, the 5 unfinished long reference runs, and the 57/57 rain bitwise pairs).",
+    "Archived non-public build/receipt logs behind Section 2.4 (Iao 78,444 refinements and 7,059 refusals), Section 2.6 (1,452 A10 and 1,476 A100 SASS FMA counts; Iao CUDA graph 23,025.6 MiB pilot), Section 3.5 (3.1e-13 max relative volume error across Section 5 GPU runs), and the Track C4 preflight record.",
+    "Re-executing the Lean 4.36.0 proofs or sandbox comparator gate (verified public receipts, git tree equality with receipt commits 0e2a0cda and b3cd457b, theorem statements/witnesses, and SHA256SUMS.txt hashes only).",
+    "Compiling or executing fast-unsteady v0.7.0 / ras2025_lts.cu or rerunning the Stage C benchmarks (read-only review; prepared HDF inputs are not public).",
+    "Fetching external literature DOIs and HEC-RAS web documentation URLs (casulli2009, dazzi2018, hu2022, kramer2008, sanders2008, hecras2025gpu, hecras2025lts, hecras702) over the network.",
+    "Paper 4 (separate PR #42 in review, not present in the local checkout and not cited as evidence in Paper 3)."
+  ]
+}
