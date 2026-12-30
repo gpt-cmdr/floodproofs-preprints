@@ -4,7 +4,7 @@
   "version": "v1",
   "type": "preprint",
   "title": "When matching water levels hide closed outlets — CPU parity, step convergence and boundary checks for 2D flood models",
-  "abstract": "On a composite flood model, two programs agreed bit for bit on every saved cell stage while omitting 151 of 152 outlets. Opening the outlets preserved CPU stage agreement and changed the apparent speed advantage chiefly through native startup. We reanalyze quiet CPU measurements of fast-unsteady v0.7.0 against Linux HEC-RAS 7.0.2. The shipped solver policy finished sooner in 14/14 one-core settings and 22/23 eight-core settings with the outlet edit excluded. Across 13 paired comparisons, retrying unconverged steps added 4.70%–21.17% to elapsed time and left zero steps flagged as unconverged. Of 75 saved-stage comparisons, 69 passed the 0.01 ft test. Of 23 separate full reports, 20 reached L2. We give a procedure for auditing boundary routing, solver selection, stopped iterations and output coverage before interpreting a timing ratio.",
+  "abstract": "On a composite flood model, two programs agreed bit for bit on every saved cell stage while omitting 151 of 152 outlets. Opening the outlets preserved CPU stage agreement and changed the apparent speed advantage chiefly through native startup. We reanalyze quiet CPU measurements of fast-unsteady v0.7.0 against Linux HEC-RAS 7.0.2. The shipped solver policy finished sooner in 14/14 one-core settings and 22/23 eight-core settings with the outlet edit excluded. Three of those eight-core wins failed the stage test. Across 13 paired comparisons, retrying unconverged steps added 4.70%–21.17% to elapsed time and left zero steps flagged as unconverged. Of 75 saved-stage comparisons, 69 passed the 0.01 ft test. In a separate assessment, 20 of 23 reports met the full L2 criteria. These require a maximum water-surface elevation difference of 0.01 ft or less and passing discharge, volume and wet/dry checks. We give a procedure for auditing boundary routing, solver selection, stopped iterations and output coverage before interpreting a timing ratio.",
   "plain_summary": "Two programs can calculate the same water level because both kept the same outlet closed. Check which lines actually carried water, then look at the first cells to get wet and the times when the calculation struggled. Time the whole job as well as the part that advances the flood. Otherwise a long startup can make a modest change in calculation speed look much larger.",
   "does_not_show": "The cases are selected benchmark windows with limited repeats. Solver coverage differs, a successful run can remain unqualified, and many timings lack a paired full grade. The public tables support recomputation of the summaries. They omit the prepared decks, raw traces and full result files needed to rerun the hydraulics or independently inspect every face. Agreement between implementations cannot establish that the deck represents its intended watershed or that either prediction matches observations. Experimental, non-regulatory software with no P.E. seal or agency endorsement.",
   "credit": "named",
@@ -88,7 +88,7 @@
         "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/native.csv",
         "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/README.md"
       ],
-      "does_not_show": "Arithmetic means within settings. The edited outlet control is excluded here. This is a timing comparison across selected windows."
+      "does_not_show": "Elapsed time alone cannot establish parity. Three of the 22 unedited eight-core wins failed the stage test. Only one of the 14 one-core settings had a direct stage comparison."
     },
     {
       "id": "C05",
@@ -186,7 +186,7 @@
         "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
         "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/manuscript.md"
       ],
-      "does_not_show": "The long unqualified breach has no full reference grade here. Its short window alone misses this behavior."
+      "does_not_show": "The 72 h breach is unqualified and lacks a full reference grade. Only in follow mode did peak stages agree within tolerance. With the default retries, peak stage also missed, by up to 2.03 ft, with 30 cells over 0.01 ft. Both peak statistics come from the archived compact reports."
     },
     {
       "id": "C14",
@@ -234,14 +234,15 @@
     },
     {
       "id": "C18",
-      "quote": "Both graded CPU runs matched their respective native stages bit for bit.",
+      "quote": "All five graded Guadalupe CPU runs matched their respective native stages bit for bit.",
       "evidence": [
         "CLAIM_MAP.md",
         "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/cpu.csv",
         "https://github.com/gpt-cmdr/floodproofs/blob/475c7cb88d95f0af3c3d5818ae155b05cb5a842e/papers/multi_storm_ensemble_batched_engine/data/guadalupe.csv",
-        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/native-defects.md"
+        "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8aa7b6b4181ac049bff0941779f5e54db2/docs/native-defects.md",
+        "https://github.com/gpt-cmdr/floodproofs-preprints/blob/b66e810b5387a386b59cc06773731c32b6adb467/papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md"
       ],
-      "does_not_show": "One graded eight-core faer run per version. The edit lacks a full grade."
+      "does_not_show": "The edited deck lacks a full grade. The outflow totals reported in Paper 1 come from unpublished native records and cannot establish CPU parity at individual outlets."
     },
     {
       "id": "C19",

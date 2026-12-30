@@ -12,7 +12,7 @@
 
 ## Abstract
 
-On a composite flood model, two programs agreed bit for bit on every saved cell stage while omitting 151 of 152 outlets. Opening the outlets preserved CPU stage agreement and changed the apparent speed advantage chiefly through native startup. We reanalyze quiet CPU measurements of `fast-unsteady` v0.7.0 against Linux HEC-RAS 7.0.2. The shipped solver policy finished sooner in 14/14 one-core settings and 22/23 eight-core settings with the outlet edit excluded. Across 13 paired comparisons, retrying unconverged steps added 4.70%–21.17% to elapsed time and left zero steps flagged as unconverged. Of 75 saved-stage comparisons, 69 passed the 0.01 ft test. Of 23 separate full reports, 20 reached L2. We give a procedure for auditing boundary routing, solver selection, stopped iterations and output coverage before interpreting a timing ratio.
+On a composite flood model, two programs agreed bit for bit on every saved cell stage while omitting 151 of 152 outlets. Opening the outlets preserved CPU stage agreement and changed the apparent speed advantage chiefly through native startup. We reanalyze quiet CPU measurements of `fast-unsteady` v0.7.0 against Linux HEC-RAS 7.0.2. The shipped solver policy finished sooner in 14/14 one-core settings and 22/23 eight-core settings with the outlet edit excluded. Three of those eight-core wins failed the stage test. Across 13 paired comparisons, retrying unconverged steps added 4.70%–21.17% to elapsed time and left zero steps flagged as unconverged. Of 75 saved-stage comparisons, 69 passed the 0.01 ft test. In a separate assessment, 20 of 23 reports met the full L2 criteria. These require a maximum water-surface elevation difference of 0.01 ft or less and passing discharge, volume and wet/dry checks. We give a procedure for auditing boundary routing, solver selection, stopped iterations and output coverage before interpreting a timing ratio.
 
 ## Plain-language summary
 
@@ -22,7 +22,7 @@ Two programs can calculate the same water level because both kept the same outle
 
 ### 1.1 Fix the work and read the solver receipt
 
-We use the public Stage C extracts [@stageC] and the corresponding release [@release]. Here **native** means Linux HEC-RAS 7.0.2 and **CPU** means the published Linux `fast-unsteady` v0.7.0 executable. Both ran on quiet OCI VM.Standard.E5.Flex infrastructure (AMD EPYC Genoa, native processor recorded as 9J14). Each machine ran one solve at a time with physical core pinning. Eight-core CPU jobs shared one last-level cache. The core count is the request. Actual workers appear in `cpu.csv`.
+We use the public Stage C extracts [@stageC] and the corresponding release [@release]. Here **native** means Linux HEC-RAS 7.0.2 and **CPU** means the published Linux `fast-unsteady` v0.7.0 executable. Both ran on quiet OCI VM.Standard.E5.Flex infrastructure (AMD EPYC Genoa, native processor recorded as 9J14). The native baseline (2026-12-28/29 UTC) and CPU runs (2026-12-30 UTC) used separate instances. Each machine ran one solve at a time with physical core pinning. The eight-core CPU jobs shared one L3 cache on a larger instance. Native control runs checked that placement [@ensemble]. The core count is the request. Actual workers appear in `cpu.csv`.
 
 All 144/144 measured CPU processes wrote HDF and HEC-DSS 7 and returned exit code 0. That population includes repeats, forced solvers and comparison controls. Five preliminary threaded oneMKL launches failed to load before installation of `libgomp1` and are outside the timing set [@ensemble]. Successful output says nothing by itself about hydraulic agreement.
 
@@ -43,6 +43,8 @@ A setting is a case, including its equation, duration and input variant, at a re
 | 8, oneMKL where measured, including edit | 10/22 | 12 | 0.97× |
 
 The one-core ratios ran from 1.79× to 5.11×. Among eight-core wins the range was 1.27×–8.74×. BaldEagle p19 was the only eight-core loss at 0.85×, compared with 2.72× on one core. Its 3,439 cells used four DW workers for the eight-core request. CPU wall time fell from 17.94 to 14.76 s while native fell from 48.75 to 12.51 s. Both benefited from the larger allocation. Native gained more.
+
+**Check the grade alongside the time.** Three of the 22 unedited eight-core wins failed the stage test (BaldEagle p01 at 72 h, MIDG02 DW and UPGU3 DW). Only the DW cases for Kalamazoo, Muncie and Tuolumne carried the release accuracy tier `L2`. All other cases were `unqualified`. Only one of the 14 one-core settings had a direct stage comparison, a repeat of BaldEagle p06.
 
 Forcing `--solver mkl` was slower than native in 12/22 eight-core settings. The denominators differ because the long BaldEagle p01 run has only the default solver and unedited Guadalupe lacks an eight-core oneMKL run. On the same Kalamazoo SWE case, native took 346.17 s, default Jacobi-PCG 218.12 s, forced `faer` 445.39 s and oneMKL 706.58 s. A solver substitution alone reversed the ordering. These observations on Genoa do not rank libraries across processor families.
 
@@ -72,7 +74,7 @@ Kalamazoo illustrates the cost of getting to the first event step. Its native re
 
 The CLI reads the project's DSS request and hydrograph interval before solving. It prepares series from the in-memory results, writes the results HDF first, then uses the pure-Rust DSS core to store supported records in a temporary file beside the output. The writer preserves unrelated records when updating an existing DSS 7 file. An omitted requested output stays in `omitted_outputs` as `dss_output` and can leave a usable HDF with exit code 4 [@writer]. Check the receipt and the actual series, especially when reusing an output directory.
 
-The native Galveston `strace` spans 158.728 s (about 159 s), with 0.525 s between first and last DSS file activity, or 0.33%. That window includes gaps between calls. It is a separate traced execution from the timing means above. The CPU writer's own timer starts inside `dss_out::write`, after record preparation. The two archived eight-core default receipts average 2.67 ms on that timer, within the 0.533 s mean remainder. Dividing the native trace span by that writer time would compare different operations. Neither clock isolates the marginal cost of producing the files. A native control still wrote DSS with the write option off [@ensemble]. We deduct no DSS allowance from either wall time.
+The native Galveston `strace` spans 158.728 s (about 159 s), with 0.525 s between first and last DSS file activity, or 0.33%. That window includes gaps between calls. It is a separate traced execution from the timing means above. The CPU writer's own timer starts inside `dss_out::write`, after record preparation. The two archived eight-core default CPU receipts average 2.67 ms on that timer, within the 0.533 s mean remainder. The public `cpu.csv` and `dss.csv` omit the CPU writer times. Dividing the native trace span by that writer time would compare different operations. Neither clock isolates the marginal cost of producing the files. A native control still wrote DSS with the write option off [@ensemble]. We deduct no DSS allowance from either wall time.
 
 ## 2. When a step hits the iteration limit
 
@@ -100,13 +102,13 @@ For each case and solver in `convergence.csv`, pair the first eight-core retry r
 
 All 13 retry runs finished with zero unresolved steps, at an overhead of 4.70%–21.17%. The intervals chosen for retry can differ from the ones that stalled in follow mode because each accepted piece changes the next starting state. The long breach also shows why native capped counts and follow-mode counts must be recorded separately.
 
-The release notes describe a different test set [@release] [@retry]. They report 0–11% overhead on benchmark plans, 49% on Spring DW at a 1 min step and about 2× total time on MIDG02 SWE at a 5 s step. These figures are observations on other configurations. On Spring, follow and retry took 171 and 254 s. Reported volume error fell from 60.0 to 11.5 acre-ft. Yet 861 cell peaks still differed by more than 0.1 ft from the shorter 2 s reference. Passing an iteration test leaves the choice of time interval open. Shorten the nominal step and examine the same hydrographs again.
+The release notes describe a different test set [@release] [@retry]. They report 0–11% overhead on benchmark plans, 49% on Spring DW at a 1 min step and about 2× total time on MIDG02 SWE at a 5 s step. Spring ran on four CPU cores with `faer`. The full-momentum tests, including the longer MIDG02 step, ran on a desktop GTX 1660 Ti GPU with `gpu-amg-vram`. On Spring, follow and retry took 171 and 254 s. Reported volume error fell from 60.0 to 11.5 acre-ft. Yet 861 cell peaks still differed by more than 0.1 ft from the shorter 2 s reference. Passing an iteration test leaves the choice of time interval open. Shorten the nominal step and examine the same hydrographs again.
 
 ## 3. Where parity ends
 
 ### 3.1 Three different records
 
-**Cell stage.** For each populated `stage_grade_vs_oci_compact` in `cpu.csv`, the compact OCI comparison checks saved cell water-surface elevations against the matching native file at 0.01 ft tolerance. Among 75 graded runs, 69 passed the stage test and 26 were bitwise equal. Those 26 are a subset of the passes. The denominator includes a one-core repeat, eight-core runs and two sixteen-core controls, across solvers and policies. Blank comparisons carry no grade.
+**Cell stage.** For each populated `stage_grade_vs_oci_compact` in `cpu.csv`, the compact OCI comparison checks saved cell water-surface elevations against the matching native file at 0.01 ft tolerance. In this column, `L2` denotes a stage-only pass. Among 75 graded runs, 69 passed the stage test and 26 were bitwise equal. Those 26 are a subset of the passes. The denominator includes a one-core repeat, eight-core runs and two sixteen-core controls, across solvers and policies. Blank comparisons carry no grade.
 
 | Solver that ran | Stage passes / graded | Bitwise stage passes | Stage misses |
 |:--|--:|--:|--:|
@@ -127,9 +129,9 @@ The release notes describe a different test set [@release] [@retry]. They report
 | UPGU3 DW | With default loss rounding, both `faer` and oneMKL missed by 0.0121 ft in two cells each. | The default-rounding `faer` run was `not at parity`. |
 | MIDG02 SWE | With retries, `faer` passed at a maximum cell difference of 0.0073 ft. | `not graded` with a boundary-face discrepancy. Follow mode reached L2. |
 
-**Save the rising limb.** BaldEagle p01 passed the first-hour stage check in both policies. Over the long window the follow-mode peak-stage difference was only 0.0012 ft at worst in the archived compact report, despite the 5.56 ft time-series miss. Comparing peaks alone would have hidden a major timing or trajectory difference around the breach. Plot the same cells at the same saved times.
+**Save the rising limb.** BaldEagle p01 passed the first-hour stage check in both policies. Over 72 h, the archived compact report for `--follow-ras-exactly` shows a maximum peak-stage difference of 0.0012 ft despite a 5.56 ft time-series miss. A comparison of peaks alone would have hidden the breach discrepancy only in follow mode. With the default retries, peak stage also missed, by up to 2.03 ft, with 30 cells over 0.01 ft. Plot the same cells at the same saved times.
 
-**Keep local misses visible.** For MIDG02 DW the release describes a sensitive pit on a steep face in separate tests [@gaps]. That offers a place to inspect. It does not identify the cause of these Stage C discrepancies. For UPGU3, the release distinguishes multiplication by a rounded reciprocal on Windows from division on Linux for the curve-number loss rate below initial abstraction. The default follows Windows. With `--cn-loss-mode linux`, the UPGU3 `faer` control matched Linux stage bit for bit. Preserve both runs when documenting the effect of that switch.
+**Keep local misses visible.** For MIDG02 DW the release describes a sensitive pit on a steep face. In separate tests, native one-core and eight-core runs differed from each other by up to 3.29 ft at that pit [@gaps]. The cause of the Stage C discrepancies remains unresolved. For UPGU3, the release distinguishes multiplication by a rounded reciprocal on Windows from division on Linux for the curve-number loss rate below initial abstraction. The default follows Windows. With `--cn-loss-mode linux`, the UPGU3 `faer` control matched Linux stage bit for bit. Preserve both runs when documenting the effect of that switch.
 
 **Inspect face series even on a cell pass.** The MIDG02 SWE full report records a maximum `Stage per Face` difference of 16.6 ft. The archived diagnostic summarized in Paper 2 [@ensemble] identifies 914 faces at one saved time with zero native flow there. The flow test passed. The face-stage discrepancy still prevents a full pass. Its cause remains open, and zero flow at that instant cannot establish that the discrepancy is harmless.
 
@@ -156,7 +158,9 @@ To test the intended routing, the edited deck used `Node Index = 1` for every li
 | CPU maximum saved-stage difference, ft | 0.0 | 0.0 |
 | A10 and A100 maximum saved-stage difference, ft | 0.0 | 0.192 |
 
-Both graded CPU runs matched their respective native stages bit for bit. Only the original input had a full L2 comparison. Both default GPU comparisons exceeded 0.01 ft after the edit [@dwGPU] [@ensemble]. Individual outlet flows on the edited input have no parity finding here. Enabling a line says where water can leave. The discharge history shows whether it did.
+All five graded Guadalupe CPU runs matched their respective native stages bit for bit. On each input, `faer` matched at eight and sixteen cores. The remaining comparison used oneMKL at eight cores on the edited input. Only the original input had a full L2 comparison. Both default GPU comparisons exceeded 0.01 ft after the edit [@dwGPU] [@ensemble].
+
+Paper 1 reports that native outflow rose from 0 acre-ft on the original input to 5.77 acre-ft after the edit [@dwGPU]. These volumes come from unpublished native records. They show that water left the edited model, but do not establish agreement at individual outlets.
 
 Of the 383.99 s increase in native wall time, 375.82 s came before the event loop. That is about 98% of the increase. The edited baseline is one native observation. A separate 882.51 s control supports the long elapsed time but has no phase split. The shift from 3.39× to 5.92× therefore says little about how quickly the CPU advances the flood. Retain the edited comparison for diagnosis and exclude it from the primary speed count.
 
