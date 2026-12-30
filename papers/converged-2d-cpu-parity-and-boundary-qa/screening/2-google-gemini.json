@@ -1,0 +1,64 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "b7bd58c3f599aa1a0858f180c12619c2157300c8",
+  "model_family": "google-gemini",
+  "model_id": "gemini-4-neon",
+  "screened_at": "2026-12-30",
+  "submission_version": "v1",
+  "review_kind": "revision",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Native baseline (2026-12-28/29 UTC) and CPU runs (2026-12-30 UTC) used separate quiet OCI VM.Standard.E5.Flex instances with 8-core CPU jobs on one L3 cache; all 144/144 measured CPU processes wrote HDF and HEC-DSS 7 and exited 0; explicit --solver auto selects direct faer on eligible 2D-only builds under 8,000 physical cells while omitting it runs Jacobi-PCG on 354-cell Chippewa SWE-ELM.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:25-29; CLAIM_MAP.md:13-15; floodproofs@475c7cb8 data/README.md, data/cpu.csv (144 rows), manuscript.md:142; ras-commander-fast-unsteady@e6fd5c8 crates/fast-unsteady-cli/src/main.rs:617-621,1338-1347",
+      "supported": "yes"
+    },
+    {
+      "claim": "Release CI checks Windows and Linux executables in both oneMKL-only and combined release builds for FMA-family instructions (requiring zero on Linux disassembly), and the CLI warns that threaded Linux oneMKL 2D DW results can differ from a single thread.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:31; CLAIM_MAP.md:15; ras-commander-fast-unsteady@e6fd5c8 .github/workflows/ci.yml:301-317, crates/fast-unsteady-cli/src/main.rs:351-353",
+      "supported": "yes"
+    },
+    {
+      "claim": "The shipped CPU solver policy beat native in 14/14 one-core settings (median 2.58x, 1.79x-5.11x; only 1 setting directly stage-graded, a BaldEagle p06 repeat) and 22/23 unedited eight-core settings (median 2.24x; 23/24 and 2.37x with outlet edit; BaldEagle p19 sole loss at 0.85x with 4 DW workers vs 2.72x at 1 core), while 3 of the 22 unedited eight-core wins failed the stage test (BaldEagle p01 72 h, MIDG02 DW, UPGU3 DW), only Kalamazoo/Muncie/Tuolumne DW carried release accuracy_tier L2 (all others unqualified), forced --solver mkl lost 12/22 eight-core settings (median 0.97x), and setup/loop/remainder/wall tables match recomputed means.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:15,35-71; CLAIM_MAP.md:17-24; metadata.json:C04-C06; floodproofs@475c7cb8 data/single_storm.csv, data/cpu.csv, data/native.csv (recomputed; all 22 unedited 8-core wins graded, exactly 3 failed, exactly 3 L2-tier DW cases, 1 graded 1-core row be06-dw-5d-faer-1c-r2)",
+      "supported": "yes"
+    },
+    {
+      "claim": "The CLI writes HDF first and HEC-DSS 7 via a temporary file (starting its timer inside dss_out::write, preserving unrelated records, reporting omissions with exit 4); the native Galveston strace spans 158.728 s with 0.525 s (0.33%) between first and last DSS file activity, while the two archived eight-core default CPU receipts average 2.67 ms (explicitly disclosed inline as omitted from public cpu.csv and dss.csv).",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:75-77; CLAIM_MAP.md:28; floodproofs@475c7cb8 data/dss.csv; ras-commander-fast-unsteady@e6fd5c8 docs/dss-output.md, crates/fast-unsteady-cli/src/dss_out.rs (2.67 ms writer timer disclosed as unpublished archive-only)",
+      "supported": "partly"
+    },
+    {
+      "claim": "For eligible 2D event steps, v0.7.0 retries unconverged steps in halves down to 1/16, keeps the worst-piece row, and caps accuracy_tier at unqualified (steps.redone); across 13 matched 8-core SWE pairs, retries added 4.70%-21.17% wall time and left 0 unresolved steps; separate release tests report 0-11% on benchmark plans, 49% on Spring DW 1 min (4-core CPU faer, 171 vs 254 s, volume error 60.0 to 11.5 acre-ft, 861 peaks >0.1 ft vs 2 s), and ~2x on MIDG02 SWE 5 s (desktop GTX 1660 Ti gpu-amg-vram, 125 vs 261 s).",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:81-105; CLAIM_MAP.md:29-30; floodproofs@475c7cb8 data/convergence.csv, data/cpu.csv; ras-commander-fast-unsteady@e6fd5c8 docs/converged-steps.md:51-77, CHANGELOG.md:14-18, crates/fast-unsteady-2d/src/pieces.rs",
+      "supported": "yes"
+    },
+    {
+      "claim": "Of 75 compact stage-graded CPU runs (where column L2 denotes a stage-only pass at 0.01 ft), 69 passed (30/32 faer, 15/17 Jacobi-PCG, 24/26 oneMKL) and 26 were bitwise equal (14, 3, 9); of 23 separate 8-core faer full reports against Lambda native references, 20 met full L2 criteria (stage <= 0.01 ft plus discharge, volume, and wet/dry checks), 2 were not at parity, and 1 was not graded.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:15,111-121; CLAIM_MAP.md:34-36; floodproofs@475c7cb8 data/cpu.csv; ras-commander-fast-unsteady@e6fd5c8 harness/compare.py",
+      "supported": "yes"
+    },
+    {
+      "claim": "All six compact stage misses and full-report exceptions are accurately bounded: BaldEagle p01 72 h Jacobi-PCG missed by up to 5.56 ft (9,560 cells with retries vs 2,340 follow mode; both unqualified; 1 h passed), with follow-mode peak-stage max 0.0012 ft (hiding the miss only in follow mode) and default-retry peak-stage miss up to 2.03 ft in 30 cells (both disclosed as from archived compact reports); MIDG02 DW missed in 4 cells with faer (3.01 ft, full not at parity) and 3 with oneMKL (1.24 ft), with separate tests showing native 1-core vs 8-core differing up to 3.29 ft at the pit; UPGU3 DW default loss rounding missed by 0.0121 ft in 2 cells each (faer full not at parity) while --cn-loss-mode linux matched bitwise; MIDG02 SWE retries passed cell stage (0.0073 ft) but full report was not graded (16.6 ft max Stage per Face / 914 zero-flow faces from archived diagnostic) while follow mode reached L2.",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:125-136; CLAIM_MAP.md:34-36; metadata.json:C13-C16; floodproofs@475c7cb8 data/cpu.csv; ras-commander-fast-unsteady@e6fd5c8 docs/known-gaps.md:596-604 (3.228 ft Xeon, 3.290 ft EPYC) (archived peak-stage and face-stage diagnostics disclosed as outside public CSVs)",
+      "supported": "partly"
+    },
+    {
+      "claim": "On the 5,365,818-cell Guadalupe composite, sequential Node Index 1..152 left 151 of 152 outlets closed under ND-5 while native and CPU matched all six saved stage rows bit for bit; setting Node Index = 1 opened all 152 lines, all five graded Guadalupe CPU runs across both inputs matched native stages bit for bit (faer 8c and 16c on each input plus oneMKL 8c on edited; only original has full L2) while default A10 and A100 GPUs rose from 0.0 ft to 0.192 ft (>0.01 ft); Paper 1 reports unpublished native outflow rising from 0 to 5.77 acre-ft (not establishing individual outlet parity); and 375.82 s of the 383.99 s native wall increase (~98%, single phase-timed edited native run corroborated by an 882.51 s wall-only control) occurred before the event loop (loop ratio 3.42x vs 3.44x, wall ratio 3.39x vs 5.92x).",
+      "evidence": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md:140-165; CLAIM_MAP.md:38-42; metadata.json:C17-C20; floodproofs@475c7cb8 data/cpu.csv (5 graded Guadalupe CPU runs, all stage_bitwise=True), data/native.csv, data/guadalupe.csv, data/mode1.csv; ras-commander-fast-unsteady@e6fd5c8 docs/native-defects.md:33,51-60; Paper 1 v2 manuscript.md:646-648 (outflow totals disclosed as unpublished native records)",
+      "supported": "partly"
+    }
+  ],
+  "findings": [],
+  "lean_in_words": [
+    "No Lean proofs supplied (metadata.json sets lean.answer to 'does-not-fit' because timing, compiled output comparisons, and prepared-deck behavior are empirical observations, and the manuscript makes no formal-proof claim)."
+  ],
+  "does_not_show": "This technical note reanalyzes selected Stage C benchmark windows with limited repeats and does not establish field accuracy against physical observations, regulatory approval, P.E. certification, or individual outlet-discharge parity on the edited Guadalupe deck. Prepared input decks, raw execution logs, full HDF/DSS outputs, and archived receipt/peak/face/outflow diagnostics are unpublished, so the hydraulic runs themselves cannot be re-executed and archived auxiliary numbers cannot be recomputed from the public CSV extracts alone.",
+  "not_checked": [
+    "Unpublished raw Stage C archive artifacts outside the public CSV extracts (all honestly disclosed in manuscript.md, CLAIM_MAP.md, and metadata.json): the two archived Galveston 8-core CPU receipts for the 2.67 ms dss_out::write mean (manuscript.md:77); the archived BaldEagle p01 72 h compact reports for both the 0.0012 ft follow-mode peak-stage max and the 2.03 ft / 30-cell default-retry peak-stage miss (manuscript.md:132, metadata.json C13); the archived MIDG02 SWE full report for the 16.6 ft Stage per Face difference and 914 zero-flow faces diagnostic (manuscript.md:136); the unpublished native Guadalupe outflow volumes (0 to 5.77 acre-ft) cited from Paper 1 (manuscript.md:163) and the original Guadalupe boundary node table; HDF output byte counts and the 5 preliminary libgomp1 loader-failure logs (manuscript.md:27); and OCI disassembly logs for the 0-FMA count on the two measured binaries (manuscript.md:31).",
+    "Re-execution of hydraulic simulations, native HEC-RAS 7.0.2 runs, CI workflows, or the separate v0.7.0 release test runs on Spring DW and MIDG02 5 s SWE (read-only revision audit; prepared decks and HEC-RAS binaries are unpublished).",
+    "Live network resolution of external GitHub URLs (all citation keys, claim quotes, and local pinned references at e6fd5c8, 475c7cb8, and b66e810b were verified offline against local read-only snapshots).",
+    "Author consent was checked only as a written disclosure in metadata.json and AI_DISCLOSURE.md (consistent with human_verification='human-directed-agent-verified' and read_by_author=null) and was not independently verified with the author."
+  ]
+}

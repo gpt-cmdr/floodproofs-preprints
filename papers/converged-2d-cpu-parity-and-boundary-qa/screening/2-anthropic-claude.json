@@ -1,0 +1,78 @@
+{
+  "schema": "floodlean-screening/1",
+  "commit": "b7bd58c3f599aa1a0858f180c12619c2157300c8",
+  "model_family": "anthropic-claude",
+  "model_id": "claude-opus-5-6",
+  "screened_at": "2026-12-30",
+  "submission_version": "v1",
+  "review_kind": "revision",
+  "decision": "POST",
+  "on_topic": true,
+  "claims": [
+    {
+      "claim": "Round 1 blocker: over 72 h on BaldEagle p01, peak stages agreed within tolerance only in follow mode (0.0012 ft maximum). With the default retries peak stage missed by up to 2.03 ft, with 30 cells over 0.01 ft.",
+      "evidence": "manuscript.md:132; CLAIM_MAP.md C11-C16; metadata.json C13 does_not_show. Archived compact reports give 0.00115966796875 ft and 0 cells (follow), 2.0299072265625 ft and 30 cells (retry). Both file hashes match the archive SHA256SUMS. The peak is the full-run Maximum Water Surface field.",
+      "supported": "yes"
+    },
+    {
+      "claim": "Three of the 22 unedited eight-core wins failed the stage test. Only Kalamazoo, Muncie and Tuolumne DW carried tier L2. Only one of 14 one-core settings had a direct stage comparison.",
+      "evidence": "manuscript.md:15 and 47; floodproofs@475c7cb8 data/cpu.csv and native.csv (recomputed: 14/14, 22/23, medians 2.58 and 2.24, the same three misses, be06-dw-5d-faer-1c-r2 the only one-core grade)",
+      "supported": "yes"
+    },
+    {
+      "claim": "All five graded Guadalupe CPU runs matched native stage bit for bit: faer at 8 and 16 cores on each input and oneMKL at 8 cores on the edited input.",
+      "evidence": "manuscript.md:161; metadata.json C18 (quote verbatim); data/cpu.csv, five rows with stage_bitwise True",
+      "supported": "yes"
+    },
+    {
+      "claim": "69 of 75 stage comparisons passed and 26 were bitwise. In the separate assessment 20 of 23 reports met full L2, which also needs discharge, volume and wet/dry checks.",
+      "evidence": "manuscript.md:15 and 111-119; data/cpu.csv (recomputed 75, 69, 26, 20, 2, 1); ras-commander-fast-unsteady@e6fd5c8 harness/compare.py:8-24",
+      "supported": "yes"
+    },
+    {
+      "claim": "Separate native one-core and eight-core runs differed by up to 3.29 ft at the MIDG02 DW pit. The cause of the Stage C discrepancies remains unresolved.",
+      "evidence": "manuscript.md:134; ras-commander-fast-unsteady@e6fd5c8 docs/known-gaps.md:595-606 (3.290 ft, OCI EPYC)",
+      "supported": "yes"
+    },
+    {
+      "claim": "The Spring release test used faer on four CPU cores. The full-momentum release tests, including MIDG02 at 5 s, used gpu-amg-vram on a GTX 1660 Ti.",
+      "evidence": "manuscript.md:105; CLAIM_MAP.md C07-C10; ras-commander-fast-unsteady@e6fd5c8 docs/converged-steps.md:52-81",
+      "supported": "yes"
+    },
+    {
+      "claim": "Native (2026-12-28/29) and CPU (2026-12-30) runs used separate instances. Eight-core CPU jobs shared one L3 cache on a larger instance, and native controls checked that placement.",
+      "evidence": "manuscript.md:25; companion data/README.md:9-10 and manuscript.md:142; archived SUMMARY.md:111 (four controls within 0.8% of baseline)",
+      "supported": "yes"
+    },
+    {
+      "claim": "Paper 1 reports native outflow rising from 0 to 5.77 acre-ft after the outlet edit, from unpublished native records.",
+      "evidence": "manuscript.md:163; floodproofs-preprints@b66e810b papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md:646-648. The attribution is correct. The volumes themselves were not recomputed.",
+      "supported": "yes"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "SUGGESTION",
+      "rule": "limits-stated",
+      "file": "papers/converged-2d-cpu-parity-and-boundary-qa/manuscript.md",
+      "line": 127,
+      "problem": "The BaldEagle p01 72 h stage counts come from a thinned reference. The archived script that made the compact native files keeps every output row unless rows times cells exceeds 60 million, and then keeps about every thirtieth of the run. The two 72 h reports graded 32 rows, against the 865 five-minute rows implied by that script. The 5.56 ft maximum and the 9,560 and 2,340 cell counts are therefore lower bounds over the full saved series. No verdict changes: both runs already fail. The peak statistics use the full-run maximum field and are not affected. The other graded eight-core first-repeat default and faer runs show row counts consistent with complete series. This reviewer missed the point in Round 1.",
+      "fix": "Add to the first table row or to line 132: 'The 72 h comparison used 32 sampled output rows, so the time-series maximum and cell counts are lower bounds.' Add the same limit to the C11-C16 section of CLAIM_MAP.md."
+    }
+  ],
+  "lean_in_words": [
+    "No Lean is supplied. metadata.json answers 'does-not-fit' because timings, compiled-output comparisons and the behaviour of prepared inputs are empirical. The revision adds no formal-proof claim, so nothing is overstated."
+  ],
+  "does_not_show": "These are timings and output comparisons between two programs on selected benchmark windows. They do not show that either program matches observed floods, that unqualified runs are safe to use, that individual outlet flows agree on the edited Guadalupe model, or that a user could rerun the hydraulics from the public files.",
+  "not_checked": [
+    "No solver was run and no timing was reproduced. The prepared models and full result files are unpublished.",
+    "This round covered the diff from b382e8f5 to b7bd58c3, a full read of the revised manuscript and the main public counts. Phase tables, retry overheads, DSS timers and the zero-FMA evidence were not recomputed again. They rest on the Round 1 check and their text did not change in substance.",
+    "The peak statistics, sampled rows and placement controls were read in the unpublished CPU campaign archive. A reader of the public files cannot repeat those checks.",
+    "The 865-row figure for the 72 h run is inferred from the archived script and its five-minute row comment. The full result file was not opened.",
+    "The 0 and 5.77 acre-ft outflows, the 914-face diagnosis and the 1/152 and 152/152 outlet counts were checked only against the documents that report them.",
+    "The CI workflow was not executed and the companion verify_numbers.py was not run.",
+    "Author consent was checked as a statement in metadata.json and AI_DISCLOSURE.md. It was not confirmed with the author.",
+    "The submission checker returned OK with two advisory panel-folder notes, because the Round 1 screening files are committed by the submitter. Both are byte-identical to the original records. Whether the panel accepts that filing route was not decided here.",
+    "This review used read-only tools, network access and the private archive, unlike the no-tools setup in prompts/screening-v1.md."
+  ]
+}
